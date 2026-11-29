@@ -17,20 +17,21 @@ import ContactLinks, { socialLinks } from './components/contact-links';
 import BlogSection from './components/blog-section';
 import ConsultationForm from './components/consultation-form';
 import FaqSection from './components/faq-section';
+import Icon3DGallery from './components/Icon3DGallery';
 import ParticleFieldLoader from './components/particle-field-loader';
 import PageAnimations from './components/page-animations';
 import ProgramBrowser from './components/program-browser';
 import PromotionPanel from './components/promotion-panel';
 import ProfilCompany from './components/Profil-Company';
 import SiteHeader from './components/site-header';
+import TutorVideoCard from './components/tutor-video-card';
 import {
   contactEmail,
   testimonials,
   whatsappUrl,
 } from '@/data/site-content';
 
-const heroPhoto =
-  "/images/Screenshot_26-11-2026_163547_www.instagram.com.jpeg";
+const heroPhoto = '/usia-dini-image-1.jpg';
 
 const learningSteps = [
   {
@@ -40,6 +41,7 @@ const learningSteps = [
     title: 'Mulai dari kebutuhanmu.',
     detail:
       'Ceritakan usia, level, jadwal, dan target belajar agar kami memahami titik awalmu.',
+    image: '/icon/icon english-puuzle.png',
   },
   {
     number: '02',
@@ -48,6 +50,7 @@ const learningSteps = [
     title: 'Temukan kelas yang pas.',
     detail:
       'Pilih program reguler, privat, persiapan ujian, online, atau tatap muka.',
+    image: '/icon/icon-HEC-2.jpeg',
   },
   {
     number: '03',
@@ -56,6 +59,7 @@ const learningSteps = [
     title: 'Belajar dengan berani.',
     detail:
       'Bangun kosakata dan kepercayaan diri melalui praktik bersama tutor.',
+    image: '/icon/icon english-puuzle.png',
   },
   {
     number: '04',
@@ -64,6 +68,7 @@ const learningSteps = [
     title: 'Terus melangkah maju.',
     detail:
       'Tinjau perkembangan dan sesuaikan langkah belajar berikutnya.',
+    image: '/icon/icon-HEC-2.jpeg',
   },
 ];
 
@@ -157,6 +162,7 @@ export default function Home() {
                   alt="Suasana kelas anak-anak dan tutor sedang belajar bersama"
                   fill
                   priority
+                  quality={90}
                   sizes="(max-width: 760px) 100vw, 52vw"
                 />
               </div>
@@ -171,6 +177,35 @@ export default function Home() {
             <a className="scroll-cue" href="#tentang">
               Kenali Haliyora <ArrowDown size={15} aria-hidden="true" />
             </a>
+          </div>
+        </section>
+
+        <section
+          className="skill-highlights"
+          aria-label="Ikon keterampilan Bahasa Inggris"
+        >
+          <div className="section-container">
+            <div className="skill-icons">
+              <div className="skill-icons-grid">
+                {[
+                  { label: 'Listening', image: '/icon/icon-1.png' },
+                  { label: 'Reading', image: '/icon/icon-2.png' },
+                  { label: 'Writing', image: '/icon/icon-3.png' },
+                  { label: 'Speaking', image: '/icon/icon-4.png' },
+                ].map(({ label, image }) => (
+                  <article className="skill-icon-card" key={label}>
+                    <Image
+                      src={image}
+                      alt={`Ilustrasi keterampilan ${label}`}
+                      width={112}
+                      height={136}
+                      quality={90}
+                      sizes="(min-width: 768px) 112px, 96px"
+                    />
+                  </article>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -224,6 +259,38 @@ export default function Home() {
                   detail: 'Pilih jalur reguler, privat, ujian, atau program intensif sesuai tujuan.',
                 },
               ].map(({ icon: Icon, title, detail }, index) => (
+                index === 0 ? (
+                  <TutorVideoCard
+                    key={title}
+                    title={title}
+                    detail={detail}
+                    number="01"
+                  />
+                ) : index === 1 ? (
+                  <article
+                    className="feature-card feature-card-2 speaking-photo-card"
+                    key={title}
+                  >
+                    <span className="strength-icon strength-icon-2">
+                      <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+                    </span>
+                    <span className="feature-number">02</span>
+                    <div className="speaking-card-copy">
+                      <h3>{title}</h3>
+                      <p>{detail}</p>
+                    </div>
+                    <div className="speaking-card-photo">
+                      <Image
+                        src="/tutor online.jpg"
+                        alt="Tutor mendampingi latihan speaking"
+                        fill
+                        quality={90}
+                        sizes="(min-width: 1024px) 220px, 45vw"
+                        className="object-cover"
+                      />
+                    </div>
+                  </article>
+                ) : (
                 <article
                   className={`feature-card feature-card-${index + 1}`}
                   key={title}
@@ -235,6 +302,7 @@ export default function Home() {
                   <h3>{title}</h3>
                   <p>{detail}</p>
                 </article>
+                )
               ))}
             </div>
           </div>
@@ -252,8 +320,7 @@ export default function Home() {
                 </h2>
               </div>
               <p>
-                Kenali alur belajar Haliyora—dari konsultasi pertama sampai
-                tujuan belajarmu semakin dekat.
+                Kenali alur belajar Haliyora English Course dari konsultasi awal hingga melihat progres
               </p>
             </div>
             <p className="showcase-hint">
@@ -267,19 +334,36 @@ export default function Home() {
               tabIndex={0}
             >
               <div className="showcase-track">
-                {learningSteps.map(({ number, icon: Icon, label, title, detail }) => (
-                  <article className="journey-card" key={number}>
-                    <div className="journey-card-top">
-                      <span className="journey-icon">
-                        <Icon size={22} aria-hidden="true" />
-                      </span>
-                      <span className="journey-number">{number}</span>
+                {learningSteps.map(({ number, icon: Icon, label, title, detail, image }, index) => (
+                  <article
+                    className="journey-card"
+                    key={number}
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={`${index + 1} dari ${learningSteps.length}`}
+                  >
+                    <div className="journey-photo">
+                      <Image
+                        src={image}
+                        alt=""
+                        fill
+                        quality={90}
+                        sizes="110px"
+                        className="object-cover"
+                      />
                     </div>
-                    <span className="journey-label">{label}</span>
-                    <h3>{title}</h3>
-                    <p>{detail}</p>
+                    <div className="journey-card-body">
+                      <div className="journey-card-top">
+                        <span className="journey-icon">
+                          <Icon size={20} aria-hidden="true" />
+                        </span>
+                        <span className="journey-number">{number}</span>
+                      </div>
+                      <span className="journey-label">{label}</span>
+                      <h3>{title}</h3>
+                      <p>{detail}</p>
+                    </div>
                     <span className="journey-decoration" aria-hidden="true">
-                      HEC
                     </span>
                   </article>
                 ))}
@@ -295,7 +379,7 @@ export default function Home() {
           <div className="section-container">
             <div className="section-heading program-heading">
               <div>
-                <span className="eyebrow eyebrow-dark">FIND YOUR LEARNING PATH</span>
+                <span className="eyebrow eyebrow-dark"></span>
                 <h2>Pilih program sesuai <span>usia & target belajar.</span></h2>
               </div>
               <p>
@@ -304,6 +388,7 @@ export default function Home() {
               </p>
             </div>
             <ProgramBrowser />
+            <Icon3DGallery />
           </div>
         </section>
 
@@ -315,6 +400,7 @@ export default function Home() {
                 alt="Poster program belajar Bahasa Inggris dari nol secara online dan offline"
                 width={512}
                 height={512}
+                quality={90}
                 sizes="(max-width: 760px) 90vw, 420px"
               />
             </div>
@@ -446,13 +532,28 @@ export default function Home() {
             </div>
             <div className="consultation-card">
               <div className="consultation-card-heading">
-                <span className="consultation-avatar"><MessageCircle size={19} aria-hidden="true" /></span>
-                <span><strong>Konsultasi Haliyora</strong><small>Tim kami siap membantu</small></span>
+                <span className="consultation-avatar haiya-avatar"><Sparkles size={19} aria-hidden="true" /></span>
+                <span><strong>Haiya · konsultasi HEC</strong><small>Tim kami siap membantu menjawab pertanyaanmu</small></span>
                 <span className="online-indicator">WhatsApp</span>
               </div>
               <p className="consultation-prompt">
                 Isi data singkat agar tim kami dapat memahami kebutuhanmu:
               </p>
+              <a
+                className="haiya-help-link"
+                href={whatsappUrl('Halo Haiya, saya ingin bertanya dan berkonsultasi tentang program belajar Haliyora.')}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span className="haiya-help-icon">
+                  <MessageCircle size={18} aria-hidden="true" />
+                </span>
+                <span>
+                  <strong>Tanya Haiya</strong>
+                  <small>Dapatkan bantuan dari tim HEC lewat WhatsApp</small>
+                </span>
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </a>
               <ConsultationForm />
             </div>
           </div>
@@ -471,6 +572,7 @@ export default function Home() {
                 alt="Haliyora English Course"
                 width={140}
                 height={40}
+                quality={90}
               />
             </a>
             <p>

@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import {
   programCategories,
@@ -13,17 +13,17 @@ import {
 
 const programThemeStyles: Record<
   ProgramTheme,
-  { card: string; accent: string }
+  { card: string; accent: string; badge: string }
 > = {
-  dasher: { card: 'border-orange-200 bg-orange-50', accent: 'text-orange-800' },
-  runner: { card: 'border-cyan-200 bg-cyan-50', accent: 'text-cyan-800' },
-  sprinter: { card: 'border-lime-200 bg-lime-50', accent: 'text-lime-800' },
-  ranger: { card: 'border-violet-200 bg-violet-50', accent: 'text-violet-800' },
-  explorer: { card: 'border-indigo-200 bg-indigo-50', accent: 'text-indigo-800' },
-  ielts: { card: 'border-blue-200 bg-blue-50', accent: 'text-blue-800' },
-  toefl: { card: 'border-rose-200 bg-rose-50', accent: 'text-rose-800' },
-  private: { card: 'border-teal-200 bg-teal-50', accent: 'text-teal-800' },
-  corporate: { card: 'border-slate-300 bg-slate-100', accent: 'text-slate-800' },
+  dasher: { card: 'border-lime-200 bg-[#f2ffde]', accent: 'text-lime-800', badge: 'bg-lime-100 text-lime-800' },
+  runner: { card: 'border-rose-200 bg-[#fbecef]', accent: 'text-rose-800', badge: 'bg-rose-100 text-rose-800' },
+  sprinter: { card: 'border-amber-200 bg-[#fff5d9]', accent: 'text-amber-800', badge: 'bg-amber-100 text-amber-800' },
+  ranger: { card: 'border-sky-200 bg-[#edf7fd]', accent: 'text-sky-800', badge: 'bg-sky-100 text-sky-800' },
+  explorer: { card: 'border-indigo-200 bg-[#edeffa]', accent: 'text-indigo-800', badge: 'bg-indigo-100 text-indigo-800' },
+  ielts: { card: 'border-emerald-200 bg-[#e9f8ef]', accent: 'text-emerald-800', badge: 'bg-emerald-100 text-emerald-800' },
+  toefl: { card: 'border-fuchsia-200 bg-[#f8ecf7]', accent: 'text-fuchsia-800', badge: 'bg-fuchsia-100 text-fuchsia-800' },
+  private: { card: 'border-teal-200 bg-[#e8f5f3]', accent: 'text-teal-800', badge: 'bg-teal-100 text-teal-800' },
+  corporate: { card: 'border-sky-200 bg-[#eaf3fa]', accent: 'text-sky-800', badge: 'bg-sky-100 text-sky-800' },
 };
 
 export default function ProgramBrowser() {
@@ -72,9 +72,9 @@ export default function ProgramBrowser() {
   };
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-3 shadow-[0_12px_36px_rgba(15,23,42,0.04)] sm:p-6">
+    <div className="rounded-3xl border border-slate-200 bg-white p-3 sm:p-6">
       <div
-        className="flex w-full flex-nowrap gap-1 overflow-x-auto rounded-full bg-slate-100 p-1 sm:w-fit"
+        className="mx-auto flex w-fit max-w-full flex-nowrap gap-1 overflow-x-auto rounded-full border-4 border-white bg-[#eef0ff] p-1"
         role="tablist"
         aria-label="Kategori program"
       >
@@ -118,66 +118,46 @@ export default function ProgramBrowser() {
         tabIndex={0}
       >
         <div className="grid auto-rows-fr grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {visiblePrograms.map((program, index) => {
+          {visiblePrograms.map((program) => {
             const theme = programThemeStyles[program.theme];
 
             return (
               <article
-                className={`group flex h-full min-h-[400px] min-w-0 flex-col rounded-2xl border p-5 shadow-sm motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-1 motion-safe:hover:shadow-lg ${theme.card}`}
+                className={`group grid h-full min-h-[142px] min-w-0 grid-cols-[minmax(0,1fr)_96px] overflow-hidden rounded-2xl border shadow-sm sm:grid-cols-[minmax(0,1fr)_110px] motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-1 motion-safe:hover:shadow-lg ${theme.card}`}
                 key={program.name}
               >
-                <div className="mb-3 grid h-[88px] shrink-0 place-items-center overflow-hidden rounded-xl border border-white/80 bg-white/70">
+                  <div className="relative col-start-2 row-start-1 h-full min-h-[142px] overflow-hidden bg-slate-100">
                   <Image
                     src={program.image}
-                    alt=""
-                    width={112}
-                    height={112}
-                    sizes="88px"
-                    className="h-[88px] w-[88px] object-contain"
+                    alt={`Suasana pembelajaran untuk ${program.name}`}
+                    fill
+                    quality={100}
+                    sizes="(min-width: 640px) 110px, 96px"
+                    className="object-cover object-center motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"
                   />
                 </div>
 
-                <div className="mb-4 flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-bold text-slate-500">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <span className="rounded-full bg-white/80 px-3 py-1 text-[11px] font-bold text-slate-700">
-                    {program.format}
-                  </span>
+                  <div className="col-start-1 row-start-1 flex min-w-0 flex-col px-4 py-4">
+                    <h3 className="text-base font-semibold leading-5 text-slate-950">
+                      {program.name}
+                    </h3>
+                    <p className={`mt-1 text-xs font-bold ${theme.accent}`}>
+                      {program.audience}
+                    </p>
+                    <p className="mt-1 text-xs leading-[1.45] text-slate-600">
+                      {program.description}
+                    </p>
+                    <a
+                      className="mt-auto inline-flex min-h-9 items-start gap-1 pt-2 text-xs font-bold text-[#2a2fb8] transition-colors hover:text-[#353578] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-500"
+                      href={whatsappUrl(`Halo Haliyora, saya ingin bertanya tentang program ${program.name}.`)}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Konsultasi detail program ${program.name}`}
+                    >
+                      Detail Program {program.name}
+                      <ArrowUpRight size={14} className="mt-px shrink-0" aria-hidden="true" />
+                    </a>
                 </div>
-
-                <div className="flex-1">
-                  <span className={`text-xs font-bold ${theme.accent}`}>
-                    {program.audience}
-                  </span>
-                  <h3 className="mt-1 text-lg font-bold tracking-tight text-slate-900">
-                    {program.name}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">
-                    {program.description}
-                  </p>
-                </div>
-
-                <footer className="mt-5 flex items-center justify-between gap-3 border-t border-slate-200/80 pt-4">
-                  <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-semibold text-slate-700">
-                    <Check
-                      size={15}
-                      className={`shrink-0 ${theme.accent}`}
-                      aria-hidden="true"
-                    />
-                    <span>{program.outcome}</span>
-                  </span>
-                  <a
-                    className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-[#353578] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#26265f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-500"
-                    href={whatsappUrl(`Halo Haliyora, saya ingin bertanya tentang program ${program.name}.`)}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Konsultasi tentang program ${program.name}`}
-                  >
-                    Konsultasi
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                  </a>
-                </footer>
               </article>
             );
           })}

@@ -4,7 +4,14 @@ import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRef, useState } from 'react';
 
-const profiles = [
+type Profile = {
+  image: string;
+  role: string;
+  name: string;
+  description: string;
+};
+
+const profiles: Profile[] = [
   {
     image: '/images/founder_hec.jpeg',
     role: 'Founder Haliyora English Course',
@@ -20,7 +27,7 @@ const profiles = [
       'Mendampingi proses belajar dengan arahan yang terstruktur, latihan yang konsisten, dan perhatian pada progres setiap siswa.',
   },
   {
-    image: '/images/mentor_puni.jpg',
+    image: '/images/Mentor-mr.puni.jpg',
     role: 'Teacher & Mentor LPDP',
     name: 'Mr. Puni',
     description:
@@ -34,7 +41,7 @@ const profiles = [
       'Membangun pengalaman belajar digital melalui antarmuka yang informatif, mudah digunakan, dan responsif.',
   },
   {
-    image: '/images/team_harryyss.jpg',
+    image: '/images/teamworkIT-harryss.JPG',
     role: 'Data Enthusiast',
     name: 'harryyss.arf',
     description:
@@ -138,6 +145,7 @@ export default function ProfilCompany() {
                     src={profile.image}
                     alt=""
                     fill
+                    quality={90}
                     sizes="(max-width: 640px) 84vw, (max-width: 1024px) 48vw, 32vw"
                     className="object-cover object-center transition-transform duration-500 hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
                   />

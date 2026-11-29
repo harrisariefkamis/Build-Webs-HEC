@@ -28,12 +28,10 @@ export type Program = {
   outcome: string;
 };
 
-const programArtwork = '/icon/icon english-puuzle.png';
-
 export const programs: Program[] = [
   {
     name: 'Dasher',
-    image: programArtwork,
+    image: '/usia-dini-image-1.jpg',
     theme: 'dasher',
     audience: 'Usia 3–6 tahun',
     format: 'Reguler',
@@ -44,7 +42,7 @@ export const programs: Program[] = [
   },
   {
     name: 'Runner',
-    image: programArtwork,
+    image: '/remaja-image-2.jpg',
     theme: 'runner',
     audience: 'Usia 7–10 tahun',
     format: 'Reguler',
@@ -55,7 +53,7 @@ export const programs: Program[] = [
   },
   {
     name: 'Sprinter',
-    image: programArtwork,
+    image: '/remaja-image-3.jpg',
     theme: 'sprinter',
     audience: 'Usia 11–14 tahun',
     format: 'Reguler',
@@ -66,7 +64,7 @@ export const programs: Program[] = [
   },
   {
     name: 'Ranger',
-    image: programArtwork,
+    image: '/remaja-image-4.jpg',
     theme: 'ranger',
     audience: 'Usia 15–18 tahun',
     format: 'Reguler',
@@ -77,7 +75,7 @@ export const programs: Program[] = [
   },
   {
     name: 'Explorer',
-    image: programArtwork,
+    image: '/dewasa-image-1.jpg',
     theme: 'explorer',
     audience: 'Usia 19–22 tahun',
     format: 'Reguler & privat',
@@ -88,7 +86,7 @@ export const programs: Program[] = [
   },
   {
     name: 'IELTS Complete Prep',
-    image: programArtwork,
+    image: '/dewasa-image-1.jpg',
     theme: 'ielts',
     audience: 'Usia 15 tahun ke atas',
     format: 'Exam prep',
@@ -99,7 +97,7 @@ export const programs: Program[] = [
   },
   {
     name: 'TOEFL ITP',
-    image: programArtwork,
+    image: '/class-reguler.jpg',
     theme: 'toefl',
     audience: 'Usia 15 tahun ke atas',
     format: 'Exam prep',
@@ -109,8 +107,19 @@ export const programs: Program[] = [
     outcome: 'Target skor 550+',
   },
   {
+    name: 'TOEIC',
+    image: '/dewasa-image-1.jpg',
+    theme: 'ielts',
+    audience: 'Usia 17 tahun ke atas',
+    format: 'Exam prep',
+    category: 'adult',
+    description:
+      'Persiapan Listening dan Reading untuk komunikasi profesional dan kebutuhan sertifikasi kerja.',
+    outcome: 'Siap untuk dunia kerja',
+  },
+  {
     name: 'Private Class',
-    image: programArtwork,
+    image: '/class-privat.jpg',
     theme: 'private',
     audience: 'Explorer & exam prep',
     format: '1-on-1',
@@ -121,7 +130,7 @@ export const programs: Program[] = [
   },
   {
     name: 'Corporate English',
-    image: programArtwork,
+    image: '/corporate-image-2.jpg',
     theme: 'corporate',
     audience: 'Perusahaan & tim',
     format: 'In-house / online',
@@ -129,6 +138,28 @@ export const programs: Program[] = [
     description:
       'Pelatihan komunikasi bisnis, negosiasi, presentasi, dan korespondensi untuk tim perusahaan.',
     outcome: 'Jadwal fleksibel',
+  },
+  {
+    name: 'Customer Service',
+    image: '/corporate-image.jpg',
+    theme: 'corporate',
+    audience: 'Tim layanan pelanggan',
+    format: 'In-house / online',
+    category: 'private',
+    description:
+      'Percakapan profesional, penanganan keluhan, dan komunikasi pelanggan untuk tim global.',
+    outcome: 'Jadwal fleksibel',
+  },
+  {
+    name: 'Custom Program',
+    image: '/class privat-2.jpg',
+    theme: 'private',
+    audience: 'Sesuai kebutuhan tim',
+    format: 'In-house / online',
+    category: 'private',
+    description:
+      'Kurikulum disusun khusus untuk target, industri, jumlah peserta, dan jadwal perusahaan.',
+    outcome: 'Materi disesuaikan',
   },
 ];
 
@@ -139,18 +170,18 @@ export const programCategories: {
 }[] = [
   {
     id: 'kids',
-    label: 'Anak & remaja',
-    description: 'Program bertahap untuk anak, remaja, dan dewasa muda.',
+    label: 'General English',
+    description: 'Program bertahap untuk usia dini, anak, remaja, dan dewasa muda.',
   },
   {
     id: 'adult',
-    label: 'Dewasa & ujian',
-    description: 'Komunikasi akademik dan persiapan tes.',
+    label: 'Exam Preparation',
+    description: 'Persiapan tes untuk studi, beasiswa, imigrasi, dan target akademik.',
   },
   {
     id: 'private',
-    label: 'Privat & korporat',
-    description: 'Jadwal dan materi yang menyesuaikan tujuan.',
+    label: 'Corporate Training',
+    description: 'Pelatihan privat dan korporat dengan jadwal serta materi sesuai kebutuhan.',
   },
 ];
 
