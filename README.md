@@ -18,7 +18,7 @@ Stack utama Anda adalah **Next.js 14 dengan React 18 dan TypeScript**, menggunak
 | Framework frontend | Next.js `14.2.15`, dengan React `18.3.1` |
 | Bahasa | TypeScript dan JavaScript |
 | UI / rendering | React, Next.js App Router (`src/app`) |
-| Styling | CSS biasa melalui `src/app/globals.css` |
+| Styling | Tailwind.CSS `src/app/globals.css` |
 | Animasi | GSAP `3.15.1` |
 | Grafis 3D | Three.js `0.182.0` dan React Three Fiber `8.18.0` |
 | Ikon | Lucide React |
