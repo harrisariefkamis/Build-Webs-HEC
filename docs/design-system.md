@@ -1,4 +1,4 @@
-# Haliyora English Course — Design System (`design.md`)
+# Haliyora English Course Design System
 
 Panduan desain UI/UX, gerak (GSAP, scroll & modern web platform), aset visual/3D, serta alur kerja agen (Copilot / Modern Web Guidance) untuk website **Haliyora English Course (HEC)** (pembelajaran bahasa Inggris *online* dan *offline*) berbasis **Next.js App Router**, **React 18**, **TypeScript**, dan CSS token di `src/app/globals.css`.
 
