@@ -16,8 +16,8 @@ export default function TutorVideoCard({
   title,
   detail,
   number = '03',
-  image = '/tutor online.jpg',
-  poster = '/tutor online.jpg',
+  image = '/tutor-image/tutor online.jpg',
+  poster = '/tutor-image/tutor online.jpg',
 }: TutorVideoCardProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { props: optimizedPoster } = getImageProps({
@@ -95,7 +95,7 @@ export default function TutorVideoCard({
           poster={optimizedPoster.src}
           className="tutor-dialog-video"
         >
-          <source src="/tutor-online-hec.mp4" type="video/mp4" />
+          <source src="/tutor-image/tutor-online-hec.mp4" type="video/mp4" />
         </video>
       </dialog>
     </>

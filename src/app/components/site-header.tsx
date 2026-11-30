@@ -3,59 +3,11 @@
 import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
 import Image from 'next/image';
 import { useRef, useState } from 'react';
-
-const navigation = [
-  {
-    id: 'about',
-    label: 'Tentang',
-    items: [
-      {
-        href: '#profil-company',
-        label: 'Profil Company',
-        description: 'Kenali pendekatan belajar Haliyora.',
-      },
-      {
-        href: '#teamwork',
-        label: 'Teamwork IT',
-        description: 'Kenali kolaborasi teknologi dan tim Haliyora.',
-      },
-    ],
-  },
-  {
-    id: 'programs',
-    label: 'Program',
-    items: [
-      {
-        href: '#program',
-        label: 'Class Reguler',
-        description: 'Program bertahap untuk berbagai usia.',
-      },
-      {
-        href: '#program',
-        label: 'Class Privat',
-        description: 'Belajar sesuai kebutuhan dan jadwal.',
-      },
-    ],
-  },
-  {
-    id: 'promotions',
-    label: 'Promo',
-    items: [
-      {
-        href: '#promo',
-        label: 'Paket bulanan',
-        description: 'Tanyakan promo kelas yang sedang tersedia.',
-      },
-      {
-        href: '#promo',
-        label: 'Paket tahunan',
-        description: 'Konsultasikan rencana belajar jangka panjang.',
-      },
-    ],
-  },
-];
+import { usePathname } from 'next/navigation';
+import { navigation } from '@/data/navigation';
 
 export default function SiteHeader() {
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -65,18 +17,24 @@ export default function SiteHeader() {
     setMenuOpen(false);
     setOpenDropdown(null);
   };
+  const resolveHref = (href: string) =>
+    href.startsWith('#') && pathname !== '/' ? `/${href}` : href;
 
   return (
     <>
       <div className="announcement">
         <span>Mulai belajar dari Rp100.000</span>
-        <a href="#promo">
+        <a href={resolveHref('#promo')}>
           Lihat promo HEC <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       </div>
       <header className="site-header">
         <div className="site-header-inner">
-          <a className="brand" href="#home" aria-label="Haliyora English Course">
+          <a
+            className="brand"
+            href={pathname === '/' ? '#home' : '/'}
+            aria-label="Haliyora English Course"
+          >
             <Image
               src="/icon/logo-3-nav-webs.png"
               alt=""
@@ -154,7 +112,7 @@ export default function SiteHeader() {
                     {item.items.map((subitem) => (
                       <a
                         className="nav-dropdown-link"
-                        href={subitem.href}
+                        href={resolveHref(subitem.href)}
                         key={subitem.label}
                         onClick={closeNavigation}
                       >
@@ -168,28 +126,28 @@ export default function SiteHeader() {
             })}
             <a
               className="nav-direct-link"
-              href="#paket"
+              href={resolveHref('#paket')}
               onClick={closeNavigation}
             >
               Paket Belajar
             </a>
             <a
               className="nav-direct-link"
-              href="#testimoni"
+              href={resolveHref('#testimoni')}
               onClick={closeNavigation}
             >
               Cerita Alumni
             </a>
             <a
               className="nav-direct-link"
-              href="#blog"
+              href={resolveHref('#blog')}
               onClick={closeNavigation}
             >
               Blog
             </a>
             <a
               className="button button-small button-primary nav-cta magnetic-cta"
-              href="#konsultasi"
+              href={resolveHref('#konsultasi')}
               onClick={closeNavigation}
             >
               Konsultasi Sekarang <ArrowUpRight size={16} aria-hidden="true" />

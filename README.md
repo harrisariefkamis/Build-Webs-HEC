@@ -11,6 +11,7 @@ Bahasa Inggris anak, remaja, dewasa, persiapan ujian, privat, dan korporat.
 - Konsultasi WhatsApp dengan pesan otomatis yang sesuai dengan konteks program.
 - Navigasi desktop/mobile, dukungan keyboard, dan preferensi reduced motion.
 - Optimasi gambar melalui `next/image` serta metadata SEO dasar.
+- Katalog Produk HEC dengan filter, pagination, API baca-publik, dan keranjang WhatsApp.
 
 ## Teknologi
 
@@ -23,6 +24,7 @@ Bahasa Inggris anak, remaja, dewasa, persiapan ujian, privat, dan korporat.
 | Animasi | GSAP 3.15.1 |
 | Visual 3D | Three.js 0.182.0 dan React Three Fiber 8.18.0 |
 | Ikon | Lucide React 0.468.0 |
+| Katalog produk | Supabase JS |
 | Pemeriksaan | ESLint 8 dan TypeScript `tsc --noEmit` |
 | CI | GitHub Actions dengan Node.js 20 |
 
@@ -31,17 +33,25 @@ Bahasa Inggris anak, remaja, dewasa, persiapan ujian, privat, dan korporat.
 ```text
 src/
 ├── app/
+│   ├── api/produk-hec/ # API katalog publik (GET)
 │   ├── components/     # Komponen UI dan interaksi halaman
+│   ├── produk-hec/
+│   │   └── katalog/    # Halaman /produk-hec/katalog
 │   ├── globals.css     # Token, utilitas, dan seluruh styling halaman
 │   ├── layout.tsx      # Layout dan metadata global
 │   └── page.tsx        # Penyusunan halaman utama
 ├── data/
+│   ├── navigation.ts   # Data menu dan sub-menu
+│   ├── produk-hec.ts   # Pratinjau kategori produk tanpa harga fiktif
 │   └── site-content.ts # Kontak, program, testimoni, dan topic konsultasi
+├── lib/supabase/       # Client dan query katalog server-side
 └── types/
-    └── css.d.ts
+    ├── css.d.ts
+    └── produk-hec.ts
 public/
 ├── icon/               # Logo dan ikon antarmuka
 ├── images/             # Foto profil, tim, dan materi visual
+├── produk/             # Poster hero dan gambar pratinjau merchandise HEC
 └── *-image*.jpg        # Foto kategori program
 docs/
 └── design-system.md    # Dokumentasi sistem desain
@@ -63,6 +73,15 @@ npm run dev
 
 Buka <http://localhost:3000>.
 
+Supabase bersifat opsional untuk menjalankan pratinjau. Untuk memuat katalog
+Supabase, salin `.env.local.example` ke `.env.local`, isi URL dan anon key
+Supabase, lalu jalankan [`docs/supabase-products.sql`](./docs/supabase-products.sql)
+melalui Supabase SQL Editor. Harga produk disimpan sebagai bilangan rupiah di
+`public.products.price`; ubah nilainya di Supabase untuk memperbarui katalog.
+Seed produk memakai `ON CONFLICT DO NOTHING`, jadi menjalankannya ulang tidak
+menimpa perubahan harga yang sudah dikelola di database. Panduan arsitektur:
+[`design.md`](./design.md).
+
 Pemeriksaan sebelum rilis:
 
 ```bash
@@ -82,7 +101,9 @@ type-check, dan build pada setiap push serta pull request.
 - Testimoni: `src/data/site-content.ts`
 - Navigasi utama: `src/app/components/site-header.tsx`
 - Detail visual dan token: `src/app/globals.css`
+- Gambar pratinjau Produk HEC: `public/produk/`
 - Panduan desain: [`docs/design-system.md`](./docs/design-system.md)
+- Arsitektur Produk HEC dan setup Supabase: [`design.md`](./design.md)
 
 Sebelum publikasi, verifikasi nomor WhatsApp, email, alamat cabang, detail promo,
 ketersediaan kelas, target skor ujian, harga, foto, dan persetujuan testimoni.
@@ -95,9 +116,10 @@ npm run build
 npm start
 ```
 
-Proyek saat ini merupakan aplikasi Next.js stateless tanpa backend, database,
-autentikasi, atau layanan cloud bawaan. Integrasi CRM, database, pembayaran,
-dan form server hanya dapat ditambahkan sebagai pengembangan lanjutan.
+API katalog dan database Supabase mendukung pembacaan produk publik dengan RLS.
+Autentikasi/admin produk, pembayaran online, reservasi stok, dan pencatatan order
+belum termasuk dalam aplikasi. Keranjang meneruskan rincian pesanan ke WhatsApp;
+harga serta stok harus dikonfirmasi sebelum transaksi.
 
 ## Lisensi
 

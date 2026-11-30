@@ -8,6 +8,7 @@ import {
   GraduationCap,
   MessageCircle,
   MonitorPlay,
+  ShoppingBag,
   ShieldCheck,
   Sparkles,
   Target,
@@ -31,7 +32,7 @@ import {
   whatsappUrl,
 } from '@/data/site-content';
 
-const heroPhoto = '/usia-dini-image-1.jpg';
+const heroPhoto = '/tutor-image/usia-dini-image-1.jpg';
 
 const learningSteps = [
   {
@@ -281,7 +282,7 @@ export default function Home() {
                     </div>
                     <div className="speaking-card-photo">
                       <Image
-                        src="/tutor online.jpg"
+                        src="/tutor-image/tutor online.jpg"
                         alt="Tutor mendampingi latihan speaking"
                         fill
                         quality={90}
@@ -507,6 +508,29 @@ export default function Home() {
         </section>
 
         <BlogSection />
+
+        <section
+          className="product-home-section section-space"
+          aria-labelledby="product-home-title"
+        >
+          <div className="section-container product-home-card">
+            <div className="product-home-icon" aria-hidden="true">
+              <ShoppingBag size={26} />
+            </div>
+            <div className="product-home-copy">
+              <span className="eyebrow eyebrow-dark">MERCHANDISE HALIYORA</span>
+              <h2 id="product-home-title">Bawa semangat HEC ke mana saja.</h2>
+              <p>
+                Jelajahi katalog produk HEC dan tanyakan pilihan ukuran,
+                ketersediaan, serta cara pemesanan kepada tim kami.
+              </p>
+            </div>
+            <a className="button button-primary" href="/produk-hec/katalog">
+              Lihat katalog produk
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          </div>
+        </section>
 
         <section className="consultation-section section-space" id="konsultasi">
           <div className="section-container consultation-layout">

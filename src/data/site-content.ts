@@ -31,7 +31,7 @@ export type Program = {
 export const programs: Program[] = [
   {
     name: 'Dasher',
-    image: '/usia-dini-image-1.jpg',
+    image: '/tutor-image/usia-dini-image-1.jpg',
     theme: 'dasher',
     audience: 'Usia 3–6 tahun',
     format: 'Reguler',
@@ -42,7 +42,7 @@ export const programs: Program[] = [
   },
   {
     name: 'Runner',
-    image: '/remaja-image-2.jpg',
+    image: '/tutor-image/remaja-image-2.jpg',
     theme: 'runner',
     audience: 'Usia 7–10 tahun',
     format: 'Reguler',
@@ -53,7 +53,7 @@ export const programs: Program[] = [
   },
   {
     name: 'Sprinter',
-    image: '/remaja-image-3.jpg',
+    image: '/tutor-image/remaja-image-3.jpg',
     theme: 'sprinter',
     audience: 'Usia 11–14 tahun',
     format: 'Reguler',
@@ -64,7 +64,7 @@ export const programs: Program[] = [
   },
   {
     name: 'Ranger',
-    image: '/remaja-image-4.jpg',
+    image: '/tutor-image/remaja-image-4.jpg',
     theme: 'ranger',
     audience: 'Usia 15–18 tahun',
     format: 'Reguler',
@@ -75,7 +75,7 @@ export const programs: Program[] = [
   },
   {
     name: 'Explorer',
-    image: '/dewasa-image-1.jpg',
+    image: '/tutor-image/dewasa-image-1.jpg',
     theme: 'explorer',
     audience: 'Usia 19–22 tahun',
     format: 'Reguler & privat',
@@ -86,7 +86,7 @@ export const programs: Program[] = [
   },
   {
     name: 'IELTS Complete Prep',
-    image: '/dewasa-image-1.jpg',
+    image: '/tutor-image/dewasa-image-1.jpg',
     theme: 'ielts',
     audience: 'Usia 15 tahun ke atas',
     format: 'Exam prep',
@@ -97,7 +97,7 @@ export const programs: Program[] = [
   },
   {
     name: 'TOEFL ITP',
-    image: '/class-reguler.jpg',
+    image: '/tutor-image/class-reguler.jpg',
     theme: 'toefl',
     audience: 'Usia 15 tahun ke atas',
     format: 'Exam prep',
@@ -108,7 +108,7 @@ export const programs: Program[] = [
   },
   {
     name: 'TOEIC',
-    image: '/dewasa-image-1.jpg',
+    image: '/tutor-image/dewasa-image-1.jpg',
     theme: 'ielts',
     audience: 'Usia 17 tahun ke atas',
     format: 'Exam prep',
@@ -130,7 +130,7 @@ export const programs: Program[] = [
   },
   {
     name: 'Corporate English',
-    image: '/corporate-image-2.jpg',
+    image: '/tutor-image/corporate-image-2.jpg',
     theme: 'corporate',
     audience: 'Perusahaan & tim',
     format: 'In-house / online',
@@ -141,7 +141,7 @@ export const programs: Program[] = [
   },
   {
     name: 'Customer Service',
-    image: '/corporate-image.jpg',
+    image: '/tutor-image/corporate-image.jpg',
     theme: 'corporate',
     audience: 'Tim layanan pelanggan',
     format: 'In-house / online',
