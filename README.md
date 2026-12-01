@@ -12,6 +12,7 @@ Bahasa Inggris anak, remaja, dewasa, persiapan ujian, privat, dan korporat.
 - Navigasi desktop/mobile, dukungan keyboard, dan preferensi reduced motion.
 - Optimasi gambar melalui `next/image` serta metadata SEO dasar.
 - Katalog Produk HEC dengan filter, pagination, API baca-publik, dan keranjang WhatsApp.
+- UI autentikasi Supabase di `/login` untuk masuk, pendaftaran, reset kata sandi, dan OAuth.
 
 ## Teknologi
 
@@ -35,6 +36,7 @@ src/
 ├── app/
 │   ├── api/produk-hec/ # API katalog publik (GET)
 │   ├── components/     # Komponen UI dan interaksi halaman
+│   ├── login/          # Halaman autentikasi Supabase
 │   ├── produk-hec/
 │   │   └── katalog/    # Halaman /produk-hec/katalog
 │   ├── globals.css     # Token, utilitas, dan seluruh styling halaman
@@ -81,6 +83,12 @@ melalui Supabase SQL Editor. Harga produk disimpan sebagai bilangan rupiah di
 Seed produk memakai `ON CONFLICT DO NOTHING`, jadi menjalankannya ulang tidak
 menimpa perubahan harga yang sudah dikelola di database. Panduan arsitektur:
 [`design.md`](./design.md).
+
+Halaman autentikasi `/login` juga memerlukan URL dan anon key Supabase tersebut.
+Aktifkan autentikasi email/password di Supabase Auth. Google, Apple, dan GitHub
+bersifat opsional; aktifkan provider yang digunakan dan izinkan URL callback
+aplikasi lokal maupun produksi pada konfigurasi Supabase Auth. Jangan masukkan
+service-role key ke variabel `NEXT_PUBLIC_*`.
 
 Pemeriksaan sebelum rilis:
 
