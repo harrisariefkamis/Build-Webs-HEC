@@ -1,11 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import {
-  ArrowLeft,
   ArrowRight,
-  Apple,
   Eye,
   EyeOff,
   Github,
@@ -23,12 +20,12 @@ type AuthMode =
   | "sign-up"
   | "forgot-password"
   | "update-password";
-type SocialProvider = Extract<Provider, "google" | "apple" | "github">;
+type SocialProvider = Extract<Provider, "google" | "facebook" | "github">;
 type Feedback = { kind: "error" | "success"; message: string };
 
 const socialProviders: { id: SocialProvider; label: string }[] = [
   { id: "google", label: "Google" },
-  { id: "apple", label: "Apple" },
+  { id: "facebook", label: "Facebook" },
   { id: "github", label: "GitHub" },
 ];
 
@@ -220,17 +217,13 @@ export default function AuthWebsHecAuthentication() {
       <section className={styles.card} aria-labelledby="auth-heading">
         <div className={styles.brand}>
           <Image
-            src="/icon/logo-2-webs-HEC.png"
-            alt=""
-            width={56}
-            height={56}
+            src="/icon/logo-3-nav-webs.png"
+            alt="Haliyora English Course"
+            width={300}
+            height={300}
             className={styles.logo}
             priority
           />
-          <div>
-            <p className={styles.brandName}>Haliyora English Course</p>
-            <p className={styles.brandCaption}>Build-Webs-HEC</p>
-          </div>
         </div>
 
         <h1 className={styles.heading} id="auth-heading">
@@ -246,27 +239,33 @@ export default function AuthWebsHecAuthentication() {
                 : "Sign in to continue your learning journey."}
         </p>
 
-        <form className={styles.form} onSubmit={handleSubmit}>
+        <form
+          aria-busy={isBusy}
+          className={styles.form}
+          onSubmit={handleSubmit}
+        >
           {!isUpdatePasswordMode && (
             <div className={styles.field}>
-            <label className={styles.label} htmlFor="auth-email">
-              Email
-            </label>
-            <div className={styles.inputWrap}>
-              <Mail className={styles.inputIcon} aria-hidden="true" />
-              <input
-                autoComplete={isSignUpMode ? "email" : "username"}
-                className={styles.input}
-                id="auth-email"
-                name="email"
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
-                required
-                spellCheck={false}
-                type="email"
-                value={email}
-              />
-            </div>
+              <label className={styles.label} htmlFor="auth-email">
+                Email
+              </label>
+              <div className={styles.inputWrap}>
+                <Mail className={styles.inputIcon} aria-hidden="true" />
+                <input
+                  autoCapitalize="none"
+                  autoComplete={isSignUpMode ? "email" : "username"}
+                  autoCorrect="off"
+                  className={styles.input}
+                  id="auth-email"
+                  name="email"
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="you@example.com"
+                  required
+                  spellCheck={false}
+                  type="email"
+                  value={email}
+                />
+              </div>
             </div>
           )}
 
@@ -383,11 +382,8 @@ export default function AuthWebsHecAuthentication() {
                 >
                   {id === "google" ? (
                     <GoogleIcon />
-                  ) : id === "apple" ? (
-                    <Apple
-                      className={styles.socialIcon}
-                      aria-hidden="true"
-                    />
+                  ) : id === "facebook" ? (
+                    <FacebookIcon />
                   ) : (
                     <Github
                       className={styles.socialIcon}
@@ -449,14 +445,23 @@ export default function AuthWebsHecAuthentication() {
           )}
         </p>
 
-        <div className={styles.homeLinkWrap}>
-          <Link className={styles.homeLink} href="/">
-            <ArrowLeft size={15} aria-hidden="true" />
-            Back to Haliyora
-          </Link>
-        </div>
       </section>
     </main>
+  );
+}
+
+function FacebookIcon() {
+  return (
+    <svg
+      className={styles.socialIcon}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path
+        fill="#1877F2"
+        d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.102 4.388 23.093 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.976h-1.514c-1.49 0-1.955.93-1.955 1.886v2.263h3.328l-.532 3.49h-2.796V24C19.612 23.093 24 18.102 24 12.073"
+      />
+    </svg>
   );
 }
 
