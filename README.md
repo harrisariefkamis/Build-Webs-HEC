@@ -76,19 +76,20 @@ npm run dev
 Buka <http://localhost:3000>.
 
 Supabase bersifat opsional untuk menjalankan pratinjau. Untuk memuat katalog
-Supabase, salin `.env.local.example` ke `.env.local`, isi URL dan anon key
-Supabase, lalu jalankan [`docs/supabase-products.sql`](./docs/supabase-products.sql)
+Supabase, salin `.env.local.example` ke `.env.local`, lalu isi URL dan
+publishable key Supabase (anon key lama tetap didukung). Jalankan
+[`docs/supabase-products.sql`](./docs/supabase-products.sql)
 melalui Supabase SQL Editor. Harga produk disimpan sebagai bilangan rupiah di
 `public.products.price`; ubah nilainya di Supabase untuk memperbarui katalog.
 Seed produk memakai `ON CONFLICT DO NOTHING`, jadi menjalankannya ulang tidak
 menimpa perubahan harga yang sudah dikelola di database. Panduan arsitektur:
 [`design.md`](./design.md).
 
-Halaman autentikasi `/login` juga memerlukan URL dan anon key Supabase tersebut.
-Aktifkan autentikasi email/password di Supabase Auth. Google, Apple, dan GitHub
-bersifat opsional; aktifkan provider yang digunakan dan izinkan URL callback
-aplikasi lokal maupun produksi pada konfigurasi Supabase Auth. Jangan masukkan
-service-role key ke variabel `NEXT_PUBLIC_*`.
+Halaman autentikasi `/login` juga memerlukan URL dan publishable key Supabase
+(atau anon key lama). Aktifkan autentikasi email/password di Supabase Auth.
+Google, Apple, dan GitHub bersifat opsional; aktifkan provider yang digunakan
+dan izinkan URL callback aplikasi lokal maupun produksi pada konfigurasi
+Supabase Auth. Jangan masukkan service-role key ke variabel `NEXT_PUBLIC_*`.
 
 Pemeriksaan sebelum rilis:
 
@@ -99,7 +100,8 @@ npm run build
 ```
 
 Workflow CI di `.github/workflows/ci.yml` menjalankan `npm ci`, lint,
-type-check, dan build pada setiap push serta pull request.
+type-check, dan build pada setiap push serta pull request, atau secara manual
+melalui `workflow_dispatch`.
 
 ## Konfigurasi dan konten
 
