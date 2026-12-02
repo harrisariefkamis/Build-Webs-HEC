@@ -109,7 +109,7 @@ export const previewProducts: Product[] = previewProductEntries.map((entry) => {
     category,
     price: null,
     gender: null,
-    colors: [],
+    colors: ['navy', 'white', 'black'],
     sizes: [],
     activity: null,
     store: null,
