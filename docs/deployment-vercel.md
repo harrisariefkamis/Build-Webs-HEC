@@ -7,7 +7,7 @@ database password atau service-role key.
 
 ## 1. Siapkan Supabase production
 
-1. Buat atau pilih project production di Supabase Dashboard.
+1. Buat atau pilih project /build-webs-HEC production di Supabase Dashboard.
 2. Buka **SQL Editor**, jalankan [`supabase-products.sql`](./supabase-products.sql),
    lalu pastikan tabel `public.products` dan `public.product_categories`
    tersedia. Skrip mengaktifkan RLS dan hanya memberi akses baca publik untuk
