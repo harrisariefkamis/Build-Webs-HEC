@@ -3,7 +3,7 @@
     <img 
       src="./public/icon/poster -github.jpg" 
       alt="Haliyora English Course Cover Poster" 
-      width="850"
+      width="1000"
     />
   </a>
 
