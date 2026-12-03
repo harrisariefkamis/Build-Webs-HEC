@@ -1,4 +1,4 @@
-# Haliyora English Course — Design System
+# Design System Haliyora English Course
 
 Panduan ini mendokumentasikan fondasi visual dan pola UI yang digunakan
 website Haliyora English Course (HEC). Implementasi styling berada di
