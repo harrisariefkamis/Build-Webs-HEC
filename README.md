@@ -1,3 +1,46 @@
+<p>
+    <a href="https://github.com/harrisariefkamis/Build-Webs-Hec/actions/workflows/ci.yml">
+      <img
+        src="https://github.com/harrisariefkamis/Build-Webs-Hec/actions/workflows/ci.yml/badge.svg"
+        alt="CI Status"
+      />
+    </a>
+    <a href="./LICENSE">
+      <img
+        src="https://img.shields.io/badge/license-MIT-blue.svg"
+        alt="MIT License"
+      />
+    </a>
+    <img
+      src="https://img.shields.io/badge/course-bahasa--inggris-1699A1.svg"
+      alt="Course Bahasa Inggris"
+    />
+    <img
+      src="https://img.shields.io/badge/Next.js-14.2.15-000000?logo=nextdotjs&logoColor=white"
+      alt="Next.js"
+    />
+    <img
+      src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white"
+      alt="TypeScript"
+    />
+    <img
+      src="https://img.shields.io/badge/React.js-18.3.1-20232A?logo=react&logoColor=61DAFB"
+      alt="React.js"
+    />
+    <img
+      src="https://img.shields.io/badge/Tailwind_CSS-3.4.17-06B6D4?logo=tailwindcss&logoColor=white"
+      alt="Tailwind CSS"
+    />
+    <img
+      src="https://img.shields.io/badge/Vercel-Deploy-000000?logo=vercel&logoColor=white"
+      alt="Vercel"
+    />
+    <img
+      src="https://img.shields.io/badge/Supabase-Catalog%20%26%20Auth-3ECF8E?logo=supabase&logoColor=white"
+      alt="Supabase"
+    />
+  </p>
+
 <div align="left">
   <a href="https://github.com/harrisariefkamis/Build-Webs-Hec">
     <img 
