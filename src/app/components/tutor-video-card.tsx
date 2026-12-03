@@ -25,7 +25,7 @@ export default function TutorVideoCard({
     src: poster,
     width: 735,
     height: 490,
-    quality: 90,
+    quality: 75,
   });
 
   return (
@@ -57,7 +57,7 @@ export default function TutorVideoCard({
             src={image}
             alt="Tutor mendampingi pembelajaran online"
             fill
-            quality={90}
+            quality={75}
             sizes="(min-width: 1024px) 220px, 45vw"
             className="object-cover"
           />
