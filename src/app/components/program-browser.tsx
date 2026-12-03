@@ -19,10 +19,10 @@ const programThemeStyles: Record<
   runner: { card: 'border-rose-200 bg-[#fbecef]', accent: 'text-rose-800', badge: 'bg-rose-100 text-rose-800' },
   sprinter: { card: 'border-amber-200 bg-[#fff5d9]', accent: 'text-amber-800', badge: 'bg-amber-100 text-amber-800' },
   ranger: { card: 'border-sky-200 bg-[#edf7fd]', accent: 'text-sky-800', badge: 'bg-sky-100 text-sky-800' },
-  explorer: { card: 'border-indigo-200 bg-[#edeffa]', accent: 'text-indigo-800', badge: 'bg-indigo-100 text-indigo-800' },
+  explorer: { card: 'border-amber-200 bg-[#fff9dc]', accent: 'text-amber-800', badge: 'bg-amber-100 text-amber-800' },
   ielts: { card: 'border-emerald-200 bg-[#e9f8ef]', accent: 'text-emerald-800', badge: 'bg-emerald-100 text-emerald-800' },
-  toefl: { card: 'border-fuchsia-200 bg-[#f8ecf7]', accent: 'text-fuchsia-800', badge: 'bg-fuchsia-100 text-fuchsia-800' },
-  private: { card: 'border-teal-200 bg-[#e8f5f3]', accent: 'text-teal-800', badge: 'bg-teal-100 text-teal-800' },
+  toefl: { card: 'border-cyan-200 bg-[#e8fbfa]', accent: 'text-cyan-800', badge: 'bg-cyan-100 text-cyan-800' },
+  private: { card: 'border-teal-200 bg-teal-50', accent: 'text-teal-800', badge: 'bg-teal-100 text-teal-800' },
   corporate: { card: 'border-sky-200 bg-[#eaf3fa]', accent: 'text-sky-800', badge: 'bg-sky-100 text-sky-800' },
 };
 
@@ -74,7 +74,7 @@ export default function ProgramBrowser() {
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-3 sm:p-6">
       <div
-        className="mx-auto flex w-fit max-w-full flex-nowrap gap-1 overflow-x-auto rounded-full border-4 border-white bg-[#eef0ff] p-1"
+        className="mx-auto flex w-fit max-w-full flex-nowrap gap-1 overflow-x-auto rounded-full border-4 border-white bg-teal-50 p-1"
         role="tablist"
         aria-label="Kategori program"
       >
@@ -94,8 +94,8 @@ export default function ProgramBrowser() {
               tabIndex={isActive ? 0 : -1}
               className={`relative min-h-11 shrink-0 rounded-full px-4 text-xs font-semibold transition-colors after:absolute after:inset-x-4 after:bottom-1 after:h-0 after:border-b-2 after:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-500 ${
                 isActive
-                  ? 'bg-[#353578] text-white shadow-sm after:border-white forced-colors:after:border-[Highlight]'
-                  : 'text-slate-600 hover:bg-white hover:text-[#353578] after:border-transparent'
+                  ? 'bg-[var(--color-indigo)] text-white shadow-sm after:border-white forced-colors:after:border-[Highlight]'
+                  : 'text-slate-600 hover:bg-white hover:text-[var(--color-indigo)] after:border-transparent'
               }`}
               onClick={() => setActiveCategory(category.id)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
@@ -131,7 +131,7 @@ export default function ProgramBrowser() {
                     src={program.image}
                     alt={`Suasana pembelajaran untuk ${program.name}`}
                     fill
-                    quality={100}
+                    quality={75}
                     sizes="(min-width: 640px) 110px, 96px"
                     className="object-cover object-center motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"
                   />
@@ -148,7 +148,7 @@ export default function ProgramBrowser() {
                       {program.description}
                     </p>
                     <a
-                      className="mt-auto inline-flex min-h-9 items-start gap-1 pt-2 text-xs font-bold text-[#2a2fb8] transition-colors hover:text-[#353578] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-500"
+                      className="mt-auto inline-flex min-h-9 items-start gap-1 pt-2 text-xs font-bold text-[var(--color-brand-dark)] transition-colors hover:text-[var(--color-indigo)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-500"
                       href={whatsappUrl(`Halo Haliyora, saya ingin bertanya tentang program ${program.name}.`)}
                       target="_blank"
                       rel="noreferrer"
