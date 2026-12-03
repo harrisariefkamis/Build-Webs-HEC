@@ -85,7 +85,7 @@ Bahasa Inggris anak, remaja, dewasa, persiapan ujian, privat, dan korporat.
 | Ikon | Lucide React 0.468.0 |
 | Katalog produk | Supabase JS |
 | Pemeriksaan | ESLint 8 dan TypeScript `tsc --noEmit` |
-| CI | GitHub Actions dengan Node.js 20 |
+| CI | GitHub Actions dengan Node.js v24.15.0 |
 
 ## Struktur penting
 
