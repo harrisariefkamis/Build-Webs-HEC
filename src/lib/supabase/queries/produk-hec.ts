@@ -166,7 +166,7 @@ export async function getProductCatalog(
   let query = supabase
     .from('products')
     .select(
-      'id,slug,name,description,category_id,price,gender,colors,sizes,activity,store,shipping_types,image_url,purchase_links,created_at,published_at,category:product_categories(id,name)',
+      'id,slug,name,description,category_id,price,gender,activities,colors,sizes,store,shipping_types,image_url,purchase_links,created_at,published_at,category:product_categories(id,name)',
       { count: 'exact' },
     )
     .eq('is_active', true);
@@ -177,7 +177,9 @@ export async function getProductCatalog(
   if (filters.maxPrice !== null) query = query.lte('price', filters.maxPrice);
   if (filters.color) query = query.contains('colors', [filters.color]);
   if (filters.size) query = query.contains('sizes', [filters.size]);
-  if (filters.activity) query = query.eq('activity', filters.activity);
+  if (filters.activity) {
+    query = query.contains('activities', [filters.activity]);
+  }
   if (filters.store) query = query.eq('store', filters.store);
   if (filters.shipping) query = query.contains('shipping_types', [filters.shipping]);
 
