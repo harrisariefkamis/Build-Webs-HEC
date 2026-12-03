@@ -1,14 +1,15 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import {
   ArrowUpRight,
   PackageOpen,
-  Plus,
   ShoppingBag,
+  ShoppingCart,
   Trash2,
 } from 'lucide-react';
+import { previewProducts } from '@/data/produk-hec';
 import { whatsappUrl } from '@/data/site-content';
 import type {
   Product,
@@ -27,6 +28,11 @@ type CartLine = {
 };
 
 const cartStorageKey = 'hec-product-cart';
+const legacyProductDescription =
+  'Tanyakan ukuran, warna, dan ketersediaan produk melalui WhatsApp.';
+const previewProductsBySlug = new Map(
+  previewProducts.map((product) => [product.slug, product] as const),
+);
 const purchaseHosts: Record<PurchaseChannel, string[]> = {
   whatsapp: ['api.whatsapp.com', 'wa.me'],
   shopee: ['shopee.co.id', 'www.shopee.co.id'],
@@ -78,6 +84,10 @@ function formatPrice(price: number) {
   }).format(price);
 }
 
+function formatOptionLabel(value: string) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 function ProductCard({
   product,
   isPreview,
@@ -87,14 +97,28 @@ function ProductCard({
   isPreview: boolean;
   onAdd: (product: Product, size: string | null, color: string | null) => void;
 }) {
-  const [size, setSize] = useState(product.sizes[0] ?? '');
-  const [color, setColor] = useState(product.colors[0] ?? '');
+  const previewProduct = previewProductsBySlug.get(product.slug);
+  const variantGroupId = useId();
+  const sizes =
+    product.sizes.length > 0
+      ? product.sizes
+      : previewProduct?.sizes ?? [];
+  const colors =
+    product.colors.length > 0
+      ? product.colors
+      : previewProduct?.colors ?? [];
+  const description =
+    product.description === legacyProductDescription && previewProduct
+      ? previewProduct.description
+      : product.description;
+  const [size, setSize] = useState(sizes[0] ?? '');
+  const [color, setColor] = useState(colors[0] ?? '');
   const whatsappLink =
     getSafePurchaseUrl('whatsapp', product.purchase_links.whatsapp) ??
     whatsappUrl(
       `Halo Haliyora, saya ingin bertanya tentang ${product.name}${
         size ? ` ukuran ${size}` : ''
-      }${color ? ` warna ${color}` : ''}.`,
+      }${color ? ` warna ${formatOptionLabel(color)}` : ''}.`,
     );
   const marketplaceLinks = (
     ['shopee', 'tokopedia'] as const
@@ -111,7 +135,7 @@ function ProductCard({
             src={product.image_url}
             alt={product.name}
             fill
-            sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 320px"
+            sizes="(max-width: 640px) 48vw, (max-width: 1024px) 31vw, 23vw"
           />
         ) : (
           <PackageOpen size={44} strokeWidth={1.4} aria-hidden="true" />
@@ -121,43 +145,71 @@ function ProductCard({
       <div className="product-card-content">
         <p className="product-category">{product.category.name}</p>
         <h3>{product.name}</h3>
-        <p className="product-description">{product.description}</p>
+        <p className="product-description">{description}</p>
+        {product.activities.length > 0 && (
+          <div className="product-card-activities">
+            <span className="product-card-activities-label">Cocok untuk</span>
+            <ul>
+              {product.activities.map((activity) => (
+                <li key={activity}>{formatOptionLabel(activity)}</li>
+              ))}
+            </ul>
+          </div>
+        )}
         <p className="product-price">
           {product.price === null
             ? 'Harga belum tersedia'
             : formatPrice(product.price)}
         </p>
-        <dl className="product-details">
-          <div>
-            <dt>Ukuran</dt>
-            <dd>{product.sizes.length ? product.sizes.join(', ') : 'Tanyakan'}</dd>
-          </div>
-          <div>
-            <dt>Warna</dt>
-            <dd>{product.colors.length ? product.colors.join(', ') : 'Tanyakan'}</dd>
-          </div>
-        </dl>
-        {!isPreview && (product.sizes.length > 0 || product.colors.length > 0) && (
+        {(sizes.length > 0 || colors.length > 0) && (
           <div className="product-options">
-            {product.sizes.length > 0 && (
-              <label>
-                Ukuran
-                <select value={size} onChange={(event) => setSize(event.target.value)}>
-                  {product.sizes.map((option) => (
-                    <option key={option} value={option}>{option}</option>
+            {sizes.length > 0 && (
+              <fieldset className="product-variant">
+                <legend>Ukuran</legend>
+                <div className="product-size-options">
+                  {sizes.map((option) => (
+                    <label className="product-size-option" key={option}>
+                      <input
+                        type="radio"
+                        name={`${variantGroupId}-size`}
+                        value={option}
+                        checked={size === option}
+                        onChange={() => setSize(option)}
+                      />
+                      <span>{option}</span>
+                    </label>
                   ))}
-                </select>
-              </label>
+                </div>
+              </fieldset>
             )}
-            {product.colors.length > 0 && (
-              <label>
-                Warna
-                <select value={color} onChange={(event) => setColor(event.target.value)}>
-                  {product.colors.map((option) => (
-                    <option key={option} value={option}>{option}</option>
+            {colors.length > 0 && (
+              <fieldset className="product-variant">
+                <legend>
+                  Warna <span>{color ? formatOptionLabel(color) : ''}</span>
+                </legend>
+                <div className="product-color-options">
+                  {colors.map((option) => (
+                    <label
+                      className="product-color-option"
+                      data-color={option.toLowerCase()}
+                      key={option}
+                      title={formatOptionLabel(option)}
+                    >
+                      <input
+                        type="radio"
+                        name={`${variantGroupId}-color`}
+                        value={option}
+                        checked={color === option}
+                        onChange={() => setColor(option)}
+                      />
+                      <span className="product-color-swatch" aria-hidden="true" />
+                      <span className="visually-hidden">
+                        {formatOptionLabel(option)}
+                      </span>
+                    </label>
                   ))}
-                </select>
-              </label>
+                </div>
+              </fieldset>
             )}
           </div>
         )}
@@ -191,7 +243,7 @@ function ProductCard({
               type="button"
               onClick={() => onAdd(product, size || null, color || null)}
             >
-              <Plus size={16} aria-hidden="true" />
+              <ShoppingCart size={16} aria-hidden="true" />
               Tambah ke keranjang
             </button>
           )}
@@ -355,7 +407,9 @@ export default function ProductCatalogGrid({
                     <strong>{line.name}</strong>
                     <span>
                       {line.size ? `Ukuran ${line.size}` : 'Ukuran dikonfirmasi'} ·{' '}
-                      {line.color ? `Warna ${line.color}` : 'Warna dikonfirmasi'} ·{' '}
+                      {line.color
+                        ? `Warna ${formatOptionLabel(line.color)}`
+                        : 'Warna dikonfirmasi'} ·{' '}
                       {line.quantity} item
                     </span>
                     <span>
