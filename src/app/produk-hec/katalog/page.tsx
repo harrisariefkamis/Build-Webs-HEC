@@ -76,9 +76,10 @@ function toSearchParams(searchParams: CatalogSearchParams) {
 export default async function ProductCatalogPage({
   searchParams,
 }: {
-  searchParams?: CatalogSearchParams;
+  searchParams?: Promise<CatalogSearchParams>;
 }) {
-  const params = toSearchParams(searchParams ?? {});
+  const resolvedSearchParams = searchParams ? await searchParams : {};
+  const params = toSearchParams(resolvedSearchParams);
   const parsedFilters = parseProductFilters(params);
   let catalog: ProductCatalogResult = {
     products: [],
@@ -153,7 +154,7 @@ export default async function ProductCatalogPage({
             <div className="product-filter-heading">
               <div>
                 <p className="eyebrow eyebrow-dark">TEMUKAN PRODUK</p>
-                <h2 id="filter-title">Filter katalog</h2>
+                <h2 id="filter-title">Filter produk</h2>
                 <p className="product-filter-description">
                   Pilih kategori atau buka filter lanjutan untuk menyaring
                   pilihan yang tersedia.
@@ -210,7 +211,7 @@ export default async function ProductCatalogPage({
                       </select>
                     </label>
                     <label>
-                      Harga minimum (Rp)
+                      Harga minimum (Rp.10.000)
                       <input
                         type="number"
                         name="min_price"
@@ -221,7 +222,7 @@ export default async function ProductCatalogPage({
                       />
                     </label>
                     <label>
-                      Harga maksimum (Rp)
+                      Harga maksimum (Rp.500.000)
                       <input
                         type="number"
                         name="max_price"
