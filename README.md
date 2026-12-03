@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <div align="left">
   <a href="https://github.com/harrisariefkamis/Build-Webs-Hec">
     <img 
@@ -13,6 +14,9 @@
   </p>
 
   <p>
+=======
+<p>
+>>>>>>> b6d5fdd83690bdfe1f2c81b4591adfcdb444734d
     <a href="https://github.com/harrisariefkamis/Build-Webs-Hec/actions/workflows/ci.yml">
       <img
         src="https://github.com/harrisariefkamis/Build-Webs-Hec/actions/workflows/ci.yml/badge.svg"
@@ -30,6 +34,7 @@
       alt="Course Bahasa Inggris"
     />
     <img
+<<<<<<< HEAD
       src="https://img.shields.io/badge/Next.js-16.5.0-000000?logo=nextdotjs&logoColor=white"
       alt="Next.js"
     />
@@ -39,6 +44,17 @@
     />
     <img
       src="https://img.shields.io/badge/React.js-19.3.1-20232A?logo=react&logoColor=61DAFB"
+=======
+      src="https://img.shields.io/badge/Next.js-14.2.15-000000?logo=nextdotjs&logoColor=white"
+      alt="Next.js"
+    />
+    <img
+      src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white"
+      alt="TypeScript"
+    />
+    <img
+      src="https://img.shields.io/badge/React.js-18.3.1-20232A?logo=react&logoColor=61DAFB"
+>>>>>>> b6d5fdd83690bdfe1f2c81b4591adfcdb444734d
       alt="React.js"
     />
     <img
@@ -54,6 +70,23 @@
       alt="Supabase"
     />
   </p>
+<<<<<<< HEAD
+=======
+
+<div align="left">
+  <a href="https://github.com/harrisariefkamis/Build-Webs-Hec">
+    <img 
+      src="./public/icon/poster -github.jpg" 
+      alt="Haliyora English Course Cover Poster" 
+      width="1000"
+    />
+  </a>
+
+  <p>
+    <strong>Platform Course Bahasa Inggris Berbasis Digital</strong><br />
+    • Learn • Speak • Lead in with English HEC
+  </p>
+>>>>>>> b6d5fdd83690bdfe1f2c81b4591adfcdb444734d
 </div>
 
 # Haliyora English Course
@@ -83,8 +116,13 @@ Bahasa Inggris anak, remaja, dewasa, persiapan ujian, privat, dan korporat.
 | Animasi | GSAP 3.15.1 |
 | Visual 3D | Three.js 0.182.0 dan React Three Fiber 9.8.2 |
 | Ikon | Lucide React 0.468.0 |
+<<<<<<< HEAD
 | Katalog produk | Supabase JS 2.120.0 |
 | Pemeriksaan | ESLint 9 (`eslint-config-next` 16.5.0) dan TypeScript `tsc --noEmit` |
+=======
+| Katalog produk | Supabase JS |
+| Pemeriksaan | ESLint 8 dan TypeScript `tsc --noEmit` |
+>>>>>>> b6d5fdd83690bdfe1f2c81b4591adfcdb444734d
 | CI | GitHub Actions dengan Node.js v24.15.0 |
 
 ## Struktur proyek
