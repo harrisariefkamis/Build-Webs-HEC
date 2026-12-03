@@ -1,3 +1,18 @@
+<div align="center">
+  <a href="https://github.com/harrisariefkamis/Build-Webs-Hec">
+    <img 
+      src="./public/icon/poster -github.jpg" 
+      alt="Haliyora English Course Cover Poster" 
+      width="850"
+    />
+  </a>
+
+  <p>
+    <strong>Platform Course Bahasa Inggris Berbasis Digital</strong><br />
+    • Learn • Speak • Lead in with English HEC
+  </p>
+</div>
+
 # Haliyora English Course
 
 Website profil dan layanan kursus Haliyora English Course (HEC) untuk program
