@@ -14,8 +14,11 @@ create table if not exists public.products (
   description text not null default 'Produk katalog',
   price integer check (price is null or price >= 0),
   gender text check (gender is null or gender in ('male', 'female', 'unisex', 'kids')),
-  colors text[] not null default array['putih', 'cream', 'navy']::text[],
+  activities text[] not null default '{}'::text[],
+  colors text[] not null default array['cream', 'navy', 'hitam', 'putih']::text[],
   sizes text[] not null default array['S', 'M', 'L', 'XL', 'XXL']::text[],
+  constraint products_activities_allowed_check
+    check (activities <@ array['everyday', 'training', 'outdoor', 'school', 'work']::text[]),
   activity text check (
     activity is null or activity in ('everyday', 'training', 'outdoor', 'school', 'work')
   ),
@@ -31,8 +34,41 @@ create table if not exists public.products (
 );
 
 alter table public.products
+  add column if not exists activities text[] not null default '{}'::text[];
+
+do $$
+begin
+  if exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'products'
+      and column_name = 'activity'
+  ) then
+    execute $migration$
+      update public.products
+      set activities = array[activity]::text[]
+      where activity is not null
+        and cardinality(activities) = 0
+    $migration$;
+  end if;
+
+  if not exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public.products'::regclass
+      and conname = 'products_activities_allowed_check'
+  ) then
+    alter table public.products
+      add constraint products_activities_allowed_check
+      check (activities <@ array['everyday', 'training', 'outdoor', 'school', 'work']::text[]);
+  end if;
+end;
+$$;
+
+alter table public.products
   alter column description set default 'Produk katalog',
-  alter column colors set default array['putih', 'cream', 'navy']::text[],
+  alter column colors set default array['cream', 'navy', 'hitam', 'putih']::text[],
   alter column sizes set default array['S', 'M', 'L', 'XL', 'XXL']::text[];
 
 create index if not exists products_active_published_idx
@@ -52,6 +88,10 @@ create index if not exists products_active_gender_idx
 
 create index if not exists products_active_activity_idx
   on public.products (activity)
+  where is_active = true;
+
+create index if not exists products_active_activities_gin_idx
+  on public.products using gin (activities)
   where is_active = true;
 
 create index if not exists products_active_store_idx
@@ -142,7 +182,7 @@ values
     't-shirt',
     't-shirt-white',
     'T-Shirt Alumni',
-    'Tanyakan ukuran, warna, dan ketersediaan produk melalui WhatsApp.',
+    'everyday training outdoor school work',
     100000,
     '/produk/t-shirt-white.jpg',
     true,
@@ -269,3 +309,66 @@ values
     now()
   )
 on conflict (slug) do nothing;
+
+update public.products as product
+set
+  description = catalog.description,
+  activities = catalog.activities,
+  colors = catalog.colors,
+  sizes = catalog.sizes
+from (
+  values
+    ('t-shirt-white', 'Pakaian serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
+      array['everyday', 'training', 'outdoor', 'school', 'work']::text[],
+      array['cream', 'navy', 'hitam', 'putih']::text[],
+      array['S', 'M', 'L', 'XL', 'XXL']::text[]),
+    ('t-shirt-vol-1', 'Pakaian serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
+      array['everyday', 'training', 'outdoor', 'school', 'work']::text[],
+      array['cream', 'navy', 'hitam', 'putih']::text[],
+      array['S', 'M', 'L', 'XL', 'XXL']::text[]),
+    ('t-shirt-hoodie', 'Pakaian serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
+      array['everyday', 'training', 'outdoor', 'school', 'work']::text[],
+      array['cream', 'navy', 'hitam', 'putih']::text[],
+      array['S', 'M', 'L', 'XL', 'XXL']::text[]),
+    ('t-shirt-cream', 'Pakaian serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
+      array['everyday', 'training', 'outdoor', 'school', 'work']::text[],
+      array['cream', 'navy', 'hitam', 'putih']::text[],
+      array['S', 'M', 'L', 'XL', 'XXL']::text[]),
+    ('t-shirt-mockup', 'Pakaian serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
+      array['everyday', 'training', 'outdoor', 'school', 'work']::text[],
+      array['cream', 'navy', 'hitam', 'putih']::text[],
+      array['S', 'M', 'L', 'XL', 'XXL']::text[]),
+    ('hoodie', 'Pakaian serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
+      array['everyday', 'training', 'outdoor', 'school', 'work']::text[],
+      array['cream', 'navy', 'hitam', 'putih']::text[],
+      array['S', 'M', 'L', 'XL', 'XXL']::text[]),
+    ('tumbler', 'Botol minum praktis untuk menemani aktivitas harian.',
+      array['everyday', 'outdoor', 'school', 'work']::text[],
+      array['cream', 'navy', 'hitam', 'putih']::text[],
+      array['6–10 oz', '12–16 oz', '20–25 oz', '30–40 oz']::text[]),
+    ('notebook-diary', 'Buku catatan ringkas untuk kebutuhan sekolah dan kerja.',
+      array['everyday', 'school', 'work']::text[],
+      array['navy', 'hitam']::text[],
+      array['B6', 'A5', 'A4']::text[]),
+    ('topi', 'Topi ringan untuk kegiatan harian dan luar ruang.',
+      array['everyday', 'outdoor', 'school', 'work']::text[],
+      array['cream', 'navy', 'hitam', 'putih']::text[],
+      array['S', 'M', 'L', 'XL', 'XXL']::text[]),
+    ('tote-bag', 'Tas serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
+      array['everyday', 'outdoor', 'school', 'work']::text[],
+      array['cream', 'navy', 'hitam', 'putih']::text[],
+      array['25 × 30 cm', '35 × 40 cm', '45 × 50 cm']::text[]),
+    ('tote-bag-2', 'Tas serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
+      array['everyday', 'outdoor', 'school', 'work']::text[],
+      array['cream', 'navy', 'hitam', 'putih']::text[],
+      array['25 × 30 cm', '35 × 40 cm', '45 × 50 cm']::text[]),
+    ('tote-bag-version', 'Tas serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
+      array['everyday', 'outdoor', 'school', 'work']::text[],
+      array['cream', 'navy', 'hitam', 'putih']::text[],
+      array['25 × 30 cm', '35 × 40 cm', '45 × 50 cm']::text[]),
+    ('mug-glass', 'Mug praktis untuk menikmati minuman di rumah atau tempat kerja.',
+      array['everyday', 'outdoor', 'school', 'work']::text[],
+      array['navy', 'hitam', 'putih']::text[],
+      array['200 – 250 ml', '300 – 350 ml', '400 – 450 ml']::text[])
+) as catalog(slug, description, activities, colors, sizes)
+where product.slug = catalog.slug;
