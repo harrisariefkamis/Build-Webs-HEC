@@ -19,7 +19,7 @@ const insights = [
     action: 'Lihat alur belajar',
     href: '#showcase',
     icon: BookOpenCheck,
-    theme: 'violet',
+    theme: 'yellow',
   },
   {
     category: 'PILIHAN PROGRAM',
