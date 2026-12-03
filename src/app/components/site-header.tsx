@@ -40,7 +40,7 @@ export default function SiteHeader() {
               alt=""
               width={140}
               height={40}
-              quality={90}
+              quality={75}
               priority
             />
           </a>
