@@ -75,7 +75,7 @@ export default function ProfilCompany() {
 
   return (
     <section
-      className="section-space scroll-mt-24 bg-gradient-to-b from-teal-50 via-white to-cyan-50"
+      className="section-space scroll-mt-24 bg-gradient-to-b from-teal-50 via-white to-amber-50"
       id="profil-company"
       aria-labelledby="profile-company-title"
     >
@@ -83,7 +83,7 @@ export default function ProfilCompany() {
         <div className="mx-auto mb-9 max-w-3xl text-center md:mb-12">
           <span className="eyebrow eyebrow-dark">PROFIL COMPANY</span>
           <h2
-            className="mt-3 text-balance font-[Inter] text-3xl font-extrabold leading-tight tracking-tight text-[#353578] sm:text-4xl"
+            className="mt-3 text-balance font-[Inter] text-3xl font-extrabold leading-tight tracking-tight text-[var(--color-indigo)] sm:text-4xl"
             id="profile-company-title"
           >
             Dibimbing oleh Teacher dan Mentor yang berpengalaman
@@ -145,7 +145,7 @@ export default function ProfilCompany() {
                     src={profile.image}
                     alt=""
                     fill
-                    quality={90}
+                    quality={75}
                     sizes="(max-width: 640px) 84vw, (max-width: 1024px) 48vw, 32vw"
                     className="object-cover object-center transition-transform duration-500 hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
                   />
