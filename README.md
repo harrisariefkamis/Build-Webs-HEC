@@ -1,3 +1,61 @@
+<div align="left">
+  <a href="https://github.com/harrisariefkamis/Build-Webs-Hec">
+    <img 
+      src="./public/icon/poster -github.jpg" 
+      alt="Haliyora English Course Cover Poster" 
+      width="1000"
+    />
+  </a>
+
+  <p>
+    <strong>Platform Course Bahasa Inggris Berbasis Digital</strong><br />
+    Learn • Speak • Lead in with English HEC
+  </p>
+
+  <p>
+    <a href="https://github.com/harrisariefkamis/Build-Webs-Hec/actions/workflows/ci.yml">
+      <img
+        src="https://github.com/harrisariefkamis/Build-Webs-Hec/actions/workflows/ci.yml/badge.svg"
+        alt="CI Status"
+      />
+    </a>
+    <a href="./LICENSE">
+      <img
+        src="https://img.shields.io/badge/license-MIT-blue.svg"
+        alt="MIT License"
+      />
+    </a>
+    <img
+      src="https://img.shields.io/badge/course-bahasa--inggris-1699A1.svg"
+      alt="Course Bahasa Inggris"
+    />
+    <img
+      src="https://img.shields.io/badge/Next.js-16.5.0-000000?logo=nextdotjs&logoColor=white"
+      alt="Next.js"
+    />
+    <img
+      src="https://img.shields.io/badge/TypeScript-6.0.3-3178C6?logo=typescript&logoColor=white"
+      alt="TypeScript"
+    />
+    <img
+      src="https://img.shields.io/badge/React.js-19.3.1-20232A?logo=react&logoColor=61DAFB"
+      alt="React.js"
+    />
+    <img
+      src="https://img.shields.io/badge/Tailwind_CSS-3.4.17-06B6D4?logo=tailwindcss&logoColor=white"
+      alt="Tailwind CSS"
+    />
+    <img
+      src="https://img.shields.io/badge/Vercel-Deploy-000000?logo=vercel&logoColor=white"
+      alt="Vercel"
+    />
+    <img
+      src="https://img.shields.io/badge/Supabase-Catalog%20%26%20Auth-3ECF8E?logo=supabase&logoColor=white"
+      alt="Supabase"
+    />
+  </p>
+</div>
+
 # Haliyora English Course
 
 Website profil dan layanan kursus Haliyora English Course (HEC) untuk program
@@ -14,22 +72,22 @@ Bahasa Inggris anak, remaja, dewasa, persiapan ujian, privat, dan korporat.
 - Katalog Produk HEC dengan filter, pagination, API baca-publik, dan keranjang WhatsApp.
 - UI autentikasi Supabase di `/login` untuk masuk, pendaftaran, reset kata sandi, dan OAuth.
 
-## Teknologi
+## Teknologi-stack
 
 | Bagian | Teknologi |
 | --- | --- |
-| Framework | Next.js 14.2.15 |
-| UI | React 18.3.1 |
-| Bahasa | TypeScript 6 dan JavaScript |
-| Styling | Tailwind CSS 3.4.17 dan CSS kustom |
+| Framework | Next.js 16.5.0 |
+| UI | React 19.3.1 |
+| Bahasa | TypeScript 6.0.3 dan JavaScript |
+| Styling | Tailwind CSS 3.4.17, PostCSS, Autoprefixer, dan CSS kustom |
 | Animasi | GSAP 3.15.1 |
-| Visual 3D | Three.js 0.182.0 dan React Three Fiber 8.18.0 |
+| Visual 3D | Three.js 0.182.0 dan React Three Fiber 9.8.2 |
 | Ikon | Lucide React 0.468.0 |
-| Katalog produk | Supabase JS |
-| Pemeriksaan | ESLint 8 dan TypeScript `tsc --noEmit` |
-| CI | GitHub Actions dengan Node.js 20 |
+| Katalog produk | Supabase JS 2.120.0 |
+| Pemeriksaan | ESLint 9 (`eslint-config-next` 16.5.0) dan TypeScript `tsc --noEmit` |
+| CI | GitHub Actions dengan Node.js v24.15.0 |
 
-## Struktur penting
+## Struktur proyek
 
 ```text
 src/
@@ -63,7 +121,7 @@ docs/
 
 Prasyarat:
 
-- Node.js 20 atau lebih baru
+- Node.js 20 atau lebih baru (direkomendasikan Node.js v24.15.0 sesuai konfigurasi CI)
 - npm
 
 Instalasi dan server development:
@@ -125,7 +183,7 @@ Nilai tersebut harus diubah hanya berdasarkan informasi HEC yang tervalidasi.
 npm run build
 npm start
 ```
-
+## Notes!
 API katalog dan database Supabase mendukung pembacaan produk publik dengan RLS.
 Autentikasi/admin produk, pembayaran online, reservasi stok, dan pencatatan order
 belum termasuk dalam aplikasi. Keranjang meneruskan rincian pesanan ke WhatsApp;
