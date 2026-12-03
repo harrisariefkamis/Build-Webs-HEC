@@ -18,7 +18,6 @@ import ContactLinks, { socialLinks } from './components/contact-links';
 import BlogSection from './components/blog-section';
 import ConsultationForm from './components/consultation-form';
 import FaqSection from './components/faq-section';
-import Icon3DGallery from './components/Icon3DGallery';
 import ParticleFieldLoader from './components/particle-field-loader';
 import PageAnimations from './components/page-animations';
 import ProgramBrowser from './components/program-browser';
@@ -32,7 +31,24 @@ import {
   whatsappUrl,
 } from '@/data/site-content';
 
-const heroPhoto = '/tutor-image/usia-dini-image-1.jpg';
+const heroImages = [
+  {
+    src: '/tutor-image/usia-dini-image-1.jpg',
+    alt: 'Tutor mendampingi siswa usia dini belajar Bahasa Inggris',
+  },
+  {
+    src: '/tutor-image/class-reguler.jpg',
+    alt: 'Suasana kelas reguler Haliyora English Course',
+  },
+  {
+    src: '/tutor-image/remaja-image-4.jpg',
+    alt: 'Siswa remaja mengikuti kegiatan belajar Bahasa Inggris',
+  },
+  {
+    src: '/tutor-image/dewasa-image-1.jpg',
+    alt: 'Kegiatan belajar Bahasa Inggris untuk peserta dewasa',
+  },
+];
 
 const learningSteps = [
   {
@@ -123,15 +139,15 @@ export default function Home() {
           <div className="hero-container">
             <div className="hero-copy">
               <span className="eyebrow" data-hero-reveal>
-                KURSUS BAHASA INGGRIS ONLINE & TATAP MUKA
+                ENGLISH ACADEMY · KELAS ONLINE & TATAP MUKA
               </span>
               <h1 data-hero-reveal>
-                Hanya 100rb.
-                <span>Lancar Speaking.</span>
+                Kursus Bahasa Inggris dengan
+                <span>Program Sesuai Jenjang Usia</span>
               </h1>
               <p className="hero-description" data-hero-reveal>
-                Belajar Bahasa Inggris dari nol, online atau tatap muka, bersama
-                tutor yang mendampingi setiap progres.
+                Pilih program untuk anak, remaja, dewasa, hingga profesional.
+                Belajar percaya diri bersama tutor yang mendampingi progresmu.
               </p>
               <div className="hero-actions" data-hero-reveal>
                 <a className="button button-primary magnetic-cta" href="#program">
@@ -157,21 +173,28 @@ export default function Home() {
               </div>
             </div>
             <div className="hero-visual" data-hero-reveal>
-              <div className="hero-photo">
-                <Image
-                  src={heroPhoto}
-                  alt="Suasana kelas anak-anak dan tutor sedang belajar bersama"
-                  fill
-                  priority
-                  quality={90}
-                  sizes="(max-width: 760px) 100vw, 52vw"
-                />
+              <div className="hero-collage">
+                {heroImages.map(({ src, alt }, index) => (
+                  <div
+                    className={`hero-collage-tile hero-collage-tile-${index + 1}`}
+                    key={src}
+                  >
+                    <Image
+                      src={src}
+                      alt={alt}
+                      fill
+                      priority={index === 0}
+                      sizes="(max-width: 760px) 48vw, 24vw"
+                      className="object-cover"
+                    />
+                  </div>
+                ))}
               </div>
               <div className="hero-photo-note">
                 <span className="note-icon"><Sparkles size={18} aria-hidden="true" /></span>
                 <span><strong>Coba aja dulu.!</strong><small>Belajar tanpa takut salah</small></span>
               </div>
-              <span className="hero-sticker" aria-hidden="true">Daftar<br />Sekarang.!</span>
+              <span className="hero-sticker" aria-hidden="true">Gabung<br />Hari Ini</span>
               <span className="hero-sparkle sparkle-one" aria-hidden="true">✳</span>
               <span className="hero-sparkle sparkle-two" aria-hidden="true">✦</span>
             </div>
@@ -197,16 +220,35 @@ export default function Home() {
                   <article className="skill-icon-card" key={label}>
                     <Image
                       src={image}
-                      alt={`Ilustrasi keterampilan ${label}`}
+                      alt=""
                       width={112}
                       height={136}
-                      quality={90}
+                      quality={75}
                       sizes="(min-width: 768px) 112px, 96px"
                     />
+                    <span>{label}</span>
                   </article>
                 ))}
               </div>
             </div>
+          </div>
+        </section>
+
+        <section className="program-section section-space" id="program">
+          <div className="section-container">
+            <div className="section-heading program-heading">
+              <div>
+                <span className="eyebrow eyebrow-dark">PROGRAM BELAJAR</span>
+                <h2>
+                  Kelas online &amp; offline <span>untuk setiap jenjang.</span>
+                </h2>
+              </div>
+              <p>
+                Pilih program sesuai usia, kebutuhan, dan target belajar—mulai
+                dari percakapan harian hingga persiapan ujian.
+              </p>
+            </div>
+            <ProgramBrowser />
           </div>
         </section>
 
@@ -217,9 +259,9 @@ export default function Home() {
           <div className="section-container">
             <div className="section-heading">
               <div>
-                <span className="eyebrow eyebrow-dark">WHY HALIYORA</span>
+                <span className="eyebrow eyebrow-dark">KENALI HALIYORA</span>
                 <h2>
-                  Belajar Bahasa Inggris dengan <span>ruang untuk bertumbuh.</span>
+                  Belajar dengan cara yang <span>seru dan terarah.</span>
                 </h2>
               </div>
               <p>
@@ -285,7 +327,7 @@ export default function Home() {
                         src="/tutor-image/tutor online.jpg"
                         alt="Tutor mendampingi latihan speaking"
                         fill
-                        quality={90}
+                        quality={75}
                         sizes="(min-width: 1024px) 220px, 45vw"
                         className="object-cover"
                       />
@@ -308,8 +350,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-
-        <ProfilCompany />
 
         <section className="showcase-section section-space" id="showcase">
           <div className="section-container showcase-content">
@@ -348,7 +388,7 @@ export default function Home() {
                         src={image}
                         alt=""
                         fill
-                        quality={90}
+                        quality={75}
                         sizes="110px"
                         className="object-cover"
                       />
@@ -376,22 +416,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="program-section section-space" id="program">
-          <div className="section-container">
-            <div className="section-heading program-heading">
-              <div>
-                <span className="eyebrow eyebrow-dark"></span>
-                <h2>Pilih program sesuai <span>usia & target belajar.</span></h2>
-              </div>
-              <p>
-                Dari kelas pertama hingga kebutuhan profesional, temukan
-                pembelajaran yang paling sesuai dengan tujuanmu.
-              </p>
-            </div>
-            <ProgramBrowser />
-            <Icon3DGallery />
-          </div>
-        </section>
+        <ContactLinks />
 
         <section className="starter-section section-space">
           <div className="section-container starter-layout">
@@ -401,7 +426,7 @@ export default function Home() {
                 alt="Poster program belajar Bahasa Inggris dari nol secara online dan offline"
                 width={512}
                 height={512}
-                quality={90}
+                quality={75}
                 sizes="(max-width: 760px) 90vw, 420px"
               />
             </div>
@@ -423,8 +448,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-
-        <PromotionPanel />
 
         <section className="pricing-section section-space" id="paket">
           <div className="section-container">
@@ -474,40 +497,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="testimonial-section section-space" id="testimoni">
-          <div className="section-container">
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow eyebrow-dark">REAL PEOPLE, REAL PROGRESS</span>
-                <h2>Cerita alumni <span>program intensif Pare.</span></h2>
-              </div>
-              <p>
-                Pengalaman belajar yang dibagikan oleh alumni program intensif
-                Haliyora di Kampung Inggris Pare.
-              </p>
-            </div>
-            <div className="testimonial-grid">
-              {testimonials.map((testimonial) => (
-                <article className="testimonial-card" key={testimonial.name}>
-                  <div className="rating" aria-label="5 dari 5 bintang">
-                    <span aria-hidden="true">★★★★★</span>
-                    <BookOpenCheck size={17} aria-hidden="true" />
-                  </div>
-                  <blockquote>“{testimonial.quote}”</blockquote>
-                  <div className="testimonial-author">
-                    <span className="author-avatar" aria-hidden="true">{testimonial.initials}</span>
-                    <span>
-                      <strong>{testimonial.name}</strong>
-                      <small>{testimonial.detail}</small>
-                    </span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <BlogSection />
+        <PromotionPanel />
 
         <section
           className="product-home-section section-space"
@@ -583,9 +573,45 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="testimonial-section section-space" id="testimoni">
+          <div className="section-container">
+            <div className="section-heading">
+              <div>
+                <span className="eyebrow eyebrow-dark">REAL PEOPLE, REAL PROGRESS</span>
+                <h2>Cerita alumni <span>program intensif Pare.</span></h2>
+              </div>
+              <p>
+                Pengalaman belajar yang dibagikan oleh alumni program intensif
+                Haliyora di Kampung Inggris Pare.
+              </p>
+            </div>
+            <div className="testimonial-grid">
+              {testimonials.map((testimonial) => (
+                <article className="testimonial-card" key={testimonial.name}>
+                  <div className="rating" aria-label="5 dari 5 bintang">
+                    <span aria-hidden="true">★★★★★</span>
+                    <BookOpenCheck size={17} aria-hidden="true" />
+                  </div>
+                  <blockquote>“{testimonial.quote}”</blockquote>
+                  <div className="testimonial-author">
+                    <span className="author-avatar" aria-hidden="true">{testimonial.initials}</span>
+                    <span>
+                      <strong>{testimonial.name}</strong>
+                      <small>{testimonial.detail}</small>
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <ProfilCompany />
+
+        <BlogSection />
+
         <FaqSection />
 
-        <ContactLinks />
       </main>
       <footer className="site-footer">
         <div className="section-container footer-main">
@@ -596,7 +622,7 @@ export default function Home() {
                 alt="Haliyora English Course"
                 width={140}
                 height={40}
-                quality={90}
+                quality={75}
               />
             </a>
             <p>
