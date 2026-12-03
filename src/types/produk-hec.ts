@@ -36,9 +36,9 @@ export type Product = {
   category: ProductCategory;
   price: number | null;
   gender: ProductGender | null;
+  activities: ProductActivity[];
   colors: string[];
   sizes: string[];
-  activity: ProductActivity | null;
   store: ProductStore | null;
   shipping_types: ShippingType[];
   image_url: string | null;
