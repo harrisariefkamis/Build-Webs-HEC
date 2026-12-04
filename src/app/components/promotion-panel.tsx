@@ -5,8 +5,15 @@ import { useState } from 'react';
 
 const promoCode = 'HEC52';
 
-export default function PromotionPanel() {
+export default function PromotionPanel({
+  consultationHref = '#konsultasi',
+  standalone = false,
+}: {
+  consultationHref?: string;
+  standalone?: boolean;
+}) {
   const [status, setStatus] = useState('');
+  const Heading = standalone ? 'h1' : 'h2';
 
   const copyCode = async () => {
     try {
@@ -24,12 +31,12 @@ export default function PromotionPanel() {
           <span className="eyebrow eyebrow-on-color">
             <Sparkles size={15} aria-hidden="true" /> PROMO HALIYORA
           </span>
-          <h2>Taklukkan target Bahasa Inggrismu.</h2>
+          <Heading>Taklukkan target Bahasa Inggrismu.</Heading>
           <p>
             Tanyakan cara menggunakan kode promo resmi HEC dan cek program yang
             termasuk penawaran kepada tim kami.
           </p>
-          <a className="button button-light" href="#konsultasi">
+          <a className="button button-light" href={consultationHref}>
             Lihat cara klaim <ArrowRight size={17} aria-hidden="true" />
           </a>
           <small>Syarat, periode, dan ketersediaan promo dikonfirmasi saat konsultasi.</small>
