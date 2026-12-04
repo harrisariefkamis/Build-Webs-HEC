@@ -1,22 +1,4 @@
-<<<<<<< HEAD
-<div align="left">
-  <a href="https://github.com/harrisariefkamis/Build-Webs-Hec">
-    <img 
-      src="./public/icon/poster -github.jpg" 
-      alt="Haliyora English Course Cover Poster" 
-      width="1000"
-    />
-  </a>
 
-  <p>
-    <strong>Platform Course Bahasa Inggris Berbasis Digital</strong><br />
-    Learn • Speak • Lead in with English HEC
-  </p>
-
-  <p>
-=======
-<p>
->>>>>>> b6d5fdd83690bdfe1f2c81b4591adfcdb444734d
     <a href="https://github.com/harrisariefkamis/Build-Webs-Hec/actions/workflows/ci.yml">
       <img
         src="https://github.com/harrisariefkamis/Build-Webs-Hec/actions/workflows/ci.yml/badge.svg"
