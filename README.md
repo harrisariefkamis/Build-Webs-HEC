@@ -11,7 +11,6 @@
     <strong>Platform Course Bahasa Inggris Berbasis Digital</strong><br />
     • Learn • Speak • Lead in with English HEC
   </p>
->>>>>>> b6d5fdd83690bdfe1f2c81b4591adfcdb444734d
 </div>
 
 # Haliyora English Course
