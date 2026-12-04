@@ -46,7 +46,6 @@ Bahasa Inggris anak, remaja, dewasa, persiapan ujian, privat, dan korporat.
 =======
 | Katalog produk | Supabase JS |
 | Pemeriksaan | ESLint 8 dan TypeScript `tsc --noEmit` |
->>>>>>> b6d5fdd83690bdfe1f2c81b4591adfcdb444734d
 | CI | GitHub Actions dengan Node.js v24.15.0 |
 
 ## Struktur proyek
