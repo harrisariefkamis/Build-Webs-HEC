@@ -15,17 +15,17 @@ export type NavigationGroup = {
 export const navigation: NavigationGroup[] = [
   {
     id: 'about',
-    label: 'Tentang',
+    label: 'Tentang Kami',
     items: [
       {
-        href: '#profil-company',
+        href: '/tentang-kami/profil-company',
         label: 'Profil Company',
-        description: 'Kenali pendekatan belajar Haliyora.',
+        description: 'Kenali sejarah, visi, misi, dan struktur Haliyora.',
       },
       {
-        href: '#teamwork',
+        href: '/tentang-kami/teamwork',
         label: 'Teamwork IT',
-        description: 'Kenali kolaborasi teknologi dan tim Haliyora.',
+        description: 'Kenali tim yang membangun pengalaman belajar digital.',
       },
     ],
   },
@@ -34,14 +34,14 @@ export const navigation: NavigationGroup[] = [
     label: 'Program',
     items: [
       {
-        href: '#program',
+        href: '/program/class-reguler',
         label: 'Class Reguler',
-        description: 'Program bertahap untuk berbagai usia.',
+        description: 'Lihat pilihan kelas reguler dan persiapan ujian.',
       },
       {
-        href: '#program',
+        href: '/program/class-privat',
         label: 'Class Privat',
-        description: 'Belajar sesuai kebutuhan dan jadwal.',
+        description: 'Temukan kelas privat dan program untuk tim.',
       },
     ],
   },
@@ -50,14 +50,14 @@ export const navigation: NavigationGroup[] = [
     label: 'Promo',
     items: [
       {
-        href: '#promo',
+        href: '/promo/paket-bulanan',
         label: 'Paket bulanan',
-        description: 'Tanyakan promo kelas yang sedang tersedia.',
+        description: 'Tanyakan promo dan ketersediaan paket bulanan.',
       },
       {
-        href: '#promo',
+        href: '/promo/paket-tahunan',
         label: 'Paket tahunan',
-        description: 'Konsultasikan rencana belajar jangka panjang.',
+        description: 'Tanyakan promo dan ketersediaan paket tahunan.',
       },
     ],
   },
@@ -68,13 +68,29 @@ export const navigation: NavigationGroup[] = [
       {
         href: '/produk-hec/katalog',
         label: 'Katalog',
-        description: 'Lihat merchandise dan perlengkapan HEC.',
+        description: 'Lihat semua merchandise dan perlengkapan HEC.',
       },
       ...productCategories.map(({ id, name }) => ({
         href: `/produk-hec/katalog?category=${id}`,
         label: name,
         description: `Lihat produk kategori ${name}.`,
       })),
+    ],
+  },
+  {
+    id: 'education-hub',
+    label: 'Education Hub',
+    items: [
+      {
+        href: '/education-hub/learning-path',
+        label: 'Learning Path',
+        description: 'Jelajahi jalur belajar Data Plant, Excel Plant, dan Space Code.',
+      },
+      {
+        href: '/education-hub/temu-community',
+        label: 'Temu Community',
+        description: 'Kenali komunitas dan LSM yang tergabung di Education Hub.',
+      },
     ],
   },
 ];
