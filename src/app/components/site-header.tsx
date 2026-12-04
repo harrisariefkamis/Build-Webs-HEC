@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { navigation } from '@/data/navigation';
+import EducationHubDropdown from './navbar/EducationHubDropdown';
 
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -24,7 +25,7 @@ export default function SiteHeader() {
     <>
       <div className="announcement">
         <span>Mulai belajar dari Rp100.000</span>
-        <a href={resolveHref('#promo')}>
+        <a href="/promo/paket-bulanan">
           Lihat promo HEC <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       </div>
@@ -81,6 +82,27 @@ export default function SiteHeader() {
               const isOpen = openDropdown === item.id;
               const menuId = `nav-dropdown-${item.id}`;
 
+              if (item.id === 'education-hub') {
+                return (
+                  <EducationHubDropdown
+                    key={item.id}
+                    item={item}
+                    isOpen={isOpen}
+                    menuId={menuId}
+                    pathname={pathname}
+                    onToggle={() =>
+                      setOpenDropdown((current) =>
+                        current === item.id ? null : item.id,
+                      )
+                    }
+                    onNavigate={closeNavigation}
+                    triggerRef={(element) => {
+                      dropdownButtonRefs.current[item.id] = element;
+                    }}
+                  />
+                );
+              }
+
               return (
                 <div className="nav-dropdown" key={item.id}>
                   <button
@@ -114,6 +136,9 @@ export default function SiteHeader() {
                         className="nav-dropdown-link"
                         href={resolveHref(subitem.href)}
                         key={subitem.label}
+                        aria-current={
+                          pathname === subitem.href ? 'page' : undefined
+                        }
                         onClick={closeNavigation}
                       >
                         <span>{subitem.label}</span>
