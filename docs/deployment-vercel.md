@@ -1,9 +1,9 @@
 # Deployment Production: Supabase dan Vercel
 
-Panduan ini menghubungkan katalog produk HEC yang sudah ada ke project Supabase
-production dan deployment Next.js di Vercel. Integrasi menggunakan Data API
-Supabase dan kebijakan Row Level Security (RLS); aplikasi tidak memerlukan
-database password atau service-role key.
+Panduan ini menghubungkan katalog produk dan autentikasi pengguna HEC ke project
+Supabase production serta deployment Next.js di Vercel. Aplikasi menggunakan
+Data API Supabase, Row Level Security (RLS), dan sesi autentikasi berbasis
+cookie; aplikasi tidak memerlukan database password atau service-role key.
 
 ## 1. Siapkan Supabase production
 
@@ -12,10 +12,14 @@ database password atau service-role key.
    lalu pastikan tabel `public.products` dan `public.product_categories`
    tersedia. Skrip mengaktifkan RLS dan hanya memberi akses baca publik untuk
    kategori aktif dan produk yang sudah dipublikasikan.
-3. Buka **Project Settings → API** dan salin Project URL serta publishable key
+3. Jalankan [`supabase-profiles.sql`](./supabase-profiles.sql) untuk membuat
+   `public.profiles`, kebijakan RLS profil pribadi, serta trigger yang membuat
+   profil saat pengguna baru dibuat di Supabase Auth. Trigger menyimpan data
+   dari `raw_user_meta_data` dan mencatat waktu persetujuan di database.
+4. Buka **Project Settings → API** dan salin Project URL serta publishable key
    (`sb_publishable_...`). Jika project masih memakai key legacy, anon key juga
    didukung sebagai `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-4. Isi data katalog yang sudah diverifikasi. Untuk menampilkan produk, set
+5. Isi data katalog yang sudah diverifikasi. Untuk menampilkan produk, set
    `is_active = true` dan isi `published_at`. Jangan menaruh data rahasia di
    kolom produk yang dapat dibaca publik.
 
@@ -32,21 +36,59 @@ database password atau service-role key.
    | --- | --- |
    | `NEXT_PUBLIC_SUPABASE_URL` | Project URL dari Supabase |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key project |
+   | `HEC_SMTP_HOST` | Host SMTP khusus untuk email pemberitahuan login |
+   | `HEC_SMTP_PORT` | Port SMTP, biasanya `465` atau `587` |
+   | `HEC_SMTP_USER` | Nama pengguna SMTP |
+   | `HEC_SMTP_PASSWORD` | Kata sandi SMTP |
+   | `HEC_SMTP_FROM` | Alamat pengirim yang diizinkan penyedia SMTP |
 
    Untuk deployment Preview, gunakan project Supabase staging yang terpisah
    jika tersedia. Hindari menghubungkan preview publik ke database production.
+   Variabel SMTP adalah rahasia server-only; jangan menambahkan awalan
+   `NEXT_PUBLIC_` atau mengirimkannya melalui browser.
 4. Simpan variabel, lalu deploy atau redeploy production. Perubahan environment
    Vercel hanya berlaku pada deployment baru.
 5. Setelah custom domain ditambahkan ke Vercel, periksa domain dan status
-   deployment di Vercel Dashboard. Fitur autentikasi pengguna/OAuth tidak
-   termasuk dalam integrasi katalog saat ini.
+   deployment di Vercel Dashboard.
+
+## 3. Aktifkan autentikasi email dan OAuth
+
+1. Di Supabase Dashboard, buka **Authentication → URL Configuration**:
+   - Atur **Site URL** ke domain utama HEC.
+   - Tambahkan URL callback aplikasi yang digunakan, misalnya
+     `http://localhost:3000/login` untuk lokal dan
+     `https://<domain-production>/login` untuk production, ke **Redirect URLs**.
+     Tambahkan URL preview secara spesifik bila memang digunakan.
+2. Pastikan provider email aktif di **Authentication → Sign In / Providers**.
+   Aktifkan konfirmasi email dan custom SMTP Supabase untuk mengirim email
+   konfirmasi pendaftaran serta reset kata sandi. Variabel `HEC_SMTP_*` di
+   Vercel dipakai route server HEC untuk email pemberitahuan setelah login;
+   keduanya dapat menggunakan akun SMTP yang sama jika penyedia
+   mengizinkannya. Gunakan port `465` untuk TLS atau `587` untuk STARTTLS dan
+   alamat pengirim yang telah diizinkan penyedia.
+3. Untuk Google, Facebook, dan GitHub, buat aplikasi OAuth pada dashboard
+   penyedia masing-masing. Daftarkan callback URL Supabase
+   (`https://<project-ref>.supabase.co/auth/v1/callback`) di aplikasi OAuth,
+   lalu aktifkan providernya di **Authentication → Sign In / Providers** dan
+   masukkan Client ID serta Client Secret di dashboard Supabase.
+   - Facebook harus mengizinkan izin email.
+   - Google perlu mengizinkan domain aplikasi pada konfigurasi OAuth.
+   - GitHub menggunakan callback URL yang ditampilkan pada pengaturan provider
+     Supabase.
+4. Jangan menaruh Client Secret penyedia OAuth di `.env.local`, variabel
+   `NEXT_PUBLIC_*`, atau kode aplikasi. Rahasia provider hanya disimpan di
+   pengaturan Auth Supabase.
+
+Tombol Google, Facebook, dan GitHub sudah memulai OAuth melalui Supabase Auth.
+Tombol tidak dapat menyelesaikan autentikasi sampai masing-masing provider
+diaktifkan dan memiliki kredensial valid di dashboard Supabase.
 
 Publishable key dan legacy anon key memang digunakan oleh aplikasi publik;
 akses database dibatasi oleh RLS. Jangan menaruh `service_role` key, database
 password, atau token rahasia apa pun di variabel `NEXT_PUBLIC_*`, source
 control, atau bundle browser. Rotasi credential jika pernah terpublikasi.
 
-## 3. Verifikasi deployment
+## 4. Verifikasi deployment
 
 Setelah deployment siap:
 
@@ -61,6 +103,19 @@ Setelah deployment siap:
 4. Jika katalog gagal dimuat, lihat **Vercel → Deployments → Functions/Logs**,
    pastikan kedua environment variable terset pada environment Production,
    dan periksa kebijakan RLS serta status publikasi data di Supabase.
+5. Uji halaman `/login`, `/register`, dan `/forgot-password` menggunakan alamat
+   email yang Anda miliki, termasuk konfirmasi pendaftaran dan tautan reset.
+   Pastikan Supabase Custom SMTP dan variabel server `HEC_SMTP_*` sudah diatur
+   untuk menguji seluruh email. Pemberitahuan login dibatasi satu email per
+   akun setiap satu menit untuk mencegah penyalahgunaan. Jika pengiriman
+   pemberitahuan login gagal, sesi tetap aktif dan pengguna diberi tautan
+   untuk melanjutkan; periksa log route di Vercel untuk mendiagnosis SMTP.
+6. Setelah mengaktifkan setiap provider OAuth, uji tombolnya satu per satu.
+   Login yang berhasil mengirim pemberitahuan ke email akun terverifikasi.
+   Proxy Next.js memverifikasi sesi dan mengarahkan permintaan tanpa sesi dari
+   `/dashboard` ke `/login`. Halaman dashboard belum disediakan oleh aplikasi.
+7. Tinjau isi `/syarat-dan-ketentuan` dan `/kebijakan-privasi` sebelum
+   memublikasikannya sebagai dokumen resmi HEC.
 
 ## Development lokal
 
