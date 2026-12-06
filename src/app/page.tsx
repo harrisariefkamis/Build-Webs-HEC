@@ -17,6 +17,7 @@ import {
 import ContactLinks, { socialLinks } from './components/contact-links';
 import BlogSection from './components/blog-section';
 import ConsultationForm from './components/consultation-form';
+import ConsultationAssistant from './components/consultation-assistant';
 import FaqSection from './components/faq-section';
 import ParticleFieldLoader from './components/particle-field-loader';
 import PageAnimations from './components/page-animations';
@@ -525,24 +526,7 @@ export default function Home() {
         <section className="consultation-section section-space" id="konsultasi">
           <div className="section-container consultation-layout">
             <div className="consultation-copy">
-              <span className="eyebrow eyebrow-on-color">
-                <GraduationCap size={16} aria-hidden="true" />
-                KONSULTASI BERSAMA HEC
-              </span>
-              <h2>Haiya, kami siap <span>membantu.</span></h2>
-              <p>
-                Tanyakan rekomendasi kelas, jadwal, pilihan belajar, atau
-                program intensif. Tim Haliyora akan membantu lewat WhatsApp.
-              </p>
-              <a
-                className="button button-light"
-                href={whatsappUrl('Halo Haliyora, saya ingin konsultasi gratis tentang kelas Bahasa Inggris.')}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <MessageCircle size={17} aria-hidden="true" /> Chat WhatsApp
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
+              <ConsultationAssistant />
             </div>
             <div className="consultation-card">
               <div className="consultation-card-heading">
