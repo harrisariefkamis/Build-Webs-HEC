@@ -18,6 +18,7 @@ import ContactLinks, { socialLinks } from './components/contact-links';
 import BlogSection from './components/blog-section';
 import ConsultationForm from './components/consultation-form';
 import ConsultationAssistant from './components/consultation-assistant';
+import SkillIconGallery from './components/skill-icon-gallery';
 import FaqSection from './components/faq-section';
 import ParticleFieldLoader from './components/particle-field-loader';
 import PageAnimations from './components/page-animations';
@@ -211,26 +212,7 @@ export default function Home() {
         >
           <div className="section-container">
             <div className="skill-icons">
-              <div className="skill-icons-grid">
-                {[
-                  { label: 'Listening', image: '/icon/icon-1.png' },
-                  { label: 'Reading', image: '/icon/icon-2.png' },
-                  { label: 'Writing', image: '/icon/icon-3.png' },
-                  { label: 'Speaking', image: '/icon/icon-4.png' },
-                ].map(({ label, image }) => (
-                  <article className="skill-icon-card" key={label}>
-                    <Image
-                      src={image}
-                      alt=""
-                      width={112}
-                      height={136}
-                      quality={75}
-                      sizes="(min-width: 768px) 112px, 96px"
-                    />
-                    <span>{label}</span>
-                  </article>
-                ))}
-              </div>
+              <SkillIconGallery />
             </div>
           </div>
         </section>
