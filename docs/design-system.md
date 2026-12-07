@@ -23,18 +23,18 @@ Warna utama didefinisikan sebagai custom properties pada `:root` di
 
 | Peran | Token | Nilai |
 | --- | --- | --- |
-| Teal utama | `--color-brand` | `#1699a1` |
-| Teal gelap | `--color-brand-dark` | `#0f777f` |
-| Mint lembut | `--color-brand-soft` | `#ccfbf1` |
-| Indigo | `--color-indigo` | `#353578` |
-| Teks utama | `--color-ink` | `#0f172a` |
-| Teks sekunder | `--color-ink-soft` | `#475569` |
-| Teks muted | `--color-muted` | `#64748b` |
+| Teal utama | `--color-brand` | `#20b6a8` |
+| Teal gelap | `--color-brand-dark` | `#087c75` |
+| Mint lembut | `--color-brand-soft` | `#ddf7f3` |
+| Indigo | `--color-indigo` | `#123b43` |
+| Teks utama | `--color-ink` | `#183137` |
+| Teks sekunder | `--color-ink-soft` | `#405b60` |
+| Teks muted | `--color-muted` | `#526a6e` |
 | Permukaan | `--color-surface` | `#ffffff` |
-| Permukaan lembut | `--color-surface-soft` | `#f8fafc` |
-| Garis | `--color-line` | `#e2e8f0` |
-| Oranye | `--color-orange` | `#ea580c` |
-| Kuning lembut | `--color-yellow` | `#fef9c3` |
+| Permukaan lembut | `--color-surface-soft` | `#f1fbf9` |
+| Garis | `--color-line` | `#dcece9` |
+| Kuning aksen | `--color-orange` | `#f6d34d` |
+| Kuning lembut | `--color-yellow` | `#ffdc5e` |
 
 Token pendukung yang tersedia mencakup `--shadow-card`, `--radius-card`,
 `--radius-pill`, dan `--content-width`. Hindari menambahkan nilai warna atau
@@ -76,6 +76,7 @@ Komponen halaman yang tersedia meliputi:
 | `tutor-video-card.tsx` | Kartu video tutor |
 | `blog-section.tsx` | Bagian artikel |
 | `page-animations.tsx` | Animasi halaman dengan GSAP |
+| `cs-chat-widget.tsx` | Chat bantuan floating dan eskalasi WhatsApp |
 
 Pertahankan ID bagian yang dipakai oleh tautan internal saat mengubah urutan
 atau nama bagian halaman.
@@ -127,6 +128,12 @@ Implementasi menggunakan `gsap.context()`, `ScrollTrigger`, dan kondisi media.
 
 - Gunakan helper `whatsappUrl(message)` dari `src/data/site-content.ts` untuk
   membuat tautan konsultasi WhatsApp.
+- Gunakan chat sebagai bantuan informasi, bukan alur pendaftaran atau checkout.
+  Informasi harga, promo, jadwal, ketersediaan kelas, target skor, dan stok harus
+  bersumber dari knowledge yang terverifikasi; jika tidak tersedia, arahkan
+  pengguna untuk mengonfirmasi melalui WhatsApp admin.
+- Widget chat mengumumkan pesan baru melalui live region, mendukung keyboard,
+  dan menjaga session ID di `localStorage`; jangan menyimpan kredensial di sana.
 - Pesan konsultasi harus singkat dan sesuai konteks program.
 - Jaga nomor kontak dan informasi program tetap berada di sumber data bersama,
   bukan disalin ke banyak komponen.
