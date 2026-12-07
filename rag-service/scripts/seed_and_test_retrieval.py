@@ -8,7 +8,8 @@ from typing import Any
 from supabase import create_client
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "rag-service"))
+SERVICE_ROOT = ROOT / "rag-service"
+sys.path.insert(0, str(SERVICE_ROOT))
 
 from app.config import settings  # noqa: E402
 from app.db.supabase_client import get_embedding, retrieve_knowledge  # noqa: E402
@@ -16,9 +17,7 @@ from app.db.supabase_client import get_embedding, retrieve_knowledge  # noqa: E4
 
 def extract_array_objects(source_path: Path, variable_name: str) -> list[str]:
     source = source_path.read_text(encoding="utf-8")
-    declaration = re.search(
-        rf"\bconst\s+{re.escape(variable_name)}\b", source
-    )
+    declaration = re.search(rf"\b(?:export\s+)?const\s+{re.escape(variable_name)}\b", source)
     if not declaration:
         raise ValueError(f"Could not find {variable_name} in {source_path}.")
 
@@ -28,10 +27,10 @@ def extract_array_objects(source_path: Path, variable_name: str) -> list[str]:
         raise ValueError(f"Could not find the {variable_name} array.")
 
     objects: list[str] = []
-    quote: str | None = None
-    escaped = False
     bracket_depth = 1
     brace_depth = 0
+    quote: str | None = None
+    escaped = False
     object_start: int | None = None
 
     for index in range(array_start + 1, len(source)):
@@ -54,7 +53,7 @@ def extract_array_objects(source_path: Path, variable_name: str) -> list[str]:
         elif character == "}":
             brace_depth -= 1
             if brace_depth == 0 and object_start is not None:
-                objects.append(source[object_start : index + 1])
+                objects.append(source[object_start:index + 1])
                 object_start = None
         elif character == "[":
             bracket_depth += 1
@@ -79,60 +78,43 @@ def string_field(object_source: str, field: str) -> str | None:
         .replace("\\'", "'")
         .replace('\\"', '"')
         .replace("\\\\", "\\")
-    )
-
-
-def jsx_field(object_source: str, field: str) -> str:
-    match = re.search(
-        rf"\b{re.escape(field)}\s*:\s*\(",
-        object_source,
-        flags=re.DOTALL,
-    )
-    if not match:
-        return ""
-
-    start = match.end()
-    quote: str | None = None
-    escaped = False
-    paren_depth = 1
-    end: int | None = None
-
-    for index in range(start, len(object_source)):
-        character = object_source[index]
-        if quote:
-            if escaped:
-                escaped = False
-            elif character == "\\":
-                escaped = True
-            elif character == quote:
-                quote = None
-            continue
-
-        if character in {"'", '"', "`"}:
-            quote = character
-        elif character == "(":
-            paren_depth += 1
-        elif character == ")":
-            paren_depth -= 1
-            if paren_depth == 0:
-                end = index
-                break
-
-    if end is None:
-        return ""
-    return plain_jsx_text(object_source[start:end])
+        .strip()
+    ) or None
 
 
 def plain_jsx_text(value: str) -> str:
     text = re.sub(r"<[^>]*>", " ", value)
     text = re.sub(r"\{[^{}]*\}", " ", text)
-    return " ".join(html.unescape(text).split())
+    return " ".join(html.unescape(text).replace("\\'", "'").split())
+
+
+def jsx_field(object_source: str, field: str) -> str:
+    match = re.search(rf"\b{re.escape(field)}\s*:\s*", object_source)
+    if not match:
+        return ""
+    start = match.end()
+    if start >= len(object_source):
+        return ""
+    if object_source[start] in {"'", '"', "`"}:
+        quote = object_source[start]
+        end = object_source.find(quote, start + 1)
+        return plain_jsx_text(object_source[start + 1:end]) if end >= 0 else ""
+    if object_source[start] == "(":
+        depth = 1
+        for index in range(start + 1, len(object_source)):
+            if object_source[index] == "(":
+                depth += 1
+            elif object_source[index] == ")":
+                depth -= 1
+                if depth == 0:
+                    return plain_jsx_text(object_source[start + 1:index])
+    return ""
 
 
 def make_source_key(category: str, value: str) -> str:
     normalized = unicodedata.normalize("NFKD", value).encode("ascii", "ignore")
     slug = re.sub(r"[^a-z0-9]+", "-", normalized.decode("ascii").lower()).strip("-")
-    return f"{category}:{slug}"
+    return f"{category}:{slug or 'item'}"
 
 
 def collect_knowledge() -> list[dict[str, Any]]:
@@ -156,47 +138,38 @@ def collect_knowledge() -> list[dict[str, Any]]:
         name = string_field(item, "name")
         if not name:
             continue
-        fields = {
-            field: string_field(item, field)
-            for field in ("audience", "format", "description", "outcome")
-        }
-        details = [
-            f"{label}: {value}"
-            for label, value in (
-                ("Peserta", fields["audience"]),
-                ("Format", fields["format"]),
-                ("Deskripsi", fields["description"]),
-                ("Informasi hasil pada konten website", fields["outcome"]),
-            )
-            if value
-        ]
-        entries.append(
-            {
-                "category": "program",
-                "title": f"Program HEC: {name}",
-                "source_key": make_source_key("program", name),
-                "content": (
-                    f"{name}. {' '.join(details)} "
-                    "Jadwal, biaya, dan ketersediaan kelas harus dikonfirmasi "
-                    "langsung kepada admin HEC."
-                ),
-                "metadata": {"source": "src/data/site-content.ts"},
-            }
-        )
+        details = []
+        for label, field in (
+            ("Peserta", "audience"),
+            ("Format", "format"),
+            ("Deskripsi", "description"),
+            ("Informasi hasil pada konten website", "outcome"),
+        ):
+            value = string_field(item, field)
+            if value:
+                details.append(f"{label}: {value}")
+        entries.append({
+            "category": "program",
+            "title": f"Program HEC: {name}",
+            "source_key": make_source_key("program", name),
+            "content": (
+                f"{name}. {' '.join(details)} Jadwal, biaya, target skor, "
+                "dan ketersediaan kelas harus dikonfirmasi langsung kepada admin HEC."
+            ),
+            "metadata": {"source": "src/data/site-content.ts"},
+        })
 
     for item in faq_objects:
         question = string_field(item, "question")
         answer = jsx_field(item, "answer")
         if question and answer:
-            entries.append(
-                {
-                    "category": "faq",
-                    "title": question,
-                    "source_key": make_source_key("faq", question),
-                    "content": answer,
-                    "metadata": {"source": "src/app/components/faq-section.tsx"},
-                }
-            )
+            entries.append({
+                "category": "faq",
+                "title": question,
+                "source_key": make_source_key("faq", question),
+                "content": answer,
+                "metadata": {"source": "src/app/components/faq-section.tsx"},
+            })
 
     for item in product_objects:
         product_id = string_field(item, "id")
@@ -210,56 +183,48 @@ def collect_knowledge() -> list[dict[str, Any]]:
         content = (
             f"{name}, kategori {category_name}."
             + (f" Deskripsi: {description}." if description else "")
-            + (
-                f" Gambar preview tersedia di {image}."
-                if image
-                else ""
-            )
-            + " Harga, stok, varian, dan ketersediaan produk tidak tercantum "
+            + (" Gambar preview tersedia di katalog." if image else "")
+            + " Harga, stok, varian, promo, dan ketersediaan produk tidak tercantum "
             "di data preview; konfirmasikan kepada admin HEC sebelum memesan."
         )
-        entries.append(
-            {
-                "category": "produk",
-                "title": name,
-                "source_key": make_source_key("produk", product_id),
-                "content": content,
-                "metadata": {
-                    "source": "src/data/produk-hec.ts",
-                    "product_id": product_id,
-                    "category_id": category_id,
-                    "image": image,
-                },
-            }
-        )
+        entries.append({
+            "category": "produk",
+            "title": name,
+            "source_key": make_source_key("produk", product_id),
+            "content": content,
+            "metadata": {
+                "source": "src/data/produk-hec.ts",
+                "product_id": product_id,
+                "category_id": category_id,
+                "image": image,
+            },
+        })
 
-    registration_content = (
-        "Chat ini tidak melakukan pendaftaran kelas secara langsung. Untuk "
-        "menanyakan prosedur pendaftaran, biaya, jadwal, dan ketersediaan kelas "
-        "terbaru, hubungi admin Haliyora English Course melalui WhatsApp. "
-        "Pendaftaran belum dianggap berhasil sampai dikonfirmasi oleh admin."
-    )
-    entries.append(
-        {
-            "category": "pendaftaran",
-            "title": "Informasi konsultasi pendaftaran kelas",
-            "source_key": "pendaftaran:konsultasi-admin",
-            "content": registration_content,
-            "metadata": {"source": "HEC customer-service policy"},
-        }
-    )
+    entries.append({
+        "category": "pendaftaran",
+        "title": "Informasi konsultasi pendaftaran kelas",
+        "source_key": "pendaftaran:konsultasi-admin",
+        "content": (
+            "Chat ini tidak melakukan pendaftaran kelas secara langsung. Untuk "
+            "menanyakan prosedur pendaftaran, biaya, jadwal, dan ketersediaan kelas "
+            "terbaru, hubungi admin Haliyora English Course melalui WhatsApp. "
+            "Pendaftaran belum dianggap berhasil sampai dikonfirmasi oleh admin."
+        ),
+        "metadata": {"source": "HEC customer-service policy"},
+    })
     return entries
 
 
 def seed() -> int:
-    if not settings.supabase_url or not settings.supabase_service_role_key:
+    if not settings.supabase_url:
+        raise RuntimeError("Set SUPABASE_URL in rag-service/.env.")
+    if not settings.supabase_service_role_key:
         raise RuntimeError(
-            "Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in rag-service/.env."
+            "Seeding requires SUPABASE_SERVICE_ROLE_KEY; "
+            "publishable/anon keys cannot insert knowledge."
         )
 
-    client = create_client(
-        settings.supabase_url, settings.supabase_service_role_key
-    )
+    client = create_client(settings.supabase_url, settings.supabase_service_role_key)
     entries = collect_knowledge()
     for index, entry in enumerate(entries, start=1):
         record = {
@@ -282,19 +247,13 @@ def test_retrieval() -> None:
     ]
     for query, category in queries:
         print(f"\nQuery: {query}")
-        documents = retrieve_knowledge(
-            query,
-            category=category,
-            match_count=4,
-            match_threshold=0.25,
-        )
+        documents = retrieve_knowledge(query, category=category, match_count=4)
         if not documents:
             print("  Tidak ada knowledge chunk yang cocok.")
             continue
         for document in documents:
             print(
-                "  "
-                f"[{document['category']}] {document['title']} "
+                f"  [{document['category']}] {document['title']} "
                 f"(similarity={float(document['similarity']):.3f})"
             )
 
