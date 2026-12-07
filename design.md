@@ -9,12 +9,16 @@ pembayaran dan tidak mengurangi stok.
 
 ```text
 docs/
-└── supabase-products.sql             # Tabel, index, RLS, dan seed kategori
+├── supabase-products.sql             # Tabel, index, RLS, dan seed kategori
+└── supabase-rag-knowledge.sql        # Knowledge chunks pgvector dan RPC retrieval
 src/
 ├── app/
-│   ├── api/produk-hec/route.ts       # GET /api/produk-hec
+│   ├── api/
+│   │   ├── cs-chat/route.ts          # Proxy POST menuju RAG service
+│   │   └── produk-hec/route.ts       # GET /api/produk-hec
 │   ├── components/
 │   │   ├── product-catalog-grid.tsx  # Kartu, pilihan varian, dan keranjang lokal
+│   │   ├── cs-chat-widget.tsx        # Widget chat CS HEC
 │   │   └── site-header.tsx           # Navigasi Produk HEC → Katalog
 │   └── produk-hec/katalog/page.tsx   # Halaman /produk-hec/katalog
 ├── data/
@@ -27,7 +31,36 @@ src/
 │   └── queries/produk-hec.ts         # Validasi filter dan query katalog
 └── types/
     └── produk-hec.ts                 # Kategori, produk, filter, dan respons API
+rag-service/
+├── app/
+│   ├── db/                           # Embedding Ollama dan RPC Supabase
+│   ├── graph/                        # State, node, dan workflow LangGraph
+│   ├── memory/                       # Memori chat Redis dan fallback lokal
+│   └── routes/                       # Endpoint Flask
+├── scripts/                          # Seed data dan uji retrieval
+└── tests/                            # Unit test API chat
 ```
+
+## Asisten layanan pelanggan RAG
+
+- Sumber knowledge disimpan di `public.hec_knowledge_chunks`; embedding memakai
+  `vector(768)` dari model Ollama `nomic-embed-text`.
+- `match_hec_knowledge` melakukan cosine similarity dan hanya mengembalikan
+  knowledge aktif. Jalankan `docs/supabase-rag-knowledge.sql` sebelum seeding.
+- Flask mengorkestrasi load memory, retrieval, generation, eskalasi, dan save
+  memory melalui LangGraph. Ollama menyediakan model `qwen2.5:7b`.
+- Supabase adalah satu-satunya penyimpanan database persisten. Redis hanya
+  menyimpan maksimal 10 pesan percakapan per session dengan TTL; fallback lokal
+  digunakan untuk pengembangan tanpa Redis.
+- Frontend menggunakan `POST /api/cs-chat` sebagai proxy ke `RAG_SERVICE_URL`.
+  Service role key tetap berada di environment Python server dan tidak pernah
+  dikirim ke browser.
+- Seeder `rag-service/scripts/seed_and_test_retrieval.py` membangun knowledge
+  dari program dan FAQ website serta metadata preview produk. Data preview tidak
+  menyatakan harga, varian, stok, atau ketersediaan.
+- Asisten tidak menyelesaikan pendaftaran atau pemesanan. Konfirmasi harga,
+  promo, jadwal, ketersediaan kelas, dan komplain diarahkan kepada admin melalui
+  helper WhatsApp di `src/data/site-content.ts`.
 
 ## Navigasi dan halaman
 
