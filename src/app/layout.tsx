@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import CsChatWidget from '@/app/components/cs-chat-widget';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export default function RootLayout({
     <html lang="id">
       <body>
         {children}
+        <CsChatWidget />
       </body>
     </html>
   );
