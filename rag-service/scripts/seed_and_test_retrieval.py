@@ -1,3 +1,4 @@
+import argparse
 import html
 import re
 import sys
@@ -5,14 +6,18 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
-from supabase import create_client
-
 ROOT = Path(__file__).resolve().parents[2]
 SERVICE_ROOT = ROOT / "rag-service"
 sys.path.insert(0, str(SERVICE_ROOT))
 
+from supabase import create_client  # noqa: E402
+
 from app.config import settings  # noqa: E402
 from app.db.supabase_client import get_embedding, retrieve_knowledge  # noqa: E402
+
+# Karakter yang boleh mendahului pembuka string pada posisi "nilai".
+# Mencegah apostrof di teks JSX (mis. "don't") dianggap pembuka string.
+_VALUE_PRECEDERS = set(":,[({=?&|!+")
 
 
 def extract_array_objects(source_path: Path, variable_name: str) -> list[str]:
@@ -22,7 +27,7 @@ def extract_array_objects(source_path: Path, variable_name: str) -> list[str]:
         raise ValueError(f"Could not find {variable_name} in {source_path}.")
 
     equals = source.find("=", declaration.end())
-    array_start = source.find("[", equals)
+    array_start = source.find("[", equals) if equals >= 0 else -1
     if equals < 0 or array_start < 0:
         raise ValueError(f"Could not find the {variable_name} array.")
 
@@ -32,9 +37,12 @@ def extract_array_objects(source_path: Path, variable_name: str) -> list[str]:
     quote: str | None = None
     escaped = False
     object_start: int | None = None
+    prev_significant = "["
+    index = array_start + 1
 
-    for index in range(array_start + 1, len(source)):
+    while index < len(source):
         character = source[index]
+
         if quote:
             if escaped:
                 escaped = False
@@ -42,9 +50,21 @@ def extract_array_objects(source_path: Path, variable_name: str) -> list[str]:
                 escaped = True
             elif character == quote:
                 quote = None
+                prev_significant = character
+            index += 1
             continue
 
-        if character in {"'", '"', "`"}:
+        # Lewati komentar (di luar string)
+        if source.startswith("//", index):
+            newline = source.find("\n", index)
+            index = len(source) if newline < 0 else newline + 1
+            continue
+        if source.startswith("/*", index):
+            end = source.find("*/", index + 2)
+            index = len(source) if end < 0 else end + 2
+            continue
+
+        if character in {"'", '"', "`"} and prev_significant in _VALUE_PRECEDERS:
             quote = character
         elif character == "{":
             if brace_depth == 0 and bracket_depth == 1:
@@ -62,24 +82,30 @@ def extract_array_objects(source_path: Path, variable_name: str) -> list[str]:
             if bracket_depth == 0:
                 return objects
 
+        if not character.isspace():
+            prev_significant = character
+        index += 1
+
     raise ValueError(f"Unclosed array for {variable_name}.")
+
+
+_ESCAPES = {"n": "\n", "t": "\t", "r": "\r"}
+
+
+def _unescape(value: str) -> str:
+    # Satu kali lewat, jadi "\\'" dan "\\\\" tidak saling merusak.
+    return re.sub(r"\\(.)", lambda m: _ESCAPES.get(m.group(1), m.group(1)), value)
 
 
 def string_field(object_source: str, field: str) -> str | None:
     match = re.search(
-        rf"\b{re.escape(field)}\s*:\s*(['\"])((?:\\.|(?!\1).)*)\1",
+        rf"\b{re.escape(field)}\s*:\s*(['\"`])((?:\\.|(?!\1).)*)\1",
         object_source,
         re.DOTALL,
     )
     if not match:
         return None
-    return (
-        match.group(2)
-        .replace("\\'", "'")
-        .replace('\\"', '"')
-        .replace("\\\\", "\\")
-        .strip()
-    ) or None
+    return " ".join(_unescape(match.group(2)).split()) or None
 
 
 def plain_jsx_text(value: str) -> str:
@@ -97,8 +123,17 @@ def jsx_field(object_source: str, field: str) -> str:
         return ""
     if object_source[start] in {"'", '"', "`"}:
         quote = object_source[start]
-        end = object_source.find(quote, start + 1)
-        return plain_jsx_text(object_source[start + 1:end]) if end >= 0 else ""
+        end = start + 1
+        while end < len(object_source):
+            if object_source[end] == "\\":
+                end += 2
+                continue
+            if object_source[end] == quote:
+                break
+            end += 1
+        else:
+            return ""
+        return plain_jsx_text(_unescape(object_source[start + 1:end]))
     if object_source[start] == "(":
         depth = 1
         for index in range(start + 1, len(object_source)):
@@ -177,7 +212,7 @@ def collect_knowledge() -> list[dict[str, Any]]:
         if not product_id or not name:
             continue
         category_id = string_field(item, "categoryId")
-        category_name = categories.get(category_id, "Produk HEC")
+        category_name = categories.get(category_id) or "Produk HEC"
         description = string_field(item, "description")
         image = string_field(item, "image")
         content = (
@@ -212,6 +247,14 @@ def collect_knowledge() -> list[dict[str, Any]]:
         ),
         "metadata": {"source": "HEC customer-service policy"},
     })
+
+    # source_key harus unik; kalau dua item menghasilkan slug sama, upsert akan menimpa.
+    seen: set[str] = set()
+    for entry in entries:
+        key = entry["source_key"]
+        if key in seen:
+            raise ValueError(f"Duplicate source_key: {key}")
+        seen.add(key)
     return entries
 
 
@@ -226,17 +269,39 @@ def seed() -> int:
 
     client = create_client(settings.supabase_url, settings.supabase_service_role_key)
     entries = collect_knowledge()
+    records: list[dict[str, Any]] = []
+    failed: list[str] = []
+
     for index, entry in enumerate(entries, start=1):
-        record = {
-            **entry,
-            "embedding": get_embedding(entry["content"]),
-            "is_active": True,
-        }
+        try:
+            embedding = get_embedding(entry["content"])
+        except Exception as error:  # Ollama mati / model belum di-pull
+            failed.append(entry["title"])
+            print(f"GAGAL embedding {index}/{len(entries)}: {entry['title']} ({error})")
+            continue
+        if len(embedding) != 768:
+            raise RuntimeError(
+                f"Embedding berdimensi {len(embedding)}, kolom database vector(768). "
+                "Samakan model embedding (mis. nomic-embed-text)."
+            )
+        records.append({**entry, "embedding": embedding, "is_active": True})
+        print(f"Embedded {index}/{len(entries)}: {entry['title']}")
+
+    if records:
         client.table("hec_knowledge_chunks").upsert(
-            record, on_conflict="source_key"
+            records, on_conflict="source_key"
         ).execute()
-        print(f"Seeded {index}/{len(entries)}: {entry['title']}")
-    return len(entries)
+
+    # Nonaktifkan chunk lama yang sudah tidak ada di sumber (hanya jika semua sukses).
+    if records and not failed:
+        keys = [record["source_key"] for record in records]
+        client.table("hec_knowledge_chunks").update({"is_active": False}).not_.in_(
+            "source_key", keys
+        ).execute()
+
+    if failed:
+        raise RuntimeError(f"{len(failed)} entri gagal di-embed: {failed}")
+    return len(records)
 
 
 def test_retrieval() -> None:
@@ -259,6 +324,15 @@ def test_retrieval() -> None:
 
 
 if __name__ == "__main__":
-    count = seed()
-    print(f"\nSelesai upsert {count} knowledge chunks.")
-    test_retrieval()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--test-only", action="store_true", help="lewati seeding")
+    parser.add_argument("--dry-run", action="store_true", help="hanya parse sumber, tanpa DB")
+    args = parser.parse_args()
+
+    if args.dry_run:
+        for entry in collect_knowledge():
+            print(f"{entry['source_key']:60} {entry['title']}")
+    else:
+        if not args.test_only:
+            print(f"\nSelesai upsert {seed()} knowledge chunks.")
+        test_retrieval()
