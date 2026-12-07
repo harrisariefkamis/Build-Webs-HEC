@@ -14,7 +14,22 @@ aset, atau dokumentasi.
 │   ├── design-system.md               # Fondasi visual dan pola aksesibilitas
 │   ├── project-structure.md           # Dokumen struktur direktori ini
 │   ├── supabase-products.sql          # Skema dan seed katalog
+│   ├── supabase-rag-knowledge.sql     # Knowledge chunks, pgvector, dan RPC
 │   └── supabase-profiles.sql          # Skema dan kebijakan profil pengguna
+├── rag-service/
+│   ├── app/
+│   │   ├── db/                         # Embedding Ollama dan Supabase RPC
+│   │   ├── graph/                      # State, node, dan workflow LangGraph
+│   │   ├── memory/                     # Memori Redis dan fallback dev
+│   │   ├── routes/                     # Endpoint Flask
+│   │   ├── config.py
+│   │   └── main.py
+│   ├── scripts/
+│   │   └── seed_and_test_retrieval.py
+│   ├── tests/
+│   │   └── test_chat.py
+│   ├── .env.example
+│   └── requirements.txt
 ├── public/
 │   ├── documents/
 │   │   └── profil-company-haliyora-english-course.pdf
@@ -36,9 +51,11 @@ aset, atau dokumentasi.
 │   ├── app/
 │   │   ├── api/
 │   │   │   ├── auth/login-notification/route.ts
+│   │   │   ├── cs-chat/route.ts        # Proxy aman ke RAG service
 │   │   │   └── produk-hec/route.ts
 │   │   ├── components/
 │   │   │   ├── auth/                  # Form dan komponen autentikasi
+│   │   │   ├── cs-chat-widget.tsx     # Widget chat lintas halaman
 │   │   │   └── Komponen halaman utama dan fitur
 │   │   ├── education-hub/
 │   │   │   ├── learning-path/page.tsx
@@ -95,6 +112,8 @@ aset, atau dokumentasi.
 - Komponen yang dipakai lintas halaman berada di `src/app/components/`.
 - Konten statis dan daftar pilihan dipisahkan ke `src/data/`.
 - Integrasi Supabase berada di `src/lib/supabase/`.
+- Orkestrasi AI, retrieval, serta memori percakapan berada di `rag-service/app/`.
+- Skema Supabase untuk knowledge RAG berada di `docs/supabase-rag-knowledge.sql`.
 - Bentuk dan kontrak data TypeScript berada di `src/types/`.
 - Aset publik statis berada di `public/` dan dirujuk melalui path absolut,
   misalnya `/produk/t-shirt-white.jpg`.
