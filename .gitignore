@@ -46,3 +46,7 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+rag-service/.env
+rag-service/.venv/
+rag-service/.pytest_cache/
+rag-service/**/__pycache__/
