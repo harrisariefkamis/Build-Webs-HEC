@@ -40,10 +40,8 @@ Bahasa Inggris anak, remaja, dewasa, persiapan ujian, privat, dan korporat.
 | Animasi | GSAP 3.15.1 |
 | Visual 3D | Three.js 0.182.0 dan React Three Fiber 9.8.2 |
 | Ikon | Lucide React 0.468.0 |
-<<<<<<< HEAD
 | Katalog produk | Supabase JS 2.120.0 |
 | Pemeriksaan | ESLint 9 (`eslint-config-next` 16.5.0) dan TypeScript `tsc --noEmit` |
-=======
 | Katalog produk | Supabase JS |
 | Pemeriksaan | ESLint 8 dan TypeScript `tsc --noEmit` |
 | CI | GitHub Actions dengan Node.js v24.15.0 |
