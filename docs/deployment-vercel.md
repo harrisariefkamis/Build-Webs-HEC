@@ -120,6 +120,7 @@ Setelah deployment siap:
 ## Development lokal
 
 Salin `.env.local.example` menjadi `.env.local`, ganti contoh URL dan key
-dengan nilai project development/staging, lalu jalankan `npm run dev`. Jangan
+dengan nilai project development/staging, lalu jalankan `npm run dev`. Isi juga
+variabel SMTP hanya bila pemberitahuan login email ingin diuji. Jangan
 gunakan credential production lokal kecuali memang diperlukan dan dikelola
 secara aman.
