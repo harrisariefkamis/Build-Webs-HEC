@@ -1,7 +1,7 @@
 # Haliyora English Course — Produk HEC
 
 Dokumen arsitektur untuk katalog merchandise HEC pada Next.js App Router,
-React 18, TypeScript, dan Supabase. Katalog bersifat publik dan baca-saja;
+React 19, TypeScript, dan Supabase. Katalog bersifat publik dan baca-saja;
 pemesanan diteruskan ke WhatsApp atau marketplace. Website ini tidak menerima
 pembayaran dan tidak mengurangi stok.
 
@@ -132,9 +132,10 @@ kegagalan Supabase dicatat di server dan menghasilkan HTTP 500 yang aman.
    npm run dev
    ```
 
-`NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` adalah variabel
-publik; perlindungan data dilakukan oleh RLS, bukan dengan menganggap anon key
-sebagai rahasia. Gambar dari project Supabase standar diizinkan melalui
+`NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+(atau fallback `NEXT_PUBLIC_SUPABASE_ANON_KEY`) adalah variabel publik;
+perlindungan data dilakukan oleh RLS, bukan dengan menganggap publishable atau
+anon key sebagai rahasia. Gambar dari project Supabase standar diizinkan melalui
 `*.supabase.co` pada `next.config.js`. Tambahkan remote pattern bila menggunakan
 custom storage domain.
 
