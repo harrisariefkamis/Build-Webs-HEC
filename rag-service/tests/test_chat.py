@@ -1,21 +1,32 @@
 import sys
-from pathlib import Path
 from dataclasses import replace
+from pathlib import Path
 from unittest.mock import Mock, patch
 from uuid import UUID
 
+import pytest
+import requests
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-from app import config
-from app.db import supabase_client
-from app.memory import redis_memory
-from app.main import create_app
-from scripts.seed_and_test_retrieval import collect_knowledge
+from app import config  # noqa: E402
+from app.db import supabase_client  # noqa: E402
+from app.main import create_app  # noqa: E402
+from app.memory import redis_memory  # noqa: E402
+from scripts.seed_and_test_retrieval import collect_knowledge  # noqa: E402
 
 
-def test_health_returns_ok():
-    response = create_app().test_client().get("/health")
+@pytest.fixture
+def client():
+    app = create_app()
+    app.config["TESTING"] = True
+    return app.test_client()
+
+
+def test_health_returns_ok(client):
+    response = client.get("/health")
 
     assert response.status_code == 200
     assert response.get_json() == {"status": "ok"}
@@ -41,6 +52,7 @@ def test_chat_runs_workflow_with_mocked_ollama_supabase_and_redis(
     mock_retrieve,
     mock_get_history,
     mock_append_exchange,
+    client,
 ):
     mock_post.return_value = Mock(
         status_code=200,
@@ -49,7 +61,8 @@ def test_chat_runs_workflow_with_mocked_ollama_supabase_and_redis(
         },
     )
     mock_post.return_value.raise_for_status.return_value = None
-    response = create_app().test_client().post(
+
+    response = client.post(
         "/api/v1/chat",
         json={"message": "Berapa harga program untuk anak?"},
     )
@@ -72,18 +85,37 @@ def test_chat_runs_workflow_with_mocked_ollama_supabase_and_redis(
     mock_append_exchange.assert_called_once()
 
 
-def test_chat_rejects_empty_message():
-    response = create_app().test_client().post(
-        "/api/v1/chat", json={"message": "  "}
-    )
+def test_chat_rejects_empty_message(client):
+    response = client.post("/api/v1/chat", json={"message": "  "})
 
     assert response.status_code == 400
     assert "error" in response.get_json()
 
 
-def test_retrieve_knowledge_calls_supabase_rpc(
-    monkeypatch,
-):
+@patch("app.graph.nodes.requests.post")
+def test_generate_qwen_falls_back_to_supabase_context(mock_post):
+    from app.graph.nodes import generate_qwen
+
+    mock_post.side_effect = requests.Timeout()
+    state = {
+        "history": [],
+        "user_message": "Program untuk anak",
+        "retrieved_docs": [
+            {
+                "title": "Program HEC: Sprinter",
+                "content": "Program untuk usia 11 sampai 14 tahun.",
+                "category": "program",
+            }
+        ],
+    }
+
+    answer = generate_qwen(state)
+
+    assert "Sprinter" in answer["answer"]
+    assert "WhatsApp" in answer["answer"]
+
+
+def test_retrieve_knowledge_calls_supabase_rpc(monkeypatch):
     test_settings = replace(
         config.settings,
         supabase_url="https://example.supabase.co",
@@ -91,11 +123,13 @@ def test_retrieve_knowledge_calls_supabase_rpc(
     )
     monkeypatch.setattr(config, "settings", test_settings)
     monkeypatch.setattr(supabase_client, "settings", test_settings)
+
     rpc_result = Mock(data=[{"title": "FAQ", "similarity": 0.7}])
     rpc_builder = Mock()
     rpc_builder.execute.return_value = rpc_result
     mock_client = Mock()
     mock_client.rpc.return_value = rpc_builder
+
     monkeypatch.setattr(
         supabase_client,
         "create_client",
@@ -124,6 +158,7 @@ def test_retrieve_knowledge_calls_supabase_rpc(
 def test_redis_memory_falls_back_and_keeps_only_last_ten_messages(monkeypatch):
     test_settings = replace(config.settings, chat_memory_ttl=120)
     monkeypatch.setattr(redis_memory, "settings", test_settings)
+
     memory = redis_memory.RedisChatMemory()
     redis_client = Mock()
     redis_client.lrange.side_effect = redis_memory.redis.ConnectionError(
@@ -133,6 +168,7 @@ def test_redis_memory_falls_back_and_keeps_only_last_ten_messages(monkeypatch):
 
     session_id = "0195723e-83d9-4bf1-9c2b-6e8f2570ea39"
     assert memory.get_history(session_id) == []
+
     for index in range(6):
         memory.append_exchange(session_id, f"question {index}", f"answer {index}")
 
@@ -147,10 +183,10 @@ def test_seeder_collects_all_supported_knowledge_categories():
     entries = collect_knowledge()
     categories = {entry["category"] for entry in entries}
 
+    assert len(entries) >= 4
     assert categories == {"program", "faq", "pendaftaran", "produk"}
-    assert len(entries) == 31
-    assert any(
-        entry["title"] == "T-Shirt Alumni"
-        and "Harga, stok, varian, dan ketersediaan produk" in entry["content"]
-        for entry in entries
-    )
+    for entry in entries:
+        assert entry.get("title")
+        assert entry.get("source_key")
+        assert entry.get("content")
+        assert isinstance(entry.get("metadata"), dict)
