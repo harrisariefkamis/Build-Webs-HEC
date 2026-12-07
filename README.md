@@ -1,153 +1,152 @@
-<div align="left">
-  <a href="https://github.com/harrisariefkamis/Build-Webs-Hec">
-    <img 
-      src="./public/icon/poster -github.jpg" 
-      alt="Haliyora English Course Cover Poster" 
-      width="1000"
-    />
-  </a>
-
-  <p>
-    <strong>Platform Course Bahasa Inggris Berbasis Digital</strong><br />
-    • Learn • Speak • Lead in with English HEC
-  </p>
-</div>
-
 # Haliyora English Course
 
-Website profil dan layanan kursus Haliyora English Course (HEC) untuk program
-Bahasa Inggris anak, remaja, dewasa, persiapan ujian, privat, dan korporat.
+Website profil dan layanan Haliyora English Course (HEC) dengan katalog
+merchandise, autentikasi Supabase, dan asisten layanan pelanggan berbasis RAG.
+Frontend menggunakan Next.js App Router; layanan AI berjalan terpisah sebagai
+microservice Python.
 
-## Ringkasan
+## Fitur utama
 
-- Landing page responsif berbasis Next.js App Router.
-- Daftar program interaktif berdasarkan kategori dan kebutuhan pengguna.
-- Informasi profil perusahaan, tutor, paket belajar, promo, testimoni, FAQ, dan kontak.
-- Konsultasi WhatsApp dengan pesan otomatis yang sesuai dengan konteks program.
-- Navigasi desktop/mobile, dukungan keyboard, dan preferensi reduced motion.
-- Optimasi gambar melalui `next/image` serta metadata SEO dasar.
-- Katalog Produk HEC dengan filter, pagination, API baca-publik, dan keranjang WhatsApp.
-- UI autentikasi Supabase di `/login` untuk masuk, pendaftaran, reset kata sandi, dan OAuth.
+- Program Bahasa Inggris anak, remaja, dewasa, persiapan ujian, privat, dan korporat.
+- Informasi profil, tutor, promo, testimoni, FAQ, Education Hub, dan konsultasi WhatsApp.
+- Katalog Produk HEC dengan filter, pagination, preview lokal, dan keranjang WhatsApp.
+- Autentikasi Supabase untuk masuk, pendaftaran akun, reset kata sandi, dan OAuth.
+- Chat CS berbasis LangGraph, Ollama, Supabase `pgvector`, dan Redis.
+- Responsif, navigasi keyboard, reduced motion, dan metadata SEO.
 
-## Teknologi-stack
+## Teknologi
 
-| Bagian | Teknologi |
+| Area | Teknologi |
 | --- | --- |
-| Framework | Next.js 16.5.0 |
-| UI | React 19.3.1 |
-| Bahasa | TypeScript 6.0.3 dan JavaScript |
-| Styling | Tailwind CSS 3.4.17, PostCSS, Autoprefixer, dan CSS kustom |
-| Animasi | GSAP 3.15.1 |
-| Visual 3D | Three.js 0.182.0 dan React Three Fiber 9.8.2 |
-| Ikon | Lucide React 0.468.0 |
-| Katalog produk | Supabase JS 2.120.0 |
-| Pemeriksaan | ESLint 9 (`eslint-config-next` 16.5.0) dan TypeScript `tsc --noEmit` |
-| Katalog produk | Supabase JS |
-| Pemeriksaan | ESLint 8 dan TypeScript `tsc --noEmit` |
-| CI | GitHub Actions dengan Node.js v24.15.0 |
+| Frontend | Next.js 16, React 19, TypeScript |
+| Styling | Tailwind CSS 3, PostCSS, CSS kustom |
+| Animasi dan visual | GSAP, Three.js, React Three Fiber |
+| Produk dan autentikasi | Supabase |
+| RAG service | Python, Flask, LangGraph, LangChain Core |
+| Chat dan embedding | Ollama `qwen2.5:7b`, `nomic-embed-text` |
+| Knowledge store | Supabase PostgreSQL dengan ekstensi `pgvector` |
+| Memori percakapan | Redis dengan fallback in-memory untuk pengembangan |
 
 ## Struktur proyek
 
 ```text
-src/
-├── app/
-│   ├── api/produk-hec/ # API katalog publik (GET)
-│   ├── components/     # Komponen UI dan interaksi halaman
-│   ├── login/          # Halaman autentikasi Supabase
-│   ├── produk-hec/
-│   │   └── katalog/    # Halaman /produk-hec/katalog
-│   ├── globals.css     # Token, utilitas, dan seluruh styling halaman
-│   ├── layout.tsx      # Layout dan metadata global
-│   └── page.tsx        # Penyusunan halaman utama
-├── data/
-│   ├── navigation.ts   # Data menu dan sub-menu
-│   ├── produk-hec.ts   # Pratinjau kategori produk tanpa harga fiktif
-│   └── site-content.ts # Kontak, program, testimoni, dan topic konsultasi
-├── lib/supabase/       # Client dan query katalog server-side
-└── types/
-    ├── css.d.ts
-    └── produk-hec.ts
-public/
-├── icon/               # Logo dan ikon antarmuka
-├── images/             # Foto profil, tim, dan materi visual
-├── produk/             # Poster hero dan gambar pratinjau merchandise HEC
-└── *-image*.jpg        # Foto kategori program
-docs/
-└── design-system.md    # Dokumentasi sistem desain
+.
+├── docs/                       # Panduan, SQL Supabase, dan dokumentasi
+├── rag-service/
+│   ├── app/                    # Flask, LangGraph, memori, dan Supabase
+│   ├── scripts/                # Seed knowledge dan uji retrieval
+│   └── tests/                  # Unit test pytest
+├── public/                     # Gambar, ikon, video, dan dokumen
+└── src/
+    ├── app/                    # Halaman, API Next.js, dan komponen
+    ├── data/                   # Konten program, FAQ, dan produk
+    ├── lib/supabase/           # Client dan query katalog
+    └── types/                  # Tipe TypeScript
 ```
 
-## Menjalankan proyek
+Rincian direktori: [`docs/project-structure.md`](./docs/project-structure.md).
 
-Prasyarat:
+## Prasyarat
 
-- Node.js 20 atau lebih baru (direkomendasikan Node.js v24.15.0 sesuai konfigurasi CI)
-- npm
+- Node.js 20.9 atau lebih baru dan npm.
+- Python 3.10 atau lebih baru.
+- Ollama dengan model chat dan embedding yang digunakan proyek.
+- Redis untuk memori percakapan persisten sementara.
+- Project Supabase PostgreSQL untuk data aplikasi dan knowledge RAG.
 
-Instalasi dan server development:
+## Menjalankan frontend
 
-```bash
+```powershell
 npm ci
+Copy-Item .env.local.example .env.local
 npm run dev
 ```
 
-Buka <http://localhost:3000>.
+Buka <http://localhost:3000>. `RAG_SERVICE_URL` harus mengarah ke layanan
+Python yang berjalan, default-nya `http://127.0.0.1:5001`.
 
-Supabase bersifat opsional untuk menjalankan pratinjau. Untuk memuat katalog
-Supabase, salin `.env.local.example` ke `.env.local`, lalu isi URL dan
-publishable key Supabase (anon key lama tetap didukung). Jalankan
-[`docs/supabase-products.sql`](./docs/supabase-products.sql)
-melalui Supabase SQL Editor. Harga produk disimpan sebagai bilangan rupiah di
-`public.products.price`; ubah nilainya di Supabase untuk memperbarui katalog.
-Seed produk memakai `ON CONFLICT DO NOTHING`, jadi menjalankannya ulang tidak
-menimpa perubahan harga yang sudah dikelola di database. Panduan arsitektur:
-[`design.md`](./design.md).
+## Menyiapkan Supabase dan knowledge RAG
 
-Halaman autentikasi `/login` juga memerlukan URL dan publishable key Supabase
-(atau anon key lama). Aktifkan autentikasi email/password di Supabase Auth.
-Google, Apple, dan GitHub bersifat opsional; aktifkan provider yang digunakan
-dan izinkan URL callback aplikasi lokal maupun produksi pada konfigurasi
-Supabase Auth. Jangan masukkan service-role key ke variabel `NEXT_PUBLIC_*`.
+Di Supabase SQL Editor jalankan:
 
-Pemeriksaan sebelum rilis:
+1. [`docs/supabase-products.sql`](./docs/supabase-products.sql) untuk katalog.
+2. [`docs/supabase-profiles.sql`](./docs/supabase-profiles.sql) untuk profil akun.
+3. [`docs/supabase-rag-knowledge.sql`](./docs/supabase-rag-knowledge.sql)
+   untuk tabel knowledge, `pgvector`, RLS, dan RPC pencarian.
 
-```bash
+Tabel `hec_knowledge_chunks` adalah knowledge store persisten untuk RAG.
+Jalankan seeder setelah Ollama, Supabase, dan model embedding siap; seeder
+mengambil program, FAQ, serta pratinjau produk dari sumber di `src/`:
+
+```powershell
+python rag-service/scripts/seed_and_test_retrieval.py
+```
+
+Harga, promo, jadwal, ketersediaan kelas, target skor, serta stok hanya boleh
+dijawab bila tercantum pada sumber knowledge yang aktif. Data preview produk
+tidak menyatakan harga, stok, atau varian yang terkonfirmasi. Chat mengarahkan
+pendaftaran, pemesanan, keluhan, dan konfirmasi terkini kepada admin HEC.
+
+## Menjalankan RAG service
+
+```powershell
+Set-Location rag-service
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+ollama pull qwen2.5:7b
+ollama pull nomic-embed-text
+python -m app.main
+```
+
+Atur `.env` pada `rag-service/`:
+
+- `PORT`, `OLLAMA_BASE_URL`, `OLLAMA_CHAT_MODEL`, `OLLAMA_EMBED_MODEL`.
+- `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` untuk service Python.
+- `REDIS_URL` dan `CHAT_MEMORY_TTL` untuk memori chat.
+- `HOST=0.0.0.0` bila deployment container perlu menerima koneksi internal.
+- `CORS_ORIGINS` bila perlu mengizinkan origin selain localhost.
+
+Service role Supabase hanya digunakan pada Python server-side. Jangan taruh key
+itu di `.env.local`, variabel `NEXT_PUBLIC_*`, bundle browser, atau repository.
+Redis digunakan hanya sebagai memori percakapan ber-TTL; Supabase tetap menjadi
+satu-satunya database persisten. Fallback in-memory hanya cocok untuk dev
+single-process dan hilang saat proses restart. Batasi Redis ke jaringan internal,
+dan jangan gunakan chat untuk mengirim kata sandi atau rahasia pribadi.
+
+Pemeriksaan layanan:
+
+- Flask health: <http://127.0.0.1:5001/health>
+- Next.js proxy: `POST /api/cs-chat`
+
+## Verifikasi
+
+```powershell
+# Root project
 npm run lint
 npm run typecheck
 npm run build
+
+# Di rag-service/ dengan virtual environment aktif
+pytest
 ```
 
-Workflow CI di `.github/workflows/ci.yml` menjalankan `npm ci`, lint,
-type-check, dan build pada setiap push serta pull request, atau secara manual
-melalui `workflow_dispatch`.
+## Deploy
 
-## Konfigurasi dan konten
+Next.js mengakses Python service dari server melalui `RAG_SERVICE_URL`; URL
+localhost hanya berfungsi untuk development lokal. Saat deployment, host RAG
+service di lingkungan yang dapat dijangkau backend Next.js, atur kredensial
+server-only, dan jangan mengekspos Supabase service-role key. Panduan frontend
+dan Supabase: [`docs/deployment-vercel.md`](./docs/deployment-vercel.md).
 
-- Kontak WhatsApp: `src/data/site-content.ts`
-- Alamat email: `src/data/site-content.ts`
-- Daftar program dan kategori: `src/data/site-content.ts`
-- Testimoni: `src/data/site-content.ts`
-- Navigasi utama: `src/app/components/site-header.tsx`
-- Detail visual dan token: `src/app/globals.css`
-- Gambar pratinjau Produk HEC: `public/produk/`
-- Panduan desain: [`docs/design-system.md`](./docs/design-system.md)
-- Arsitektur Produk HEC dan setup Supabase: [`design.md`](./design.md)
+## Dokumentasi terkait
 
-Sebelum publikasi, verifikasi nomor WhatsApp, email, alamat cabang, detail promo,
-ketersediaan kelas, target skor ujian, harga, foto, dan persetujuan testimoni.
-Nilai tersebut harus diubah hanya berdasarkan informasi HEC yang tervalidasi.
-
-## Build produksi
-
-```bash
-npm run build
-npm start
-```
-## Notes!
-API katalog dan database Supabase mendukung pembacaan produk publik dengan RLS.
-Autentikasi/admin produk, pembayaran online, reservasi stok, dan pencatatan order
-belum termasuk dalam aplikasi. Keranjang meneruskan rincian pesanan ke WhatsApp;
-harga serta stok harus dikonfirmasi sebelum transaksi.
+- [`docs/design-system.md`](./docs/design-system.md) — Token visual dan pola UI.
+- [`docs/project-structure.md`](./docs/project-structure.md) — Struktur direktori.
+- [`docs/supabase-rag-knowledge.sql`](./docs/supabase-rag-knowledge.sql) — Skema knowledge RAG.
+- [`design.md`](./design.md) — Arsitektur katalog Produk HEC dan integrasi.
 
 ## Lisensi
 
-Proyek ini menggunakan lisensi MIT; lihat [`LICENSE`](./LICENSE).
+Proyek menggunakan lisensi MIT. Lihat [`LICENSE`](./LICENSE).
