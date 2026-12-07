@@ -3,7 +3,9 @@
 Panduan ini menghubungkan katalog produk dan autentikasi pengguna HEC ke project
 Supabase production serta deployment Next.js di Vercel. Aplikasi menggunakan
 Data API Supabase, Row Level Security (RLS), dan sesi autentikasi berbasis
-cookie; aplikasi tidak memerlukan database password atau service-role key.
+cookie. Frontend Next.js tidak memerlukan database password atau service-role
+key; Python RAG service menggunakan service-role key server-side untuk seeding
+dan retrieval knowledge.
 
 ## 1. Siapkan Supabase production
 
@@ -16,12 +18,17 @@ cookie; aplikasi tidak memerlukan database password atau service-role key.
    `public.profiles`, kebijakan RLS profil pribadi, serta trigger yang membuat
    profil saat pengguna baru dibuat di Supabase Auth. Trigger menyimpan data
    dari `raw_user_meta_data` dan mencatat waktu persetujuan di database.
-4. Buka **Project Settings → API** dan salin Project URL serta publishable key
+4. Jalankan [`supabase-rag-knowledge.sql`](./supabase-rag-knowledge.sql) untuk
+   mengaktifkan `pgvector`, tabel knowledge, RLS, dan RPC retrieval.
+5. Buka **Project Settings → API** dan salin Project URL serta publishable key
    (`sb_publishable_...`). Jika project masih memakai key legacy, anon key juga
    didukung sebagai `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-5. Isi data katalog yang sudah diverifikasi. Untuk menampilkan produk, set
+6. Isi data katalog yang sudah diverifikasi. Untuk menampilkan produk, set
    `is_active = true` dan isi `published_at`. Jangan menaruh data rahasia di
    kolom produk yang dapat dibaca publik.
+7. Untuk mengaktifkan RAG, siapkan Python service, Ollama, dan Redis pada
+   lingkungan terpisah yang aman. Seed knowledge ke tabel `hec_knowledge_chunks`
+   setelah model embedding tersedia.
 
 ## 2. Hubungkan repository ke Vercel
 
@@ -41,11 +48,17 @@ cookie; aplikasi tidak memerlukan database password atau service-role key.
    | `HEC_SMTP_USER` | Nama pengguna SMTP |
    | `HEC_SMTP_PASSWORD` | Kata sandi SMTP |
    | `HEC_SMTP_FROM` | Alamat pengirim yang diizinkan penyedia SMTP |
+   | `RAG_SERVICE_URL` | URL HTTPS layanan Python RAG |
 
    Untuk deployment Preview, gunakan project Supabase staging yang terpisah
    jika tersedia. Hindari menghubungkan preview publik ke database production.
    Variabel SMTP adalah rahasia server-only; jangan menambahkan awalan
    `NEXT_PUBLIC_` atau mengirimkannya melalui browser.
+   `RAG_SERVICE_URL` harus mengarah ke endpoint yang dapat diakses dari backend
+   Next.js. URL `localhost` hanya berlaku saat development lokal. Deploy Python,
+   Ollama, dan Redis secara terpisah; CORS bukan pengganti autentikasi antarservice.
+   Simpan `SUPABASE_SERVICE_ROLE_KEY` hanya di environment Python server dan
+   jangan mengeksposnya ke browser atau repository.
 4. Simpan variabel, lalu deploy atau redeploy production. Perubahan environment
    Vercel hanya berlaku pada deployment baru.
 5. Setelah custom domain ditambahkan ke Vercel, periksa domain dan status
