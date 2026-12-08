@@ -22,11 +22,7 @@ builder.add_edge("load_memory", "retrieve_supabase")
 builder.add_edge("retrieve_supabase", "generate_qwen")
 builder.add_conditional_edges(
     "generate_qwen",
-    lambda state: (
-        "mark_escalation"
-        if is_escalation_needed(state)
-        else "save_memory"
-    ),
+    lambda state: "mark_escalation" if is_escalation_needed(state) else "save_memory",
     {
         "mark_escalation": "mark_escalation",
         "save_memory": "save_memory",
