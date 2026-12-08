@@ -25,7 +25,7 @@ def create_app() -> Flask:
 
     @app.errorhandler(Exception)
     def handle_unexpected_error(error: Exception):
-        logging.getLogger(__name__).exception("Unhandled RAG service error.")
+        logging.getLogger(__name__).exception("Unhandled RAG service error: %s", error)
         return jsonify(
             {"error": "Layanan chat sedang bermasalah. Silakan coba kembali."}
         ), 500
