@@ -6,14 +6,15 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
+import requests
+
 ROOT = Path(__file__).resolve().parents[2]
 SERVICE_ROOT = ROOT / "rag-service"
 sys.path.insert(0, str(SERVICE_ROOT))
 
-from supabase import create_client  # noqa: E402
-
-from app.config import settings  # noqa: E402
-from app.db.supabase_client import get_embedding, retrieve_knowledge  # noqa: E402
+from app.config import settings
+from app.db.supabase_client import get_embedding, retrieve_knowledge
+from supabase import create_client
 
 # Karakter yang boleh mendahului pembuka string pada posisi "nilai".
 # Mencegah apostrof di teks JSX (mis. "don't") dianggap pembuka string.
@@ -22,7 +23,9 @@ _VALUE_PRECEDERS = set(":,[({=?&|!+")
 
 def extract_array_objects(source_path: Path, variable_name: str) -> list[str]:
     source = source_path.read_text(encoding="utf-8")
-    declaration = re.search(rf"\b(?:export\s+)?const\s+{re.escape(variable_name)}\b", source)
+    declaration = re.search(
+        rf"\b(?:export\s+)?const\s+{re.escape(variable_name)}\b", source
+    )
     if not declaration:
         raise ValueError(f"Could not find {variable_name} in {source_path}.")
 
@@ -73,7 +76,7 @@ def extract_array_objects(source_path: Path, variable_name: str) -> list[str]:
         elif character == "}":
             brace_depth -= 1
             if brace_depth == 0 and object_start is not None:
-                objects.append(source[object_start:index + 1])
+                objects.append(source[object_start : index + 1])
                 object_start = None
         elif character == "[":
             bracket_depth += 1
@@ -133,7 +136,7 @@ def jsx_field(object_source: str, field: str) -> str:
             end += 1
         else:
             return ""
-        return plain_jsx_text(_unescape(object_source[start + 1:end]))
+        return plain_jsx_text(_unescape(object_source[start + 1 : end]))
     if object_source[start] == "(":
         depth = 1
         for index in range(start + 1, len(object_source)):
@@ -142,7 +145,7 @@ def jsx_field(object_source: str, field: str) -> str:
             elif object_source[index] == ")":
                 depth -= 1
                 if depth == 0:
-                    return plain_jsx_text(object_source[start + 1:index])
+                    return plain_jsx_text(object_source[start + 1 : index])
     return ""
 
 
@@ -183,28 +186,32 @@ def collect_knowledge() -> list[dict[str, Any]]:
             value = string_field(item, field)
             if value:
                 details.append(f"{label}: {value}")
-        entries.append({
-            "category": "program",
-            "title": f"Program HEC: {name}",
-            "source_key": make_source_key("program", name),
-            "content": (
-                f"{name}. {' '.join(details)} Jadwal, biaya, target skor, "
-                "dan ketersediaan kelas harus dikonfirmasi langsung kepada admin HEC."
-            ),
-            "metadata": {"source": "src/data/site-content.ts"},
-        })
+        entries.append(
+            {
+                "category": "program",
+                "title": f"Program HEC: {name}",
+                "source_key": make_source_key("program", name),
+                "content": (
+                    f"{name}. {' '.join(details)} Jadwal, biaya, target skor, "
+                    "dan ketersediaan kelas harus dikonfirmasi langsung kepada admin HEC."
+                ),
+                "metadata": {"source": "src/data/site-content.ts"},
+            }
+        )
 
     for item in faq_objects:
         question = string_field(item, "question")
         answer = jsx_field(item, "answer")
         if question and answer:
-            entries.append({
-                "category": "faq",
-                "title": question,
-                "source_key": make_source_key("faq", question),
-                "content": answer,
-                "metadata": {"source": "src/app/components/faq-section.tsx"},
-            })
+            entries.append(
+                {
+                    "category": "faq",
+                    "title": question,
+                    "source_key": make_source_key("faq", question),
+                    "content": answer,
+                    "metadata": {"source": "src/app/components/faq-section.tsx"},
+                }
+            )
 
     for item in product_objects:
         product_id = string_field(item, "id")
@@ -222,31 +229,35 @@ def collect_knowledge() -> list[dict[str, Any]]:
             + " Harga, stok, varian, promo, dan ketersediaan produk tidak tercantum "
             "di data preview; konfirmasikan kepada admin HEC sebelum memesan."
         )
-        entries.append({
-            "category": "produk",
-            "title": name,
-            "source_key": make_source_key("produk", product_id),
-            "content": content,
-            "metadata": {
-                "source": "src/data/produk-hec.ts",
-                "product_id": product_id,
-                "category_id": category_id,
-                "image": image,
-            },
-        })
+        entries.append(
+            {
+                "category": "produk",
+                "title": name,
+                "source_key": make_source_key("produk", product_id),
+                "content": content,
+                "metadata": {
+                    "source": "src/data/produk-hec.ts",
+                    "product_id": product_id,
+                    "category_id": category_id,
+                    "image": image,
+                },
+            }
+        )
 
-    entries.append({
-        "category": "pendaftaran",
-        "title": "Informasi konsultasi pendaftaran kelas",
-        "source_key": "pendaftaran:konsultasi-admin",
-        "content": (
-            "Chat ini tidak melakukan pendaftaran kelas secara langsung. Untuk "
-            "menanyakan prosedur pendaftaran, biaya, jadwal, dan ketersediaan kelas "
-            "terbaru, hubungi admin Haliyora English Course melalui WhatsApp. "
-            "Pendaftaran belum dianggap berhasil sampai dikonfirmasi oleh admin."
-        ),
-        "metadata": {"source": "HEC customer-service policy"},
-    })
+    entries.append(
+        {
+            "category": "pendaftaran",
+            "title": "Informasi konsultasi pendaftaran kelas",
+            "source_key": "pendaftaran:konsultasi-admin",
+            "content": (
+                "Chat ini tidak melakukan pendaftaran kelas secara langsung. Untuk "
+                "menanyakan prosedur pendaftaran, biaya, jadwal, dan ketersediaan kelas "
+                "terbaru, hubungi admin Haliyora English Course melalui WhatsApp. "
+                "Pendaftaran belum dianggap berhasil sampai dikonfirmasi oleh admin."
+            ),
+            "metadata": {"source": "HEC customer-service policy"},
+        }
+    )
 
     # source_key harus unik; kalau dua item menghasilkan slug sama, upsert akan menimpa.
     seen: set[str] = set()
@@ -275,9 +286,12 @@ def seed() -> int:
     for index, entry in enumerate(entries, start=1):
         try:
             embedding = get_embedding(entry["content"])
-        except Exception as error:  # Ollama mati / model belum di-pull
+        except (requests.RequestException, ValueError) as error:
             failed.append(entry["title"])
-            print(f"GAGAL embedding {index}/{len(entries)}: {entry['title']} ({error})")
+            print(
+                f"GAGAL embedding {index}/{len(entries)}: "
+                f"{entry['title']} ({type(error).__name__})"
+            )
             continue
         if len(embedding) != 768:
             raise RuntimeError(
@@ -326,7 +340,9 @@ def test_retrieval() -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--test-only", action="store_true", help="lewati seeding")
-    parser.add_argument("--dry-run", action="store_true", help="hanya parse sumber, tanpa DB")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="hanya parse sumber, tanpa DB"
+    )
     args = parser.parse_args()
 
     if args.dry_run:
