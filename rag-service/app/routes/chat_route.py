@@ -29,9 +29,7 @@ def chat():
         return jsonify({"error": "Pesan tidak boleh kosong."}), 400
     message = message.strip()
     if len(message) > MAX_MESSAGE_LENGTH:
-        return jsonify(
-            {"error": f"Pesan maksimal {MAX_MESSAGE_LENGTH} karakter."}
-        ), 400
+        return jsonify({"error": f"Pesan maksimal {MAX_MESSAGE_LENGTH} karakter."}), 400
 
     session_id = payload.get("session_id")
     if session_id is None:
@@ -45,9 +43,7 @@ def chat():
             return jsonify({"error": "session_id harus berupa UUID."}), 400
 
     try:
-        result = chat_graph.invoke(
-            {"session_id": session_id, "user_message": message}
-        )
+        result = chat_graph.invoke({"session_id": session_id, "user_message": message})
         reply = result.get("answer")
         if not isinstance(reply, str) or not reply.strip():
             raise RuntimeError("Chat workflow returned no answer.")
