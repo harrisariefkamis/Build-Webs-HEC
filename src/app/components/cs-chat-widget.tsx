@@ -37,7 +37,7 @@ const welcomeMessage: ChatMessage = {
   id: 'welcome',
   role: 'assistant',
   content:
-    'Halo! Saya asisten Haliyora. Tanyakan program belajar atau Produk HEC. Untuk harga, promo, jadwal, dan ketersediaan terbaru, saya akan arahkan ke admin.',
+    'Halo! Saya haiya. asisten Haliyora.Mau tanya apa hari ini?',
 };
 
 function createSessionId() {
