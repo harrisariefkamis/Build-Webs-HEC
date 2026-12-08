@@ -1,3 +1,4 @@
+import logging
 import re
 from typing import Any
 
@@ -7,6 +8,8 @@ from app.config import settings
 from app.db.supabase_client import retrieve_knowledge
 from app.graph.state import RagGraphState
 from app.memory.redis_memory import memory
+
+logger = logging.getLogger(__name__)
 
 CATEGORY_PATTERNS: dict[str, tuple[str, ...]] = {
     "produk": (
@@ -46,7 +49,7 @@ CATEGORY_PATTERNS: dict[str, tuple[str, ...]] = {
         r"\bpare\b",
     ),
 }
-FAQ_PATTERN = re.compile(r"\b(apa|apakah|bagaimana|bisakah|mengapa)\b", re.I)
+FAQ_PATTERN = re.compile(r"\b(apa|apakah|bagaimana|bisakah|mengapa)\b", re.IGNORECASE)
 ESCALATION_PATTERN = re.compile(
     r"\b("
     r"harg\w*|biaya|tarif|promo|diskon|jadwal|tersedia|ketersediaan|"
@@ -54,7 +57,7 @@ ESCALATION_PATTERN = re.compile(
     r"order|checkout|stok|stock|komplain|keluhan|kendala|refund|"
     r"batal|pembayaran|bayar"
     r")\b",
-    re.I,
+    re.IGNORECASE,
 )
 
 SYSTEM_PROMPT = """Kamu adalah asisten layanan pelanggan Haliyora English Course (HEC).
@@ -75,7 +78,7 @@ def _detect_category(message: str) -> str | None:
     matches = [
         category
         for category, patterns in CATEGORY_PATTERNS.items()
-        if any(re.search(pattern, message, re.I) for pattern in patterns)
+        if any(re.search(pattern, message, re.IGNORECASE) for pattern in patterns)
     ]
     if len(matches) == 1:
         return matches[0]
@@ -129,22 +132,63 @@ def generate_qwen(state: RagGraphState) -> dict[str, str]:
             ),
         }
     )
-    response = requests.post(
-        f"{settings.ollama_base_url}/api/chat",
-        json={
-            "model": settings.ollama_chat_model,
-            "messages": messages,
-            "stream": False,
-            "options": {"temperature": 0.2},
-        },
-        timeout=30,
-    )
-    response.raise_for_status()
-    payload = response.json()
-    answer = payload.get("message", {}).get("content", "").strip()
-    if not answer:
-        raise RuntimeError("Ollama returned an empty chat response.")
-    return {"answer": answer}
+    try:
+        response = requests.post(
+            f"{settings.ollama_base_url}/api/chat",
+            json={
+                "model": settings.ollama_chat_model,
+                "messages": messages,
+                "stream": False,
+                "options": {"temperature": 0.2},
+            },
+            timeout=settings.ollama_chat_timeout,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        message_payload = payload.get("message") if isinstance(payload, dict) else None
+        answer = (
+            message_payload.get("content")
+            if isinstance(message_payload, dict)
+            else None
+        )
+        if not isinstance(answer, str) or not answer.strip():
+            raise RuntimeError("Ollama returned an empty chat response.")
+        return {"answer": answer.strip()}
+    except (
+        requests.RequestException,
+        RuntimeError,
+        ValueError,
+    ) as error:
+        logger.warning(
+            "Ollama chat failed; using retrieved knowledge fallback: %s",
+            type(error).__name__,
+        )
+        documents = state.get("retrieved_docs", [])
+        if not documents:
+            return {
+                "answer": (
+                    "Saya belum memiliki informasi yang cukup untuk menjawab pertanyaan "
+                    "ini. Silakan konfirmasi detail program, jadwal, biaya, atau "
+                    "ketersediaan langsung kepada admin Haliyora melalui WhatsApp."
+                )
+            }
+        top_documents = documents[:3]
+        summaries = [
+            f"{document.get('title', 'Informasi HEC')}: "
+            f"{document.get('content', '').strip()}"
+            for document in top_documents
+            if document.get("content")
+        ]
+        context_summary = " ".join(summaries)
+        return {
+            "answer": (
+                "Berikut informasi yang tersedia dari pengetahuan HEC: "
+                f"{context_summary} "
+                "Untuk jadwal, biaya, promo, ketersediaan, target skor, atau "
+                "pendaftaran terkini, silakan konfirmasi kepada admin Haliyora "
+                "melalui WhatsApp."
+            )
+        }
 
 
 def is_escalation_needed(state: RagGraphState) -> bool:
@@ -152,13 +196,21 @@ def is_escalation_needed(state: RagGraphState) -> bool:
 
 
 def mark_escalation(state: RagGraphState) -> dict[str, bool]:
+    if state.get("needs_escalation") is True:
+        return {}
     return {"needs_escalation": True}
 
 
 def save_memory(state: RagGraphState) -> dict[str, Any]:
+    session_id = state.get("session_id")
+    user_message = state.get("user_message")
+    answer = state.get("answer")
+    if not session_id or not user_message or not answer:
+        raise RuntimeError("Chat state is incomplete; memory cannot be saved.")
+
     memory.append_exchange(
-        state["session_id"],
-        state["user_message"],
-        state["answer"],
+        session_id,
+        user_message,
+        answer,
     )
     return {}
