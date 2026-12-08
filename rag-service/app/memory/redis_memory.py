@@ -2,7 +2,6 @@ import json
 import logging
 import threading
 import time
-from typing import Any
 from uuid import UUID
 
 import redis
@@ -34,13 +33,19 @@ class RedisChatMemory:
 
     def _fallback_history(self, key: str) -> list[dict[str, str]]:
         with self._lock:
+            now = time.monotonic()
+            expired_keys = [
+                stored_key
+                for stored_key, (expires_at, _) in self._fallback.items()
+                if expires_at <= now
+            ]
+            for expired_key in expired_keys:
+                self._fallback.pop(expired_key, None)
+
             entry = self._fallback.get(key)
             if entry is None:
                 return []
-            expires_at, history = entry
-            if expires_at <= time.monotonic():
-                self._fallback.pop(key, None)
-                return []
+            _, history = entry
             return list(history[-MAX_HISTORY_MESSAGES:])
 
     def _disable_redis(self, error: Exception) -> None:
@@ -68,7 +73,10 @@ class RedisChatMemory:
                 self._disable_redis(error)
             except (json.JSONDecodeError, TypeError, ValueError) as error:
                 logger.error("Invalid chat history found in Redis: %s", error)
-                self._client.delete(key)
+                try:
+                    self._client.delete(key)
+                except (redis.RedisError, OSError) as redis_error:
+                    self._disable_redis(redis_error)
                 return []
         return self._fallback_history(key)
 
