@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 const MAX_MESSAGE_LENGTH = 2000;
 const SESSION_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const REQUEST_TIMEOUT_MS = 45_000;
+const REQUEST_TIMEOUT_MS = 90_000;
 
 type ChatServiceResponse = {
   session_id: string;
