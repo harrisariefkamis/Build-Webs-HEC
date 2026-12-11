@@ -66,7 +66,7 @@ Komponen halaman yang tersedia meliputi:
 
 | Komponen | Tanggung jawab |
 | --- | --- |
-| `site-header.tsx` | Announcement, navigasi, dropdown, dan menu mobile |
+| `site-header.tsx` | Announcement, navigasi, dropdown Promo (+Paket Belajar), Dashboard, & status akun |
 | `program-browser.tsx` | Tab kategori dan kartu program |
 | `promotion-panel.tsx` | Informasi promo |
 | `consultation-form.tsx` | Pilihan topik konsultasi |
@@ -76,7 +76,11 @@ Komponen halaman yang tersedia meliputi:
 | `tutor-video-card.tsx` | Kartu video tutor |
 | `blog-section.tsx` | Bagian artikel |
 | `page-animations.tsx` | Animasi halaman dengan GSAP |
-| `cs-chat-widget.tsx` | Chat bantuan floating dan eskalasi WhatsApp |
+| `cs-chat-widget.tsx` | Floating maskot `/icon-logo-H.png`, gelembung sapaan, Chat CS & FAQ Cepat |
+| `dashboard/dashboard-sidebar.tsx` | Navigasi vertikal kiri Dashboard (logo `/icon/logo-2-webs-HEC.png`) |
+| `dashboard/dashboard-header.tsx` | Header kanan atas Dashboard (Keranjang, Poin Belajar, Akun, Sign Out) |
+| `dashboard/skill-module-radar.tsx` | Grafik Radar 4 skill (Speaking, Reading, Writing, Listening · L1–L5) |
+| `dashboard/skill-practice-lab.tsx` | Komponen praktik interaktif Speaking, Reading, Writing, Listening, & Practice |
 
 Pertahankan ID bagian yang dipakai oleh tautan internal saat mengubah urutan
 atau nama bagian halaman.
