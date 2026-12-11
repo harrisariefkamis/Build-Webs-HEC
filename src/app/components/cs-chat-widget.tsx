@@ -1,5 +1,7 @@
 'use client';
 
+import Image from 'next/image';
+import Link from 'next/link';
 import {
   useEffect,
   useId,
@@ -8,7 +10,15 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from 'react';
-import { LoaderCircle, MessageCircle, Send, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  CircleHelp,
+  LoaderCircle,
+  MessageCircle,
+  Send,
+  X,
+} from 'lucide-react';
+import { quickFaqItems } from '@/data/dashboard-navigation';
 import { whatsappUrl } from '@/data/site-content';
 
 type ChatSource = {
@@ -33,11 +43,11 @@ type ChatResponse = {
 };
 
 const SESSION_STORAGE_KEY = 'hec-cs-chat-session-id';
+const BUBBLE_DISMISSED_KEY = 'hec-cs-bubble-dismissed';
 const welcomeMessage: ChatMessage = {
   id: 'welcome',
   role: 'assistant',
-  content:
-    'Halo! Saya haiya. asisten Haliyora.Mau tanya apa hari ini?',
+  content: 'Halo! Saya Haiya, asisten Haliyora. Mau tanya apa hari ini?',
 };
 
 function createSessionId() {
@@ -73,6 +83,8 @@ function isValidChatResponse(value: unknown): value is ChatResponse {
 export default function CsChatWidget() {
   const panelId = useId();
   const [isOpen, setIsOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<'chat' | 'faq'>('chat');
+  const [showBubble, setShowBubble] = useState(true);
   const [sessionId, setSessionId] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([welcomeMessage]);
   const [draft, setDraft] = useState('');
@@ -85,6 +97,7 @@ export default function CsChatWidget() {
 
   useEffect(() => {
     let id = '';
+    let bubbleHidden = false;
     try {
       const savedId = window.localStorage.getItem(SESSION_STORAGE_KEY);
       if (
@@ -98,17 +111,23 @@ export default function CsChatWidget() {
         id = createSessionId();
         window.localStorage.setItem(SESSION_STORAGE_KEY, id);
       }
+      bubbleHidden = window.sessionStorage.getItem(BUBBLE_DISMISSED_KEY) === '1';
     } catch {
       id = createSessionId();
     }
-    const frame = window.requestAnimationFrame(() => setSessionId(id));
+    const frame = window.requestAnimationFrame(() => {
+      setSessionId(id);
+      if (bubbleHidden) setShowBubble(false);
+    });
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
     if (isOpen) {
       wasOpenRef.current = true;
-      inputRef.current?.focus();
+      if (activeTab === 'chat') {
+        inputRef.current?.focus();
+      }
       const closeOnEscape = (event: globalThis.KeyboardEvent) => {
         if (event.key === 'Escape') setIsOpen(false);
       };
@@ -117,20 +136,29 @@ export default function CsChatWidget() {
     }
     if (wasOpenRef.current) triggerRef.current?.focus();
     return undefined;
-  }, [isOpen]);
+  }, [isOpen, activeTab]);
 
   useEffect(() => {
     const log = logRef.current;
     if (log) log.scrollTop = log.scrollHeight;
-  }, [messages, isLoading]);
+  }, [messages, isLoading, activeTab]);
 
-  const sendMessage = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const message = draft.trim();
+  const dismissBubble = () => {
+    setShowBubble(false);
+    try {
+      window.sessionStorage.setItem(BUBBLE_DISMISSED_KEY, '1');
+    } catch {
+      // Ignore storage errors in restricted contexts.
+    }
+  };
+
+  const sendMessageText = async (rawMessage: string) => {
+    const message = rawMessage.trim();
     if (!message || !sessionId || isLoading) return;
 
     setError('');
     setDraft('');
+    setActiveTab('chat');
     setIsLoading(true);
     setMessages((current) => [
       ...current,
@@ -188,6 +216,11 @@ export default function CsChatWidget() {
     }
   };
 
+  const sendMessage = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await sendMessageText(draft);
+  };
+
   const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key !== 'Enter' || event.shiftKey) return;
     event.preventDefault();
@@ -195,6 +228,11 @@ export default function CsChatWidget() {
       return;
     }
     event.currentTarget.form?.requestSubmit();
+  };
+
+  const openWidgetOnTab = (tab: 'chat' | 'faq') => {
+    setActiveTab(tab);
+    setIsOpen(true);
   };
 
   return (
@@ -207,10 +245,20 @@ export default function CsChatWidget() {
         >
           <header className="cs-chat-header">
             <div className="cs-chat-header-copy">
-              <span className="cs-chat-status" aria-hidden="true" />
+              <div className="cs-chat-mascot-avatar">
+                <Image
+                  src="/icon-logo-H.png"
+                  alt="Maskot Haiya Haliyora"
+                  width={42}
+                  height={42}
+                />
+              </div>
               <div>
-                <h2 id={`${panelId}-title`}>Asisten Haliyora</h2>
-                <p>Informasi program dan Produk HEC</p>
+                <div className="cs-chat-title-row">
+                  <span className="cs-chat-status" aria-hidden="true" />
+                  <h2 id={`${panelId}-title`}>Asisten Haliyora · Haiya</h2>
+                </div>
+                <p>CS Chat &amp; FAQ Program Belajar HEC</p>
               </div>
             </div>
             <button
@@ -223,115 +271,223 @@ export default function CsChatWidget() {
             </button>
           </header>
 
-          <div
-            className="cs-chat-log"
-            ref={logRef}
-            role="log"
-            aria-label="Percakapan dengan asisten Haliyora"
-            aria-relevant="additions"
-          >
-            <ol className="cs-chat-messages">
-              {messages.map((message) => (
-                <li
-                  className={`cs-chat-message cs-chat-message-${message.role}`}
-                  key={message.id}
-                >
-                  <p>{message.content}</p>
-                  {message.sources && message.sources.length > 0 && (
-                    <details className="cs-chat-sources">
-                      <summary>
-                        Sumber informasi ({message.sources.length})
-                      </summary>
-                      <ul>
-                        {message.sources.map((source, index) => (
-                          <li key={`${source.title}-${index}`}>
-                            <span>{source.title}</span>
-                            <small>{source.category}</small>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
+          <div className="cs-chat-tabs" role="tablist" aria-label="Mode bantuan">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'chat'}
+              className={`cs-chat-tab${activeTab === 'chat' ? ' is-active' : ''}`}
+              onClick={() => setActiveTab('chat')}
+            >
+              <MessageCircle size={15} aria-hidden="true" />
+              Chat CS
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'faq'}
+              className={`cs-chat-tab${activeTab === 'faq' ? ' is-active' : ''}`}
+              onClick={() => setActiveTab('faq')}
+            >
+              <CircleHelp size={15} aria-hidden="true" />
+              FAQ Cepat
+            </button>
+          </div>
+
+          {activeTab === 'chat' ? (
+            <>
+              <div
+                className="cs-chat-log"
+                ref={logRef}
+                role="log"
+                aria-label="Percakapan dengan asisten Haliyora"
+                aria-relevant="additions"
+              >
+                <ol className="cs-chat-messages">
+                  {messages.map((message) => (
+                    <li
+                      className={`cs-chat-message cs-chat-message-${message.role}`}
+                      key={message.id}
+                    >
+                      <p>{message.content}</p>
+                      {message.sources && message.sources.length > 0 && (
+                        <details className="cs-chat-sources">
+                          <summary>
+                            Sumber informasi ({message.sources.length})
+                          </summary>
+                          <ul>
+                            {message.sources.map((source, index) => (
+                              <li key={`${source.title}-${index}`}>
+                                <span>{source.title}</span>
+                                <small>{source.category}</small>
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
+                      {message.needsEscalation && (
+                        <a
+                          className="cs-chat-whatsapp"
+                          href={whatsappUrl(
+                            `Halo Haliyora, saya ingin melanjutkan konsultasi dari chat website. Pertanyaan: ${message.content.slice(0, 500)}`,
+                          )}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Lanjutkan ke WhatsApp
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                  {isLoading && (
+                    <li className="cs-chat-message cs-chat-message-assistant cs-chat-loading">
+                      <LoaderCircle size={16} aria-hidden="true" />
+                      <span>Menyiapkan jawaban…</span>
+                    </li>
                   )}
-                  {message.needsEscalation && (
+                </ol>
+              </div>
+
+              <form className="cs-chat-form" onSubmit={sendMessage}>
+                <label htmlFor={`${panelId}-input`}>Tulis pertanyaan</label>
+                <div className="cs-chat-input-row">
+                  <textarea
+                    id={`${panelId}-input`}
+                    ref={inputRef}
+                    value={draft}
+                    onChange={(event) => {
+                      setDraft(event.target.value);
+                      if (error) setError('');
+                    }}
+                    onKeyDown={submitOnEnter}
+                    maxLength={2000}
+                    rows={2}
+                    placeholder="Contoh: program untuk remaja atau promo HEC"
+                    aria-describedby={`${panelId}-hint`}
+                    disabled={!sessionId || isLoading}
+                  />
+                  <button
+                    className="cs-chat-send"
+                    type="submit"
+                    aria-label="Kirim pertanyaan"
+                    disabled={!sessionId || !draft.trim() || isLoading}
+                  >
+                    {isLoading ? (
+                      <LoaderCircle size={19} aria-hidden="true" />
+                    ) : (
+                      <Send size={19} aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+                <p className="cs-chat-hint" id={`${panelId}-hint`}>
+                  Enter untuk mengirim, Shift+Enter untuk baris baru.
+                </p>
+                {error && (
+                  <div className="cs-chat-error-box" role="alert">
+                    <p className="cs-chat-error">{error}</p>
                     <a
                       className="cs-chat-whatsapp"
                       href={whatsappUrl(
-                        `Halo Haliyora, saya ingin melanjutkan konsultasi dari chat website. Pertanyaan: ${message.content.slice(0, 500)}`,
+                        'Halo Haiya, saya ingin bertanya tentang program Haliyora.',
                       )}
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Lanjutkan ke WhatsApp
+                      Tanya via WhatsApp Admin
+                      <ArrowUpRight size={14} aria-hidden="true" />
                     </a>
-                  )}
-                </li>
-              ))}
-              {isLoading && (
-                <li className="cs-chat-message cs-chat-message-assistant cs-chat-loading">
-                  <LoaderCircle size={16} aria-hidden="true" />
-                  <span>Menyiapkan jawaban…</span>
-                </li>
-              )}
-            </ol>
-          </div>
-
-          <form className="cs-chat-form" onSubmit={sendMessage}>
-            <label htmlFor={`${panelId}-input`}>Tulis pertanyaan</label>
-            <div className="cs-chat-input-row">
-              <textarea
-                id={`${panelId}-input`}
-                ref={inputRef}
-                value={draft}
-                onChange={(event) => {
-                  setDraft(event.target.value);
-                  if (error) setError('');
-                }}
-                onKeyDown={submitOnEnter}
-                maxLength={2000}
-                rows={2}
-                placeholder="Contoh: program untuk remaja"
-                aria-describedby={`${panelId}-hint`}
-                disabled={!sessionId || isLoading}
-              />
-              <button
-                className="cs-chat-send"
-                type="submit"
-                aria-label="Kirim pertanyaan"
-                disabled={!sessionId || !draft.trim() || isLoading}
-              >
-                {isLoading ? (
-                  <LoaderCircle size={19} aria-hidden="true" />
-                ) : (
-                  <Send size={19} aria-hidden="true" />
+                  </div>
                 )}
-              </button>
-            </div>
-            <p className="cs-chat-hint" id={`${panelId}-hint`}>
-              Enter untuk mengirim, Shift+Enter untuk baris baru.
-            </p>
-            {error && (
-              <p className="cs-chat-error" role="alert">
-                {error}
+              </form>
+            </>
+          ) : (
+            <div className="cs-chat-faq-body">
+              <p className="cs-chat-faq-intro">
+                Jawaban cepat seputar Dashboard, Journey Lab, dan program belajar HEC:
               </p>
-            )}
-          </form>
+              <div className="cs-chat-faq-list">
+                {quickFaqItems.map((item) => (
+                  <details className="cs-chat-faq-item" key={item.id}>
+                    <summary>{item.question}</summary>
+                    <p>{item.answer}</p>
+                    <button
+                      type="button"
+                      className="cs-chat-faq-ask"
+                      onClick={() => void sendMessageText(item.question)}
+                    >
+                      Tanyakan detail ke Haiya
+                    </button>
+                  </details>
+                ))}
+              </div>
+              <div className="cs-chat-faq-footer">
+                <Link
+                  href="/dashboard/account/faq"
+                  className="cs-chat-faq-link"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Buka halaman FAQ lengkap
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          )}
         </section>
       )}
 
+      {!isOpen && showBubble && (
+        <div className="cs-chat-bubble" role="region" aria-label="Sapaan Haiya">
+          <div className="cs-chat-bubble-copy">
+            <strong>Hai! Butuh bantuan belajar?</strong>
+            <span>Tanya Haiya atau cek FAQ cepat di sini.</span>
+            <div className="cs-chat-bubble-actions">
+              <button
+                type="button"
+                className="cs-chat-bubble-chip"
+                onClick={() => openWidgetOnTab('chat')}
+              >
+                Chat CS
+              </button>
+              <button
+                type="button"
+                className="cs-chat-bubble-chip"
+                onClick={() => openWidgetOnTab('faq')}
+              >
+                FAQ
+              </button>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="cs-chat-bubble-close"
+            onClick={dismissBubble}
+            aria-label="Tutup gelembung sapaan"
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
       <button
-        className="cs-chat-trigger"
+        className="cs-chat-trigger cs-chat-trigger-mascot"
         ref={triggerRef}
         type="button"
         aria-expanded={isOpen}
         aria-controls={isOpen ? panelId : undefined}
         onClick={() => setIsOpen((current) => !current)}
       >
-        {isOpen ? (
-          <X size={20} aria-hidden="true" />
-        ) : (
-          <MessageCircle size={20} aria-hidden="true" />
-        )}
-        <span>{isOpen ? 'Tutup chat' : 'Tanya Haliyora'}</span>
+        <span className="cs-chat-trigger-avatar">
+          <Image
+            src="/icon-logo-H.png"
+            alt=""
+            width={40}
+            height={40}
+            aria-hidden="true"
+          />
+        </span>
+        <span className="cs-chat-trigger-text">
+          {isOpen ? 'Tutup Haiya' : 'Tanya Haiya · FAQ'}
+        </span>
       </button>
     </div>
   );
