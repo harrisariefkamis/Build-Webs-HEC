@@ -8,20 +8,22 @@ aset, atau dokumentasi.
 .
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                     # CI lint, type-check, dan build
+│       └── ci.yml                       # CI lint, type-check, dan build
 ├── docs/
-│   ├── deployment-vercel.md           # Setup Supabase dan deployment Vercel
-│   ├── design-system.md               # Fondasi visual dan pola aksesibilitas
-│   ├── project-structure.md           # Dokumen struktur direktori ini
-│   ├── supabase-products.sql          # Skema dan seed katalog
-│   ├── supabase-rag-knowledge.sql     # Knowledge chunks, pgvector, dan RPC
-│   └── supabase-profiles.sql          # Skema dan kebijakan profil pengguna
+│   ├── deployment-vercel.md             # Setup Supabase dan deployment Vercel
+│   ├── design-system.md                 # Fondasi visual dan pola aksesibilitas
+│   ├── design.md                        # Arsitektur Auth, Dashboard, Katalog, & RAG
+│   ├── project-structure.md             # Dokumen struktur direktori ini
+│   ├── supabase-products.sql            # Skema dan seed katalog
+│   ├── supabase-profiles.sql            # Skema dan kebijakan profil pengguna
+│   ├── supabase-rag-knowledge.sql       # Knowledge chunks, pgvector, dan RPC
+│   └── supabase-user-dashboard.sql      # Tracking Journey Lab, Radar Skill, & Poin Belajar
 ├── rag-service/
 │   ├── app/
-│   │   ├── db/                         # Embedding Ollama dan Supabase RPC
-│   │   ├── graph/                      # State, node, dan workflow LangGraph
-│   │   ├── memory/                     # Memori Redis dan fallback dev
-│   │   ├── routes/                     # Endpoint Flask
+│   │   ├── db/                          # Embedding Ollama dan Supabase RPC
+│   │   ├── graph/                       # State, node, dan workflow LangGraph
+│   │   ├── memory/                      # Memori Redis dan fallback dev
+│   │   ├── routes/                      # Endpoint Flask
 │   │   ├── config.py
 │   │   └── main.py
 │   ├── scripts/
@@ -31,12 +33,14 @@ aset, atau dokumentasi.
 │   ├── .env.example
 │   └── requirements.txt
 ├── public/
+│   ├── icon-logo-H.png                  # Maskot Haiya (Dashboard & Floating CS/FAQ)
 │   ├── documents/
 │   │   └── profil-company-haliyora-english-course.pdf
 │   ├── education-Hub/
-│   │   ├── image.md                   # Catatan aset Education Hub
+│   │   ├── image.md                     # Catatan aset Education Hub
 │   │   └── logo-*.png
 │   ├── icon/
+│   │   ├── logo-2-webs-HEC.png          # Logo resmi HEC (Sidebar Dashboard)
 │   │   ├── logo-*.png
 │   │   ├── icon-*.png
 │   │   └── karakter-3D-*.png
@@ -51,49 +55,58 @@ aset, atau dokumentasi.
 │   ├── app/
 │   │   ├── api/
 │   │   │   ├── auth/login-notification/route.ts
-│   │   │   ├── cs-chat/route.ts        # Proxy aman ke RAG service
+│   │   │   ├── cs-chat/route.ts         # Proxy aman ke RAG service
 │   │   │   └── produk-hec/route.ts
 │   │   ├── components/
-│   │   │   ├── auth/                  # Form dan komponen autentikasi
-│   │   │   ├── cs-chat-widget.tsx     # Widget chat lintas halaman
-│   │   │   └── Komponen halaman utama dan fitur
+│   │   │   ├── auth/                    # Form dan komponen autentikasi (+ SiteHeader)
+│   │   │   ├── dashboard/               # Sidebar, Header, Provider, Radar, & Practice Lab
+│   │   │   ├── cs-chat-widget.tsx       # Floating Maskot CS Chat & FAQ Cepat
+│   │   │   └── site-header.tsx          # Navbar utama (Promo+Paket Belajar, Dashboard, Auth)
+│   │   ├── dashboard/                   # Rute terproteksi User-Account Dashboard
+│   │   │   ├── layout.tsx
+│   │   │   ├── page.tsx                 # Homepage Dashboard (Maskot & CTA)
+│   │   │   ├── journey-lab/page.tsx     # Radar & riwayat belajar otomatis
+│   │   │   ├── dictionary/              # Overview, vocabulary, pronunciation, grammar
+│   │   │   ├── my-class/                # All learning, speaking, reading, writing, listening, practice, quiz
+│   │   │   ├── program/page.tsx
+│   │   │   ├── challenge/page.tsx
+│   │   │   ├── certificate/page.tsx
+│   │   │   ├── promo/page.tsx
+│   │   │   ├── redeem-voucher/page.tsx
+│   │   │   ├── about/page.tsx
+│   │   │   └── account/                 # points, 2fa, security, change-password, faq
 │   │   ├── education-hub/
-│   │   │   ├── learning-path/page.tsx
-│   │   │   └── temu-community/page.tsx
 │   │   ├── forgot-password/page.tsx
 │   │   ├── kebijakan-privasi/page.tsx
 │   │   ├── login/page.tsx
 │   │   ├── produk-hec/katalog/page.tsx
 │   │   ├── program/
-│   │   │   ├── class-privat/page.tsx
-│   │   │   └── class-reguler/page.tsx
 │   │   ├── promo/
-│   │   │   ├── paket-bulanan/page.tsx
-│   │   │   └── paket-tahunan/page.tsx
 │   │   ├── register/page.tsx
 │   │   ├── syarat-dan-ketentuan/page.tsx
 │   │   ├── tentang-kami/
-│   │   │   ├── profil-company/page.tsx
-│   │   │   └── teamwork/page.tsx
 │   │   ├── globals.css
 │   │   ├── layout.tsx
 │   │   └── page.tsx
 │   ├── data/
-│   │   ├── company-profile.ts         # Profil, visi, misi, mentor, dan tim
-│   │   ├── education-hub.ts           # Data Learning Path dan komunitas
-│   │   ├── navigation.ts              # Menu dan kategori navigasi
-│   │   ├── produk-hec.ts              # Preview katalog produk
-│   │   └── site-content.ts            # Kontak, program, promo, dan testimoni
+│   │   ├── company-profile.ts           # Profil, visi, misi, mentor, dan tim
+│   │   ├── dashboard-learning.ts        # Modul kelas, dictionary, challenge, & quiz
+│   │   ├── dashboard-navigation.ts      # Menu sidebar, dropdown akun, & FAQ cepat
+│   │   ├── education-hub.ts             # Data Learning Path dan komunitas
+│   │   ├── navigation.ts                # Menu dan kategori navigasi utama
+│   │   ├── produk-hec.ts                # Preview katalog produk
+│   │   └── site-content.ts              # Kontak, program, promo, dan testimoni
 │   ├── lib/supabase/
-│   │   ├── client.ts                  # Client Supabase browser
-│   │   ├── config.ts                  # Konfigurasi environment Supabase
-│   │   ├── server.ts                  # Client Supabase server
-│   │   └── queries/produk-hec.ts      # Query dan validasi katalog
+│   │   ├── client.ts                    # Client Supabase browser
+│   │   ├── config.ts                    # Konfigurasi environment Supabase
+│   │   ├── middleware.ts                # Helper refresh sesi & proteksi rute /dashboard
+│   │   ├── server.ts                    # Client Supabase server
+│   │   └── queries/produk-hec.ts        # Query dan validasi katalog
 │   ├── types/
 │   │   ├── css.d.ts
 │   │   ├── education-hub.ts
 │   │   └── produk-hec.ts
-│   └── proxy.ts                        # Proxy sesi dan proteksi route
+│   └── proxy.ts                         # Next.js 16 Proxy penjaga autentikasi
 ├── .env.local.example
 ├── .gitignore
 ├── design.md
@@ -113,19 +126,6 @@ aset, atau dokumentasi.
 - Konten statis dan daftar pilihan dipisahkan ke `src/data/`.
 - Integrasi Supabase berada di `src/lib/supabase/`.
 - Orkestrasi AI, retrieval, serta memori percakapan berada di `rag-service/app/`.
-- Skema Supabase untuk knowledge RAG berada di `docs/supabase-rag-knowledge.sql`.
-- Bentuk dan kontrak data TypeScript berada di `src/types/`.
+- Skema Supabase berada di `docs/supabase-*.sql`.
 - Aset publik statis berada di `public/` dan dirujuk melalui path absolut,
-  misalnya `/produk/t-shirt-white.jpg`.
-- Panduan operasional dan skema database berada di `docs/`.
-- Konfigurasi framework dan build berada di root project.
-
-## Konvensi penambahan fitur
-
-1. Tambahkan data atau pilihan ke `src/data/` jika konten perlu dipisahkan dari JSX.
-2. Tambahkan tipe data baru ke `src/types/`.
-3. Gunakan `src/app/components/` untuk komponen UI dan interaksi yang terfokus.
-4. Tambahkan route baru sebagai folder `page.tsx` di bawah `src/app/`.
-5. Tambahkan aset lokal ke subfolder `public/` yang sesuai.
-6. Perbarui navigasi pada `src/data/navigation.ts` bila halaman perlu muncul di menu.
-7. Perbarui README dan dokumentasi terkait agar struktur dan variabel environment tetap akurat.
+  misalnya `/icon-logo-H.png` atau `/icon/logo-2-webs-HEC.png`.
