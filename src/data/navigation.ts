@@ -50,6 +50,11 @@ export const navigation: NavigationGroup[] = [
     label: 'Promo',
     items: [
       {
+        href: '#paket',
+        label: 'Paket Belajar',
+        description: 'Lihat pilihan Kelas Reguler, Kelas Privat, dan Intensif Pare.',
+      },
+      {
         href: '/promo/paket-bulanan',
         label: 'Paket bulanan',
         description: 'Tanyakan promo dan ketersediaan paket bulanan.',
