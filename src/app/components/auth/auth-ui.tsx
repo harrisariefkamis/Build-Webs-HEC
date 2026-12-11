@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import SiteHeader from "@/app/components/site-header";
 import {
   ArrowRight,
   Eye,
@@ -33,26 +34,29 @@ export function AuthPage({
   children,
 }: AuthPageProps) {
   return (
-    <main className={styles.page}>
-      <section className={styles.card} aria-labelledby="auth-heading">
-        <div className={styles.brand}>
-          <Image
-            src="/icon/logo-3-nav-webs.png"
-            alt="Haliyora English Course"
-            width={300}
-            height={300}
-            className={styles.logo}
-            priority
-          />
-        </div>
-        <h1 className={styles.heading} id="auth-heading">
-          {title}
-        </h1>
-        <p className={styles.intro}>{description}</p>
-        {children}
-        <p className={styles.footer}>{footer}</p>
-      </section>
-    </main>
+    <>
+      <SiteHeader />
+      <main className={styles.page}>
+        <section className={styles.card} aria-labelledby="auth-heading">
+          <div className={styles.brand}>
+            <Image
+              src="/icon/logo-3-nav-webs.png"
+              alt="Haliyora English Course"
+              width={300}
+              height={300}
+              className={styles.logo}
+              priority
+            />
+          </div>
+          <h1 className={styles.heading} id="auth-heading">
+            {title}
+          </h1>
+          <p className={styles.intro}>{description}</p>
+          {children}
+          <p className={styles.footer}>{footer}</p>
+        </section>
+      </main>
+    </>
   );
 }
 
