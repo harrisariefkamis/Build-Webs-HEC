@@ -18,7 +18,11 @@ dan retrieval knowledge.
    `public.profiles`, kebijakan RLS profil pribadi, serta trigger yang membuat
    profil saat pengguna baru dibuat di Supabase Auth. Trigger menyimpan data
    dari `raw_user_meta_data` dan mencatat waktu persetujuan di database.
-4. Jalankan [`supabase-rag-knowledge.sql`](./supabase-rag-knowledge.sql) untuk
+4. Jalankan [`supabase-user-dashboard.sql`](./supabase-user-dashboard.sql) untuk
+   membuat tabel tracking Journey Lab (`skill_progress`, `learning_module_progress`,
+   `user_learning_stats`, `point_transactions`, `voucher_redemptions`,
+   `user_certificates`), trigger otomatis radar & poin, serta RPC belajar.
+5. Jalankan [`supabase-rag-knowledge.sql`](./supabase-rag-knowledge.sql) untuk
    mengaktifkan `pgvector`, tabel knowledge, RLS, dan RPC retrieval.
 5. Buka **Project Settings → API** dan salin Project URL serta publishable key
    (`sb_publishable_...`). Jika project masih memakai key legacy, anon key juga
@@ -126,7 +130,11 @@ Setelah deployment siap:
 6. Setelah mengaktifkan setiap provider OAuth, uji tombolnya satu per satu.
    Login yang berhasil mengirim pemberitahuan ke email akun terverifikasi.
    Proxy Next.js memverifikasi sesi dan mengarahkan permintaan tanpa sesi dari
-   `/dashboard` ke `/login`. Halaman dashboard belum disediakan oleh aplikasi.
+   `/dashboard` ke `/login?next=/dashboard`. Pengguna yang masuk lewat `/login`,
+   `/register`, atau `/forgot-password` diarahkan ke beranda proyek utama (`/`)
+   secara default dan dapat membuka `/dashboard` dari menu navbar untuk
+   mengakses Journey Lab, My Class, dan pengaturan akun termasuk Autentikasi 2FA
+   (aktifkan TOTP MFA di Supabase Auth Dashboard).
 7. Tinjau isi `/syarat-dan-ketentuan` dan `/kebijakan-privasi` sebelum
    memublikasikannya sebagai dokumen resmi HEC.
 
