@@ -2,8 +2,8 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(100vh - 74px);
+  min-height: calc(100dvh - 74px);
   place-items: center;
   overflow: clip;
   padding: 24px 16px;
