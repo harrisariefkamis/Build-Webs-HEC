@@ -20,6 +20,13 @@ import styles from "./auth-webs-hec-authentication.module.css";
 
 const socialProviders = ["google", "facebook", "github"];
 
+function getSafeNextPath(rawNext: string | null): string {
+  if (!rawNext || !rawNext.startsWith("/") || rawNext.startsWith("//")) {
+    return "/";
+  }
+  return rawNext;
+}
+
 function isSocialAuthSession(session: Session): boolean {
   const primaryProvider = session.user.app_metadata.provider;
   const linkedProviders = session.user.app_metadata.providers;
@@ -84,7 +91,9 @@ export default function AuthWebsHecAuthentication() {
           return;
         }
 
-        router.replace("/");
+        router.replace(
+          getSafeNextPath(new URLSearchParams(window.location.search).get("next")),
+        );
       } catch {
         if (!active) return;
         setFeedback({
@@ -125,7 +134,9 @@ export default function AuthWebsHecAuthentication() {
             !isAuthCallback &&
             !isPasswordLoginInProgress.current
           ) {
-            router.replace("/");
+            router.replace(
+          getSafeNextPath(new URLSearchParams(window.location.search).get("next")),
+        );
           }
         });
         unsubscribe = () => subscription.unsubscribe();
@@ -163,7 +174,9 @@ export default function AuthWebsHecAuthentication() {
                 }, 1500);
               }
             } else if (data.session) {
-              router.replace("/");
+              router.replace(
+          getSafeNextPath(new URLSearchParams(window.location.search).get("next")),
+        );
             }
           })
           .catch((error: unknown) => {
@@ -241,7 +254,9 @@ export default function AuthWebsHecAuthentication() {
       if (isRecoveryMode) {
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
-        router.replace("/");
+        router.replace(
+          getSafeNextPath(new URLSearchParams(window.location.search).get("next")),
+        );
         return;
       }
 
@@ -266,7 +281,9 @@ export default function AuthWebsHecAuthentication() {
         return;
       }
 
-      router.replace("/");
+      router.replace(
+          getSafeNextPath(new URLSearchParams(window.location.search).get("next")),
+        );
     } catch (error) {
       setFeedback({
         kind: "error",
@@ -358,7 +375,11 @@ export default function AuthWebsHecAuthentication() {
       {canContinueAfterNotificationError ? (
         <p className={styles.footer}>
           <Link className={styles.modeLink} href="/">
-            Lanjutkan ke HEC
+            Lanjutkan ke Beranda HEC
+          </Link>{" "}
+          ·{" "}
+          <Link className={styles.modeLink} href="/dashboard">
+            Buka Dashboard Belajar
           </Link>
         </p>
       ) : null}
