@@ -1,18 +1,71 @@
 'use client';
 
-import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ChevronDown,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Menu,
+  UserRound,
+  X,
+} from 'lucide-react';
 import Image from 'next/image';
-import { useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { navigation } from '@/data/navigation';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import EducationHubDropdown from './navbar/EducationHubDropdown';
 
 export default function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [userLabel, setUserLabel] = useState<string | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const dropdownButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  useEffect(() => {
+    let active = true;
+    try {
+      const supabase = createSupabaseBrowserClient();
+      void supabase.auth.getUser().then(({ data }) => {
+        if (!active || !data.user) return;
+        const metaName =
+          typeof data.user.user_metadata?.full_name === 'string'
+            ? data.user.user_metadata.full_name.trim()
+            : '';
+        const fallback = data.user.email?.split('@')[0] ?? 'Akun';
+        setUserLabel((metaName || fallback).split(' ')[0]);
+      });
+
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (!active) return;
+        if (!session?.user) {
+          setUserLabel(null);
+          return;
+        }
+        const metaName =
+          typeof session.user.user_metadata?.full_name === 'string'
+            ? session.user.user_metadata.full_name.trim()
+            : '';
+        const fallback = session.user.email?.split('@')[0] ?? 'Akun';
+        setUserLabel((metaName || fallback).split(' ')[0]);
+      });
+
+      return () => {
+        active = false;
+        subscription.unsubscribe();
+      };
+    } catch {
+      return () => {
+        active = false;
+      };
+    }
+  }, []);
 
   const closeNavigation = () => {
     setMenuOpen(false);
@@ -20,6 +73,17 @@ export default function SiteHeader() {
   };
   const resolveHref = (href: string) =>
     href.startsWith('#') && pathname !== '/' ? `/${href}` : href;
+
+  const handleSignOut = async () => {
+    closeNavigation();
+    try {
+      const supabase = createSupabaseBrowserClient();
+      await supabase.auth.signOut();
+    } finally {
+      setUserLabel(null);
+      router.refresh();
+    }
+  };
 
   return (
     <>
@@ -151,13 +215,6 @@ export default function SiteHeader() {
             })}
             <a
               className="nav-direct-link"
-              href={resolveHref('#paket')}
-              onClick={closeNavigation}
-            >
-              Paket Belajar
-            </a>
-            <a
-              className="nav-direct-link"
               href={resolveHref('#testimoni')}
               onClick={closeNavigation}
             >
@@ -170,6 +227,102 @@ export default function SiteHeader() {
             >
               Blog
             </a>
+            <a
+              className="nav-direct-link nav-dashboard-link"
+              href="/dashboard"
+              aria-current={pathname.startsWith('/dashboard') ? 'page' : undefined}
+              onClick={closeNavigation}
+            >
+              <LayoutDashboard size={15} aria-hidden="true" />
+              <span>Dashboard</span>
+            </a>
+            {userLabel ? (
+              <div className="nav-dropdown">
+                <button
+                  ref={(element) => {
+                    dropdownButtonRefs.current.account = element;
+                  }}
+                  className="nav-dropdown-trigger nav-auth-link"
+                  type="button"
+                  aria-expanded={openDropdown === 'account'}
+                  aria-controls="nav-dropdown-account"
+                  onClick={() =>
+                    setOpenDropdown((current) =>
+                      current === 'account' ? null : 'account',
+                    )
+                  }
+                >
+                  <UserRound size={15} aria-hidden="true" />
+                  <span>{userLabel}</span>
+                  <ChevronDown
+                    size={15}
+                    aria-hidden="true"
+                    className={
+                      openDropdown === 'account' ? 'chevron is-open' : 'chevron'
+                    }
+                  />
+                </button>
+                <div
+                  className="nav-dropdown-menu"
+                  id="nav-dropdown-account"
+                  hidden={openDropdown !== 'account'}
+                >
+                  <a
+                    className="nav-dropdown-link"
+                    href="/dashboard"
+                    onClick={closeNavigation}
+                  >
+                    <span>Dashboard Belajar</span>
+                    <small>Buka Homepage, My Class, dan latihan online.</small>
+                  </a>
+                  <a
+                    className="nav-dropdown-link"
+                    href="/dashboard/journey-lab"
+                    onClick={closeNavigation}
+                  >
+                    <span>Journey Lab &amp; Radar</span>
+                    <small>Pantau progres Speaking, Reading, Writing, Listening.</small>
+                  </a>
+                  <a
+                    className="nav-dropdown-link"
+                    href="/dashboard/account/points"
+                    onClick={closeNavigation}
+                  >
+                    <span>Poin Belajar</span>
+                    <small>Lihat skor poin dan riwayat belajar.</small>
+                  </a>
+                  <a
+                    className="nav-dropdown-link"
+                    href="/dashboard/account/2fa"
+                    onClick={closeNavigation}
+                  >
+                    <span>Keamanan &amp; 2FA</span>
+                    <small>Kelola autentikasi dua faktor Supabase Auth.</small>
+                  </a>
+                  <button
+                    type="button"
+                    className="nav-dropdown-link"
+                    style={{ textAlign: 'left', border: 0, background: 'transparent', cursor: 'pointer', width: '100%' }}
+                    onClick={() => void handleSignOut()}
+                  >
+                    <span style={{ color: '#9f1239', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <LogOut size={14} aria-hidden="true" /> Sign Out
+                    </span>
+                    <small>Keluar dari sesi akun HEC Anda.</small>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <a
+                className="nav-direct-link nav-auth-link"
+                href="/login"
+                aria-current={pathname === '/login' ? 'page' : undefined}
+                onClick={closeNavigation}
+              >
+                <LogIn size={15} aria-hidden="true" />
+                <span>Masuk</span>
+              </a>
+            )}
             <a
               className="button button-small button-primary nav-cta magnetic-cta"
               href={resolveHref('#konsultasi')}
