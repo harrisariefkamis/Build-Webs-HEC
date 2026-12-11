@@ -1,27 +1,50 @@
 # Haliyora English Course
 
-Website profil dan layanan Haliyora English Course (HEC) dengan katalog
-merchandise, autentikasi Supabase, dan asisten layanan pelanggan berbasis RAG.
-Frontend menggunakan Next.js App Router; layanan AI berjalan terpisah sebagai
-microservice Python.
+Website profil, pembelajaran online, dan layanan Haliyora English Course (HEC)
+dengan Dashboard Akun Belajar (Journey Lab, Skill Module Radar, Dictionary,
+My Class, Poin Belajar, Autentikasi 2FA), katalog merchandise, autentikasi
+Supabase, serta asisten CS & FAQ berbasis RAG.
+
+Frontend menggunakan Next.js 16 App Router; layanan AI berjalan terpisah
+sebagai microservice Python.
 
 ## Fitur utama
 
-- Program Bahasa Inggris anak, remaja, dewasa, persiapan ujian, privat, dan korporat.
-- Informasi profil, tutor, promo, testimoni, FAQ, Education Hub, dan konsultasi WhatsApp.
-- Katalog Produk HEC dengan filter, pagination, preview lokal, dan keranjang WhatsApp.
-- Autentikasi Supabase untuk masuk, pendaftaran akun, reset kata sandi, dan OAuth.
-- Chat CS berbasis LangGraph, Ollama, Supabase `pgvector`, dan Redis.
-- Responsif, navigasi keyboard, reduced motion, dan metadata SEO.
+- **Landing Page & Program HEC**: Program Bahasa Inggris anak, remaja, dewasa,
+  persiapan ujian (IELTS/TOEFL/TOEIC), privat, dan korporat; profil perusahaan,
+  tutor, promo (`Paket Belajar` tergabung dalam submenu `Promo`), testimoni,
+  FAQ, Education Hub, dan konsultasi WhatsApp.
+- **Autentikasi Terintegrasi Navbar**: Halaman `/login`, `/register`, dan
+  `/forgot-password` dilengkapi `SiteHeader` dan mengarahkan pengguna yang berhasil
+  masuk ke proyek utama (`/`) serta terhubung langsung ke `/dashboard` melalui
+  dropdown akun navbar dan proteksi rute `src/proxy.ts` (Email/Password, OAuth
+  Google/Facebook/GitHub, notifikasi login email).
+- **User-Account Dashboard (`/dashboard`)**:
+  - **Sidebar Vertikal Kiri** dengan logo resmi `public/icon/logo-2-webs-HEC.png`:
+    Homepage (maskot `/icon-logo-H.png` & CTA), Journey Lab, Dictionary
+    (Vocabulary, Pronunciation, Grammar), My Class (All Learning, Speaking,
+    Reading, Writing, Listening, Practice, Quiz), Program, Challenge,
+    My Certificate, serta bagian terpisah Promo, Redeem Voucher, dan Tentang Kami.
+  - **Header Kanan Atas**: Pencarian modul, shortcut Beranda Publik, badge Poin
+    Belajar, icon Keranjang (`hec-product-cart`), dan dropdown Akun (Poin Belajar /
+    Skor Point, Autentikasi 2FA Supabase MFA, Keamanan Akun, Change Password, FAQ,
+    dan Sign Out).
+  - **Journey Lab & Radar Skill Otomatis**: Grafik *User Learning Skill Module Radar*
+    (Speaking, Reading, Writing, Listening · L1–L5) serta pencatatan Poin Belajar
+    otomatis melalui trigger & RPC PostgreSQL Supabase.
+- **Floating CS Chat & FAQ Maskot (`CsChatWidget`)**: Widget mengambang dengan
+  gelembung sapaan dan maskot `/icon-logo-H.png` di kanan bawah, menyediakan tab
+  **Chat CS** (RAG LangGraph + Ollama + pgvector + Redis) dan **FAQ Cepat**.
+- **Katalog Produk HEC**: Filter, pagination, preview lokal, dan keranjang WhatsApp.
 
 ## Teknologi
 
 | Area | Teknologi |
 | --- | --- |
 | Frontend | Next.js 16, React 19, TypeScript |
-| Styling | Tailwind CSS 3, PostCSS, CSS kustom |
+| Styling | Tailwind CSS 3, PostCSS, CSS kustom (`globals.css`, `dashboard.css`) |
 | Animasi dan visual | GSAP, Three.js, React Three Fiber |
-| Produk dan autentikasi | Supabase |
+| Database, Auth & MFA | Supabase PostgreSQL, `@supabase/ssr`, Supabase Auth & TOTP MFA |
 | RAG service | Python, Flask, LangGraph, LangChain Core |
 | Chat dan embedding | Ollama `qwen2.5:7b`, `nomic-embed-text` |
 | Knowledge store | Supabase PostgreSQL dengan ekstensi `pgvector` |
@@ -31,28 +54,33 @@ microservice Python.
 
 ```text
 .
-├── docs/                       # Panduan, SQL Supabase, dan dokumentasi
-├── rag-service/
-│   ├── app/                    # Flask, LangGraph, memori, dan Supabase
-│   ├── scripts/                # Seed knowledge dan uji retrieval
-│   └── tests/                  # Unit test pytest
-├── public/                     # Gambar, ikon, video, dan dokumen
+├── docs/                                # Panduan, arsitektur, & SQL Supabase
+│   ├── deployment-vercel.md             # Panduan deployment & environment
+│   ├── design-system.md                 # Token visual, tipografi, & pola UI
+│   ├── design.md                        # Arsitektur auth, dashboard, katalog, & RAG
+│   ├── project-structure.md             # Rincian struktur direktori proyek
+│   ├── supabase-products.sql            # Skema & seed katalog Produk HEC
+│   ├── supabase-profiles.sql            # Skema & trigger profil pengguna
+│   ├── supabase-rag-knowledge.sql       # Tabel pgvector & RPC match_hec_knowledge
+│   └── supabase-user-dashboard.sql      # Tracking Journey Lab, Skill Radar, Poin & Voucher
+├── public/                              # Aset statis publik
+│   ├── icon/logo-2-webs-HEC.png         # Logo HEC untuk sidebar dashboard
+│   ├── icon-logo-H.png                  # Maskot Haiya (Dashboard & Floating CS/FAQ)
+│   └── produk/, images/, tutor-image/   # Aset katalog, profil, dan kelas
+├── rag-service/                         # Backend microservice Python (Flask + LangGraph)
 └── src/
-    ├── app/                    # Halaman, API Next.js, dan komponen
-    ├── data/                   # Konten program, FAQ, dan produk
-    ├── lib/supabase/           # Client dan query katalog
-    └── types/                  # Tipe TypeScript
+    ├── app/
+    │   ├── api/                         # Route API Next.js (/api/cs-chat, /api/produk-hec, /api/auth)
+    │   ├── components/                  # SiteHeader, CsChatWidget, Auth UI, & Dashboard shell
+    │   ├── dashboard/                   # Rute terproteksi User-Account Dashboard
+    │   ├── login/, register/, forgot-password/
+    │   └── produk-hec/katalog/
+    ├── data/                            # Konten program, navigasi, produk, & modul belajar
+    ├── lib/supabase/                    # Client browser/server, config, & helper proxy
+    └── proxy.ts                         # Next.js 16 Proxy penjaga autentikasi /dashboard/*
 ```
 
-Rincian direktori: [`docs/project-structure.md`](./docs/project-structure.md).
-
-## Prasyarat
-
-- Node.js 20.9 atau lebih baru dan npm.
-- Python 3.10 atau lebih baru.
-- Ollama dengan model chat dan embedding yang digunakan proyek.
-- Redis untuk memori percakapan persisten sementara.
-- Project Supabase PostgreSQL untuk data aplikasi dan knowledge RAG.
+Rincian direktori lengkap: [`docs/project-structure.md`](./docs/project-structure.md).
 
 ## Menjalankan frontend
 
@@ -62,30 +90,26 @@ Copy-Item .env.local.example .env.local
 npm run dev
 ```
 
-Buka <http://localhost:3000>. `RAG_SERVICE_URL` harus mengarah ke layanan
-Python yang berjalan, default-nya `http://127.0.0.1:5001`.
+Buka <http://localhost:3000>. `RAG_SERVICE_URL` mengarah ke layanan Python
+yang berjalan, default-nya `http://127.0.0.1:5001`.
 
-## Menyiapkan Supabase dan knowledge RAG
+## Menyiapkan Supabase (Auth, Dashboard, Katalog & RAG)
 
-Di Supabase SQL Editor jalankan:
+Di Supabase SQL Editor jalankan secara berurutan:
 
-1. [`docs/supabase-products.sql`](./docs/supabase-products.sql) untuk katalog.
-2. [`docs/supabase-profiles.sql`](./docs/supabase-profiles.sql) untuk profil akun.
-3. [`docs/supabase-rag-knowledge.sql`](./docs/supabase-rag-knowledge.sql)
-   untuk tabel knowledge, `pgvector`, RLS, dan RPC pencarian.
+1. [`docs/supabase-products.sql`](./docs/supabase-products.sql) untuk katalog Produk HEC.
+2. [`docs/supabase-profiles.sql`](./docs/supabase-profiles.sql) untuk tabel `profiles` & rate limit notifikasi login.
+3. [`docs/supabase-user-dashboard.sql`](./docs/supabase-user-dashboard.sql) untuk tabel
+   `user_learning_stats`, `skill_progress`, `learning_module_progress`,
+   `point_transactions`, `voucher_redemptions`, `user_certificates`, trigger otomatis
+   radar & poin, serta RPC `record_learning_activity` dan `redeem_learning_voucher`.
+4. [`docs/supabase-rag-knowledge.sql`](./docs/supabase-rag-knowledge.sql) untuk
+   tabel knowledge `pgvector`, RLS, dan RPC `match_hec_knowledge`.
 
-Tabel `hec_knowledge_chunks` adalah knowledge store persisten untuk RAG.
-Jalankan seeder setelah Ollama, Supabase, dan model embedding siap; seeder
-mengambil program, FAQ, serta pratinjau produk dari sumber di `src/`:
-
-```powershell
-python rag-service/scripts/seed_and_test_retrieval.py
-```
-
-Harga, promo, jadwal, ketersediaan kelas, target skor, serta stok hanya boleh
-dijawab bila tercantum pada sumber knowledge yang aktif. Data preview produk
-tidak menyatakan harga, stok, atau varian yang terkonfirmasi. Chat mengarahkan
-pendaftaran, pemesanan, keluhan, dan konfirmasi terkini kepada admin HEC.
+> **Catatan MFA 2FA**: Aktifkan fitur TOTP Multi-Factor Authentication di
+> **Supabase Dashboard → Authentication → Multi-Factor** agar menu
+> **Autentikasi 2FA** di Dashboard dapat mendaftarkan dan memverifikasi aplikasi
+> Authenticator.
 
 ## Menjalankan RAG service
 
@@ -100,25 +124,11 @@ ollama pull nomic-embed-text
 python -m app.main
 ```
 
-Atur `.env` pada `rag-service/`:
+Seed knowledge base setelah Ollama dan Supabase siap:
 
-- `PORT`, `OLLAMA_BASE_URL`, `OLLAMA_CHAT_MODEL`, `OLLAMA_EMBED_MODEL`.
-- `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` untuk service Python.
-- `REDIS_URL` dan `CHAT_MEMORY_TTL` untuk memori chat.
-- `HOST=0.0.0.0` bila deployment container perlu menerima koneksi internal.
-- `CORS_ORIGINS` bila perlu mengizinkan origin selain localhost.
-
-Service role Supabase hanya digunakan pada Python server-side. Jangan taruh key
-itu di `.env.local`, variabel `NEXT_PUBLIC_*`, bundle browser, atau repository.
-Redis digunakan hanya sebagai memori percakapan ber-TTL; Supabase tetap menjadi
-satu-satunya database persisten. Fallback in-memory hanya cocok untuk dev
-single-process dan hilang saat proses restart. Batasi Redis ke jaringan internal,
-dan jangan gunakan chat untuk mengirim kata sandi atau rahasia pribadi.
-
-Pemeriksaan layanan:
-
-- Flask health: <http://127.0.0.1:5001/health>
-- Next.js proxy: `POST /api/cs-chat`
+```powershell
+python rag-service/scripts/seed_and_test_retrieval.py
+```
 
 ## Verifikasi
 
@@ -132,20 +142,12 @@ npm run build
 pytest
 ```
 
-## Deploy
-
-Next.js mengakses Python service dari server melalui `RAG_SERVICE_URL`; URL
-localhost hanya berfungsi untuk development lokal. Saat deployment, host RAG
-service di lingkungan yang dapat dijangkau backend Next.js, atur kredensial
-server-only, dan jangan mengekspos Supabase service-role key. Panduan frontend
-dan Supabase: [`docs/deployment-vercel.md`](./docs/deployment-vercel.md).
-
 ## Dokumentasi terkait
 
-- [`docs/design-system.md`](./docs/design-system.md) — Token visual dan pola UI.
-- [`docs/project-structure.md`](./docs/project-structure.md) — Struktur direktori.
-- [`docs/supabase-rag-knowledge.sql`](./docs/supabase-rag-knowledge.sql) — Skema knowledge RAG.
-- [`design.md`](./design.md) — Arsitektur katalog Produk HEC dan integrasi.
+- [`docs/design.md`](./docs/design.md) & [`design.md`](./design.md) — Arsitektur sistem, auth, dashboard, katalog, dan RAG.
+- [`docs/design-system.md`](./docs/design-system.md) — Token visual dan pola UI/UX.
+- [`docs/project-structure.md`](./docs/project-structure.md) — Struktur direktori proyek.
+- [`docs/deployment-vercel.md`](./docs/deployment-vercel.md) — Panduan deployment production.
 
 ## Lisensi
 
