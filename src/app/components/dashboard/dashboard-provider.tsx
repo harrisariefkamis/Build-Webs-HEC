@@ -312,6 +312,7 @@ export function DashboardProvider({
       const next = current.filter((line) => line.key !== key);
       try {
         window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(next));
+        window.dispatchEvent(new Event('hec-cart-updated'));
       } catch {
         // Ignore storage error
       }
@@ -323,6 +324,7 @@ export function DashboardProvider({
     setCartLines([]);
     try {
       window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([]));
+      window.dispatchEvent(new Event('hec-cart-updated'));
     } catch {
       // Ignore storage error
     }
