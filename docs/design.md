@@ -10,13 +10,20 @@ FAQ berbasis RAG.
 ## 1. Alur Navigasi & Autentikasi (`SiteHeader`, Auth & `src/proxy.ts`)
 
 - **Navbar Utama (`src/app/components/site-header.tsx` & `src/data/navigation.ts`)**:
-  - Menu **Paket Belajar** digabungkan ke dalam dropdown **Promo** bersama **Paket bulanan** dan **Paket tahunan**.
+  - Urutan menu: **Dashboard**, **Tentang Kami**, **Program & Promo**, **Produk HEC**, **Education Hub**, **Cerita Alumni**, **Blog**, lalu CTA **Konsultasi Sekarang**.
+  - **Program** dan **Promo** digabung menjadi satu dropdown **Program & Promo** berisi **Class Reguler**, **Class Privat**, **Paket Belajar**, **Paket bulanan**, dan **Paket tahunan**.
   - Menu **Dashboard** (`/dashboard`) dan tautan status akun (`Masuk` atau nama pengguna aktif) tersedia langsung pada navbar utama.
-  - Halaman `/login`, `/register`, dan `/forgot-password` merender `SiteHeader` melalui `AuthPage` di `src/app/components/auth/auth-ui.tsx`.
+  - Ikon **keranjang** menampilkan badge jumlah item dari `hec-product-cart` dan diperbarui via event `hec-cart-updated`.
+  - Halaman `/login`, `/register`, dan `/forgot-password` merender `SiteHeader` melalui `AuthPage` di `src/app/components/auth/auth-ui.tsx`, serta menyediakan tautan **Kembali ke Proyek Utama**.
+- **Promo Popup (`src/app/components/promo-popup.tsx`)**:
+  - Gaya glassmorphism teal → putih dengan maskot `/icon-logo-H.png`; dipasang di landing page.
+  - Trigger otomatis ±5 detik atau scroll 45%, sekali per pengunjung (`hec-promo-dismissed` / `hec-promo-claimed`), atau manual via event `hec-open-promo`.
+  - Form klaim + kode voucher **HEC52** (copy), success state, Esc/klik backdrop/scroll lock/focus trap, dan responsif.
 - **Proteksi Rute Next.js 16 (`src/proxy.ts` & `src/lib/supabase/middleware.ts`)**:
   - Rute `/dashboard` dan `/dashboard/*` diverifikasi menggunakan `supabase.auth.getClaims()`. Pengguna yang belum memiliki sesi diarahkan ke `/login?next=<pathname>`.
   - `src/app/dashboard/layout.tsx` melakukan verifikasi ulang sesi di server menggunakan `@supabase/ssr` `createServerClient` sebelum merender shell Dashboard.
   - Setelah login, pendaftaran dengan sesi aktif, OAuth, atau pemulihan kata sandi, pengguna diarahkan ke beranda proyek utama (`/`) secara default (atau ke tujuan `next` yang aman seperti `/dashboard` bila sebelumnya mengakses rute terproteksi). Dari navbar utama (`SiteHeader`), pengguna yang sudah masuk memiliki dropdown akun untuk langsung membuka **Dashboard Belajar**, **Journey Lab**, **Poin Belajar**, **Keamanan & 2FA**, atau **Sign Out**.
+  - **Integrasi lintas halaman**: `/register` (form pendaftaran) memakai `emailRedirectTo` ke `/login`; `/forgot-password` memakai `redirectTo` ke `/login`; keduanya berbagi `SiteHeader` dan sesi Supabase yang sama, sehingga pengguna dapat langsung masuk ke `/dashboard` setelah autentikasi berhasil.
 
 ---
 
@@ -27,10 +34,12 @@ dan dibangun di atas tiga pilar komponen:
 
 1. **`DashboardSidebar` (`src/app/components/dashboard/dashboard-sidebar.tsx`)**:
    - Header sidebar memakai logo resmi `/icon/logo-2-webs-HEC.png`.
-   - Menu Utama: `Homepage` (`/dashboard`), `Journey Lab` (`/dashboard/journey-lab`),
-     `Dictionary` (`Vocabulary`, `Pronunciation`, `Grammar`), `My Class`
-     (`All Learning`, `Speaking`, `Reading`, `Writing`, `Listening`, `Practice`,
-     `Quiz`), `Program`, `Challenge`, dan `My Certificate`.
+   - Menu Utama: `Homepage` (`/dashboard`) dengan maskot `/icon-logo-H.png` dan
+     CTA **Klik Disini**, **Lihat Detail**, **Lihat Program**, serta **Mulai**;
+     `Journey Lab` (`/dashboard/journey-lab`), `Dictionary` (`Vocabulary`,
+     `Pronunciation`, `Grammar`), `My Class` (`All Learning`, `Speaking`,
+     `Reading`, `Writing`, `Listening`, `Practice`, `Quiz`), `Program`,
+     `Challenge`, dan `My Certificate`.
    - Dipisahkan garis pembatas untuk menu sekunder: `Promo`, `Redeem Voucher`,
      dan `Tentang Kami`.
    - Adaptif menjadi drawer slide-in pada layar `< 1040px`.
@@ -86,3 +95,34 @@ dan dibangun di atas tiga pilar komponen:
   pratinjau lokal, pemilihan varian warna/ukuran, dan keranjang `localStorage`
   (`hec-product-cart`) yang terhubung ke pesan pemesanan WhatsApp serta sinkron
   dengan badge keranjang pada Header Dashboard.
+
+---
+
+## 6. Peta Rute Dashboard & Integrasi
+
+```text
+/dashboard                         Homepage (maskot + CTA + radar ringkas)
+/dashboard/journey-lab             Radar Skill & riwayat belajar
+/dashboard/dictionary              Overview kamus
+/dashboard/dictionary/vocabulary
+/dashboard/dictionary/pronunciation
+/dashboard/dictionary/grammar
+/dashboard/my-class                All Learning
+/dashboard/my-class/{speaking,reading,writing,listening,practice,quiz}
+/dashboard/program
+/dashboard/challenge
+/dashboard/certificate
+/dashboard/promo
+/dashboard/redeem-voucher
+/dashboard/about
+/dashboard/account/points
+/dashboard/account/2fa
+/dashboard/account/security
+/dashboard/account/change-password
+/dashboard/account/faq
+```
+
+- Semua rute di atas berada di bawah `src/app/dashboard/` dan dilindungi oleh
+  `src/proxy.ts` serta verifikasi server di `src/app/dashboard/layout.tsx`.
+- Data menu sidebar, dropdown akun, dan FAQ cepat bersumber tunggal dari
+  `src/data/dashboard-navigation.ts` agar navigasi konsisten.
