@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import Link from 'next/link';
 import { ArrowUpRight, Download, MapPin } from 'lucide-react';
 import SiteHeader from '@/app/components/site-header';
 import { companyProfile, type CompanyPerson } from '@/data/company-profile';
@@ -37,7 +38,7 @@ export default function AboutPage() {
       <main className="company-profile-page">
         <div className="company-profile-content section-container">
           <nav className="company-breadcrumb" aria-label="Breadcrumb">
-            <a href="/">Beranda</a>
+            <Link href="/">Beranda</Link>
             <span aria-hidden="true">/</span>
             <span>Tentang Kami</span>
             <span aria-hidden="true">/</span>
