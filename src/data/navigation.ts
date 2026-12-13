@@ -30,38 +30,32 @@ export const navigation: NavigationGroup[] = [
     ],
   },
   {
-    id: 'programs',
-    label: 'Program',
+    id: 'program-promo',
+    label: 'Program & Promo',
     items: [
       {
         href: '/program/class-reguler',
-        label: 'Class Reguler',
+        label: 'Program · Class Reguler',
         description: 'Lihat pilihan kelas reguler dan persiapan ujian.',
       },
       {
         href: '/program/class-privat',
-        label: 'Class Privat',
+        label: 'Program · Class Privat',
         description: 'Temukan kelas privat dan program untuk tim.',
       },
-    ],
-  },
-  {
-    id: 'promotions',
-    label: 'Promo',
-    items: [
       {
         href: '#paket',
-        label: 'Paket Belajar',
+        label: 'Promo · Paket Belajar',
         description: 'Lihat pilihan Kelas Reguler, Kelas Privat, dan Intensif Pare.',
       },
       {
         href: '/promo/paket-bulanan',
-        label: 'Paket bulanan',
+        label: 'Promo · Paket bulanan',
         description: 'Tanyakan promo dan ketersediaan paket bulanan.',
       },
       {
         href: '/promo/paket-tahunan',
-        label: 'Paket tahunan',
+        label: 'Promo · Paket tahunan',
         description: 'Tanyakan promo dan ketersediaan paket tahunan.',
       },
     ],
