@@ -12,6 +12,17 @@ import * as THREE from 'three';
 
 const PARTICLE_COUNT = 1500;
 
+function createSeededRandom(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 const vertexShader = `
   uniform float uTime;
   uniform float uPixelRatio;
@@ -85,19 +96,20 @@ function ParticleCloud({
     const accents = new Float32Array(PARTICLE_COUNT);
     const phases = new Float32Array(PARTICLE_COUNT);
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    const random = createSeededRandom(0x1a2b3c4d);
 
     for (let index = 0; index < PARTICLE_COUNT; index += 1) {
       const vertical = 1 - (index / (PARTICLE_COUNT - 1)) * 2;
       const ringRadius = Math.sqrt(1 - vertical * vertical);
       const angle = goldenAngle * index;
-      const radius = 1.15 + Math.random() * 0.22;
+      const radius = 1.15 + random() * 0.22;
 
       positions[index * 3] = Math.cos(angle) * ringRadius * radius;
       positions[index * 3 + 1] = vertical * radius;
       positions[index * 3 + 2] = Math.sin(angle) * ringRadius * radius;
-      sizes[index] = 1.8 + Math.random() * 1.8;
-      accents[index] = Math.random() > 0.94 ? 0.82 + Math.random() * 0.18 : 0;
-      phases[index] = Math.random() * Math.PI * 2;
+      sizes[index] = 1.8 + random() * 1.8;
+      accents[index] = random() > 0.94 ? 0.82 + random() * 0.18 : 0;
+      phases[index] = random() * Math.PI * 2;
     }
 
     const bufferGeometry = new THREE.BufferGeometry();
@@ -181,7 +193,7 @@ function ParticleCloud({
 export default function ParticleField() {
   const containerRef = useRef<HTMLDivElement>(null);
   const pointer = useRef(new THREE.Vector2(10, 10));
-  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
   const [motionAllowed, setMotionAllowed] = useState(false);
 
   useEffect(() => {
@@ -208,8 +220,6 @@ export default function ParticleField() {
 
     if (observer) {
       observer.observe(container);
-    } else {
-      setIsVisible(true);
     }
 
     const resetPointer = () => pointer.current.set(10, 10);
