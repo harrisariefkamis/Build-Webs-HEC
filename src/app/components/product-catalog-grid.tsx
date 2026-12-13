@@ -265,25 +265,27 @@ export default function ProductCatalogGrid({
   const isPreview = source === 'preview';
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(cartStorageKey);
-      if (saved) {
-        const parsed: unknown = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          const validLines = parsed.filter(isCartLine);
-          if (validLines.length !== parsed.length) {
-            console.error('Discarding invalid entries from the saved product cart.');
+    queueMicrotask(() => {
+      try {
+        const saved = window.localStorage.getItem(cartStorageKey);
+        if (saved) {
+          const parsed: unknown = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            const validLines = parsed.filter(isCartLine);
+            if (validLines.length !== parsed.length) {
+              console.error('Discarding invalid entries from the saved product cart.');
+            }
+            setCart(validLines.slice(0, 50));
+          } else {
+            console.error('Stored HEC product cart is not a valid list.');
           }
-          setCart(validLines.slice(0, 50));
-        } else {
-          console.error('Stored HEC product cart is not a valid list.');
         }
+      } catch (error) {
+        console.error('Unable to read the saved HEC product cart.', error);
+      } finally {
+        setCartReady(true);
       }
-    } catch (error) {
-      console.error('Unable to read the saved HEC product cart.', error);
-    } finally {
-      setCartReady(true);
-    }
+    });
   }, []);
 
   useEffect(() => {
@@ -291,9 +293,12 @@ export default function ProductCatalogGrid({
 
     try {
       window.localStorage.setItem(cartStorageKey, JSON.stringify(cart));
+      window.dispatchEvent(new Event('hec-cart-updated'));
     } catch (error) {
       console.error('Unable to save the HEC product cart.', error);
-      setCartStatus('Keranjang tidak dapat disimpan di perangkat ini.');
+      queueMicrotask(() =>
+        setCartStatus('Keranjang tidak dapat disimpan di perangkat ini.'),
+      );
     }
   }, [cart, cartReady]);
 
