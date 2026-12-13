@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
 import SiteHeader from '@/app/components/site-header';
 import { whatsappUrl } from '@/data/site-content';
@@ -17,7 +18,7 @@ export default function PromoPackagePage({
       <main className="standalone-page">
         <section className="section-container standalone-page-content">
           <nav className="company-breadcrumb" aria-label="Breadcrumb">
-            <a href="/">Beranda</a>
+            <Link href="/">Beranda</Link>
             <span aria-hidden="true">/</span>
             <span>Promo</span>
             <span aria-hidden="true">/</span>
