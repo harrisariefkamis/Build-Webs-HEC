@@ -24,6 +24,7 @@ import ParticleFieldLoader from './components/particle-field-loader';
 import PageAnimations from './components/page-animations';
 import ProgramBrowser from './components/program-browser';
 import PromotionPanel from './components/promotion-panel';
+import PromoPopup from './components/promo-popup';
 import ProfilCompany from './components/Profil-Company';
 import SiteHeader from './components/site-header';
 import TutorVideoCard from './components/tutor-video-card';
@@ -134,6 +135,7 @@ export default function Home() {
   return (
     <>
       <SiteHeader />
+      <PromoPopup />
       <main className="landing-page">
         <PageAnimations />
         <section className="hero-section" id="home">
