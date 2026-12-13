@@ -36,7 +36,14 @@ export default function PromotionPanel({
             Tanyakan cara menggunakan kode promo resmi HEC dan cek program yang
             termasuk penawaran kepada tim kami.
           </p>
-          <a className="button button-light" href={consultationHref}>
+          <a
+            className="button button-light"
+            href={consultationHref}
+            onClick={(event) => {
+              event.preventDefault();
+              window.dispatchEvent(new Event('hec-open-promo'));
+            }}
+          >
             Lihat cara klaim <ArrowRight size={17} aria-hidden="true" />
           </a>
           <small>Syarat, periode, dan ketersediaan promo dikonfirmasi saat konsultasi.</small>
