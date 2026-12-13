@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { whatsappUrl, type Program } from '@/data/site-content';
 
@@ -17,7 +18,7 @@ export default function ProgramSubpage({
     <main className="standalone-page">
       <section className="section-container standalone-page-content">
         <nav className="company-breadcrumb" aria-label="Breadcrumb">
-          <a href="/">Beranda</a>
+          <Link href="/">Beranda</Link>
           <span aria-hidden="true">/</span>
           <span>Program</span>
           <span aria-hidden="true">/</span>
