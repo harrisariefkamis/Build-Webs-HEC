@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { learningPathItems } from '@/data/education-hub';
 import { HubItemCard, SiteHeader } from '@/app/components/navbar';
@@ -16,7 +17,7 @@ export default function LearningPathPage() {
       <main className="education-hub-page" id="main-content">
         <section className="hub-page-content section-container">
           <nav className="hub-breadcrumb" aria-label="Breadcrumb">
-            <a href="/">Beranda</a>
+            <Link href="/">Beranda</Link>
             <span aria-hidden="true">/</span>
             <span>Education Hub</span>
             <span aria-hidden="true">/</span>
@@ -30,10 +31,10 @@ export default function LearningPathPage() {
               Jelajahi pilihan belajar seputar data tanaman, Excel, dan coding.
               Buka detail setiap jalur atau tanyakan informasi lebih lanjut.
             </p>
-            <a className="hub-back-link" href="/">
+            <Link className="hub-back-link" href="/">
               <ArrowLeft size={16} aria-hidden="true" />
               Kembali ke beranda
-            </a>
+            </Link>
           </header>
 
           <div className="hub-item-grid">
