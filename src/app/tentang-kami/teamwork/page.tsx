@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import SiteHeader from '@/app/components/site-header';
 import { companyProfile } from '@/data/company-profile';
@@ -17,7 +18,7 @@ export default function TeamworkPage() {
       <main className="standalone-page">
         <section className="section-container standalone-page-content">
           <nav className="company-breadcrumb" aria-label="Breadcrumb">
-            <a href="/">Beranda</a>
+            <Link href="/">Beranda</Link>
             <span aria-hidden="true">/</span>
             <span>Tentang Kami</span>
             <span aria-hidden="true">/</span>
