@@ -10,32 +10,69 @@ sebagai microservice Python.
 
 ## Fitur utama
 
+### Website publik & navbar
+
 - **Landing Page & Program HEC**: Program Bahasa Inggris anak, remaja, dewasa,
   persiapan ujian (IELTS/TOEFL/TOEIC), privat, dan korporat; profil perusahaan,
-  tutor, promo (`Paket Belajar` tergabung dalam submenu `Promo`), testimoni,
-  FAQ, Education Hub, dan konsultasi WhatsApp.
-- **Autentikasi Terintegrasi Navbar**: Halaman `/login`, `/register`, dan
-  `/forgot-password` dilengkapi `SiteHeader` dan mengarahkan pengguna yang berhasil
-  masuk ke proyek utama (`/`) serta terhubung langsung ke `/dashboard` melalui
-  dropdown akun navbar dan proteksi rute `src/proxy.ts` (Email/Password, OAuth
-  Google/Facebook/GitHub, notifikasi login email).
-- **User-Account Dashboard (`/dashboard`)**:
-  - **Sidebar Vertikal Kiri** dengan logo resmi `public/icon/logo-2-webs-HEC.png`:
-    Homepage (maskot `/icon-logo-H.png` & CTA), Journey Lab, Dictionary
-    (Vocabulary, Pronunciation, Grammar), My Class (All Learning, Speaking,
-    Reading, Writing, Listening, Practice, Quiz), Program, Challenge,
-    My Certificate, serta bagian terpisah Promo, Redeem Voucher, dan Tentang Kami.
-  - **Header Kanan Atas**: Pencarian modul, shortcut Beranda Publik, badge Poin
-    Belajar, icon Keranjang (`hec-product-cart`), dan dropdown Akun (Poin Belajar /
-    Skor Point, Autentikasi 2FA Supabase MFA, Keamanan Akun, Change Password, FAQ,
-    dan Sign Out).
-  - **Journey Lab & Radar Skill Otomatis**: Grafik *User Learning Skill Module Radar*
-    (Speaking, Reading, Writing, Listening · L1–L5) serta pencatatan Poin Belajar
-    otomatis melalui trigger & RPC PostgreSQL Supabase.
-- **Floating CS Chat & FAQ Maskot (`CsChatWidget`)**: Widget mengambang dengan
-  gelembung sapaan dan maskot `/icon-logo-H.png` di kanan bawah, menyediakan tab
+  tutor, promo, testimoni, FAQ, Education Hub, dan konsultasi WhatsApp.
+- **Navbar terintegrasi (`src/app/components/site-header.tsx`)**:
+  - Urutan menu: **Dashboard**, **Tentang Kami**, **Program & Promo**,
+    **Produk HEC**, **Education Hub**, **Cerita Alumni**, **Blog**, dan CTA
+    **Konsultasi Sekarang**.
+  - **Program** dan **Promo** digabung menjadi satu dropdown
+    **Program & Promo** berisi **Class Reguler**, **Class Privat**,
+    **Paket Belajar**, **Paket bulanan**, dan **Paket tahunan**.
+  - **Dashboard** tampil sebagai tautan pertama untuk membuka ruang belajar
+    online yang terpisah dari halaman publik.
+  - **Akun pengguna** (nama user) beserta **icon keranjang** dengan badge jumlah
+    item (`hec-product-cart`) di sisi kanan navbar/header. Badge ikut ter-update
+    via event `hec-cart-updated`. Dropdown akun berisi **Poin Belajar / Skor
+    Point**, **Autentikasi 2FA**, **Keamanan Akun**, **Ganti Password**,
+    **FAQ**, dan **Sign Out**.
+- **Promo Popup glassmorphism (`src/app/components/promo-popup.tsx`)**:
+  muncul otomatis setelah ±5 detik atau scroll 45% (sekali per pengunjung via
+  `hec-promo-dismissed` / `hec-promo-claimed`), mendukung Esc, klik backdrop,
+  scroll lock, focus trap, form klaim, kode voucher **HEC52** dengan tombol
+  salin, serta success state. Bisa dipicu manual via event `hec-open-promo`
+  (mis. tombol **Lihat cara klaim** di panel promo landing page).
+- **Autentikasi terintegrasi (`/login`, `/register`, `/forgot-password`)**:
+  ketiga halaman merender `SiteHeader`, menyediakan tautan **Kembali ke Proyek
+  Utama**, dan terhubung langsung ke Supabase Auth
+  (Email/Password, OAuth Google/Facebook/GitHub, pemulihan kata sandi, serta
+  notifikasi login email). Pengguna yang sudah masuk diarahkan ke proyek utama
+  (`/`) atau ke `/dashboard` sesuai konteks, dengan proteksi rute di
+  `src/proxy.ts`.
+
+### User-Account Dashboard (`/dashboard`)
+
+Dashboard belajar dan latihan Bahasa Inggris online dipisahkan secara layout
+dari website publik.
+
+- **Sidebar vertikal kiri** dengan logo resmi
+  `public/icon/logo-2-webs-HEC.png`:
+  - **Homepage** — maskot `/icon-logo-H.png` dan CTA **Klik Disini**,
+    **Lihat Detail**, **Lihat Program**, dan **Mulai**.
+  - **Journey Lab** — tracking belajar dan *User Learning Skill Module Radar*.
+  - **Dictionary** — sub-menu **Vocabulary**, **Pronunciation**, **Grammar**.
+  - **My Class** — sub-menu **All Learning**, **Speaking**, **Reading**,
+    **Writing**, **Listening**, **Practice**, **Quiz**.
+  - **Program**, **Challenge**, dan **My Certificate**.
+  - Bagian terpisah **Promo**, **Redeem Voucher**, dan **Tentang Kami**.
+- **Header kanan atas**: pencarian modul, shortcut Beranda Publik, badge Poin
+  Belajar, icon Keranjang (`hec-product-cart`), dan dropdown Akun (Poin Belajar
+  / Skor Point, Autentikasi 2FA Supabase MFA, Keamanan Akun, Ganti Password, FAQ,
+  Sign Out).
+- **Journey Lab & Radar Skill otomatis**: grafik *User Learning Skill Module
+  Radar* (Speaking, Reading, Writing, Listening · L1–L5) serta pencatatan Poin
+  Belajar otomatis melalui trigger & RPC PostgreSQL Supabase.
+
+### Layanan pendukung
+
+- **Floating CS Chat & FAQ Maskot (`CsChatWidget`)**: widget mengambang di kanan
+  bawah dengan gelembung sapaan dan maskot `/icon-logo-H.png`, menyediakan tab
   **Chat CS** (RAG LangGraph + Ollama + pgvector + Redis) dan **FAQ Cepat**.
-- **Katalog Produk HEC**: Filter, pagination, preview lokal, dan keranjang WhatsApp.
+- **Katalog Produk HEC**: filter, pagination, preview lokal, dan keranjang
+  WhatsApp.
 
 ## Teknologi
 
@@ -49,6 +86,24 @@ sebagai microservice Python.
 | Chat dan embedding | Ollama `qwen2.5:7b`, `nomic-embed-text` |
 | Knowledge store | Supabase PostgreSQL dengan ekstensi `pgvector` |
 | Memori percakapan | Redis dengan fallback in-memory untuk pengembangan |
+
+## Status implementasi
+
+- [x] Navbar: urutan **Dashboard → Tentang Kami → Program & Promo → Produk HEC
+  → Education Hub → Cerita Alumni → Blog → Konsultasi Sekarang**.
+- [x] Dropdown **Program & Promo** menggabungkan Class Reguler, Class Privat,
+  Paket Belajar, Paket bulanan, dan Paket tahunan.
+- [x] **Promo Popup** glassmorphism (delay/scroll trigger, kode HEC52, klaim
+  promo, success state, aksesibel & responsif).
+- [x] Halaman **Dashboard** user-account terhubung dengan proyek utama,
+  form pendaftaran, lupa-password, dan Supabase Auth.
+- [x] Halaman auth memiliki tautan **Kembali ke Proyek Utama**.
+- [x] Akun + icon keranjang (badge jumlah item) di kanan navbar, dengan
+  sub-menu Poin Belajar, 2FA, Keamanan Akun, Ganti Password, FAQ, dan Sign Out.
+- [x] Floating **CS Chat Widget** & **FAQ** dengan maskot `public/icon-logo-H.png`.
+- [x] Sidebar vertikal kiri berlogo `public/icon/logo-2-webs-HEC.png` lengkap
+  dengan CTA dan tracking belajar.
+- [x] Menu tambahan **Promo**, **Redeem Voucher**, dan **Tentang Kami**.
 
 ## Struktur proyek
 
