@@ -41,6 +41,7 @@ aset, atau dokumentasi.
 │   │   └── logo-*.png
 │   ├── icon/
 │   │   ├── logo-2-webs-HEC.png          # Logo resmi HEC (Sidebar Dashboard)
+│   │   ├── icon-logo-H.png              # Salinan maskot Haiya untuk aset di /icon/
 │   │   ├── logo-*.png
 │   │   ├── icon-*.png
 │   │   └── karakter-3D-*.png
@@ -61,7 +62,7 @@ aset, atau dokumentasi.
 │   │   │   ├── auth/                    # Form dan komponen autentikasi (+ SiteHeader)
 │   │   │   ├── dashboard/               # Sidebar, Header, Provider, Radar, & Practice Lab
 │   │   │   ├── cs-chat-widget.tsx       # Floating Maskot CS Chat & FAQ Cepat
-│   │   │   └── site-header.tsx          # Navbar utama (Promo+Paket Belajar, Dashboard, Auth)
+│   │   │   └── site-header.tsx          # Navbar utama (Dashboard, Program & Promo, Auth, badge keranjang)
 │   │   ├── dashboard/                   # Rute terproteksi User-Account Dashboard
 │   │   │   ├── layout.tsx
 │   │   │   ├── page.tsx                 # Homepage Dashboard (Maskot & CTA)
@@ -123,9 +124,14 @@ aset, atau dokumentasi.
 
 - Route halaman dan layout App Router berada di `src/app/`.
 - Komponen yang dipakai lintas halaman berada di `src/app/components/`.
+  Termasuk `promo-popup.tsx` (+ `promo-popup.module.css`) untuk Promo Popup
+  glassmorphism di landing page, dan `site-header.tsx` untuk navbar utama.
 - Konten statis dan daftar pilihan dipisahkan ke `src/data/`.
 - Integrasi Supabase berada di `src/lib/supabase/`.
 - Orkestrasi AI, retrieval, serta memori percakapan berada di `rag-service/app/`.
 - Skema Supabase berada di `docs/supabase-*.sql`.
 - Aset publik statis berada di `public/` dan dirujuk melalui path absolut,
-  misalnya `/icon-logo-H.png` atau `/icon/logo-2-webs-HEC.png`.
+  misalnya `/icon-logo-H.png` (maskot Dashboard & Floating CS/FAQ) atau
+  `/icon/logo-2-webs-HEC.png` (logo sidebar Dashboard).
+- Rute User-Account Dashboard berada di `src/app/dashboard/` dan dipetakan pada
+  [`docs/design.md`](./design.md#6-peta-rute-dashboard--integrasi).
