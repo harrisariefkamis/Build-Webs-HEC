@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import SiteHeader from "@/app/components/site-header";
 import {
+  ArrowLeft,
   ArrowRight,
   Eye,
   EyeOff,
@@ -37,6 +39,10 @@ export function AuthPage({
     <>
       <SiteHeader />
       <main className={styles.page}>
+        <Link className={styles.backLink} href="/">
+          <ArrowLeft size={16} aria-hidden="true" />
+          Kembali ke Proyek Utama
+        </Link>
         <section className={styles.card} aria-labelledby="auth-heading">
           <div className={styles.brand}>
             <Image
