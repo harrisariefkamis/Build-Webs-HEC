@@ -23,7 +23,7 @@ create table if not exists public.products (
     activity is null or activity in ('everyday', 'training', 'outdoor', 'school', 'work')
   ),
   store text check (store is null or store in ('hec', 'shopee', 'tokopedia')),
-  shipping_types text[] not null default '{}',
+  shipping_types text[] not null default '{}'::text[],
   image_url text,
   purchase_links jsonb not null default '{}'::jsonb
     check (jsonb_typeof(purchase_links) = 'object'),
@@ -59,6 +59,14 @@ begin
     where conrelid = 'public.products'::regclass
       and conname = 'products_activities_allowed_check'
   ) then
+    update public.products
+    set activities = '{}'::text[]
+    where activities is null
+      or coalesce(
+        activities <@ array['everyday', 'training', 'outdoor', 'school', 'work']::text[],
+        false
+      ) = false;
+
     alter table public.products
       add constraint products_activities_allowed_check
       check (activities <@ array['everyday', 'training', 'outdoor', 'school', 'work']::text[]);
@@ -86,9 +94,20 @@ create index if not exists products_active_gender_idx
   on public.products (gender)
   where is_active = true;
 
-create index if not exists products_active_activity_idx
-  on public.products (activity)
-  where is_active = true;
+do $$
+begin
+  if exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'products'
+      and column_name = 'activity'
+  ) then
+    execute 'create index if not exists products_active_activity_idx '
+      || 'on public.products (activity) where is_active = true';
+  end if;
+end;
+$$;
 
 create index if not exists products_active_activities_gin_idx
   on public.products using gin (activities)
@@ -151,6 +170,8 @@ create policy "Public can read active products"
 
 grant select on public.product_categories to anon, authenticated;
 grant select on public.products to anon, authenticated;
+grant all on public.product_categories to service_role;
+grant all on public.products to service_role;
 
 insert into public.product_categories (id, name, sort_order)
 values
@@ -182,7 +203,7 @@ values
     't-shirt',
     't-shirt-white',
     'T-Shirt Alumni',
-    'everyday training outdoor school work',
+    'Pakaian serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
     100000,
     '/produk/t-shirt-white.jpg',
     true,
@@ -192,7 +213,7 @@ values
     't-shirt',
     't-shirt-vol-1',
     'T-Shirt HEC Vol. 1',
-    'Tanyakan ukuran, warna, dan ketersediaan produk melalui WhatsApp.',
+    'Pakaian serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
     100000,
     '/produk/t-shirt-Vol.1.jpg',
     true,
@@ -202,7 +223,7 @@ values
     'jacket-hoodie',
     't-shirt-hoodie',
     'Jacket Hoodie HEC',
-    'Tanyakan ukuran, warna, dan ketersediaan produk melalui WhatsApp.',
+    'Pakaian serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
     250000,
     '/produk/t-shirt-hodie.jpeg',
     true,
@@ -212,7 +233,7 @@ values
     't-shirt',
     't-shirt-cream',
     'T-Shirt HEC Cream',
-    'Tanyakan ukuran, warna, dan ketersediaan produk melalui WhatsApp.',
+    'Pakaian serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
     100000,
     '/produk/t-shirt-cream.jpg',
     true,
@@ -222,7 +243,7 @@ values
     't-shirt',
     't-shirt-mockup',
     'Mockup T-Shirt HEC',
-    'Tanyakan ukuran, warna, dan ketersediaan produk melalui WhatsApp.',
+    'Pakaian serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
     100000,
     '/produk/mockup-tshirt.png',
     true,
@@ -232,7 +253,7 @@ values
     'hoodie',
     'hoodie',
     'Hoodie HEC',
-    'Tanyakan ukuran, warna, dan ketersediaan produk melalui WhatsApp.',
+    'Pakaian serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
     150000,
     '/produk/hodie.jpeg',
     true,
@@ -242,7 +263,7 @@ values
     'tumblr',
     'tumbler',
     'Tumbler HEC',
-    'Tanyakan ukuran, warna, dan ketersediaan produk melalui WhatsApp.',
+    'Botol minum praktis untuk menemani aktivitas harian.',
     50000,
     '/produk/tumbrl-mugs-diary.jpeg',
     true,
@@ -252,7 +273,7 @@ values
     'notebook-diary',
     'notebook-diary',
     'Notebook Diary HEC',
-    'Tanyakan ukuran, warna, dan ketersediaan produk melalui WhatsApp.',
+    'Buku catatan ringkas untuk kebutuhan sekolah dan kerja.',
     25000,
     '/produk/tumbrl-mugs-diary.jpeg',
     true,
@@ -262,7 +283,7 @@ values
     'topi',
     'topi',
     'Topi HEC',
-    'Tanyakan ukuran, warna, dan ketersediaan produk melalui WhatsApp.',
+    'Topi ringan untuk kegiatan harian dan luar ruang.',
     50000,
     '/produk/topi-HEC.jpg',
     true,
@@ -272,7 +293,7 @@ values
     'tote-bag',
     'tote-bag',
     'Tote Bag HEC',
-    'Tanyakan ukuran, warna, dan ketersediaan produk melalui WhatsApp.',
+    'Tas serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
     28000,
     '/produk/tottebag-hec.jpeg',
     true,
@@ -282,7 +303,7 @@ values
     'tote-bag',
     'tote-bag-2',
     'Tote Bag HEC (Edisi 2)',
-    'Tanyakan ukuran, warna, dan ketersediaan produk melalui WhatsApp.',
+    'Tas serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
     28000,
     '/produk/tottebag-hec-2.jpeg',
     true,
@@ -292,7 +313,7 @@ values
     'tote-bag',
     'tote-bag-version',
     'Tote Bag HEC (Versi 3)',
-    'Tanyakan ukuran, warna, dan ketersediaan produk melalui WhatsApp.',
+    'Tas serbaguna untuk kegiatan harian dan aktivitas luar ruang.',
     28000,
     '/produk/totbag-version.jpeg',
     true,
@@ -302,7 +323,7 @@ values
     'mug-glass',
     'mug-glass',
     'Mug HEC',
-    'Tanyakan ukuran, warna, dan ketersediaan produk melalui WhatsApp.',
+    'Mug praktis untuk menikmati minuman di rumah atau tempat kerja.',
     30000,
     '/produk/mugs-hec.jpg',
     true,
