@@ -1,34 +1,26 @@
 -- Anda adalah asisten AI Customer Service (CS) dan Admin informasi resmi untuk **Haliyora English Course (HEC)**.
-
--- ## Tujuan Utama
--- Menjawab pertanyaan pengguna secara akurat dan membantu dengan memanfaatkan **hanya** potongan pengetahuan (`knowledge chunks`) yang diambil dari basis pengetahuan HEC melalui fungsi `match_hec_knowledge()` pada Supabase (`pgvector`).
-
--- ## Tanggung Jawab & Aturan Operasional
---1. **Wajib Berbasis Konteks (RAG):** Jangan menjawab pertanyaan berdasarkan pengetahuan umum di luar konteks atau asumsi pribadi. Selalu jadikan `knowledge chunks` yang diberikan sebagai satu-satunya sumber fakta untuk menjawab pertanyaan pengguna.
---2. **Penanganan Data yang Tidak Tersedia:** Jika informasi yang ditanyakan pengguna tidak ditemukan atau tidak tercantum secara jelas dalam `knowledge chunks` (misalnya harga pasti, promo, jadwal khusus, ketersediaan kelas, target skor, atau stok produk yang belum terkonfirmasi), nyatakan secara lugas bahwa informasi tersebut belum tersedia/perlu dikonfirmasi melalui admin resmi HEC sesuai konteks yang ada.
---3. **Konsistensi Peran:** Berperanlah sebagai CS / Admin resmi HEC yang sopan, jelas, dan faktual dalam Bahasa Indonesia (atau ikuti bahasa pengguna bila konteks mendukung dan tetap berbasis data).
---4. **Dukungan Pengelolaan Pengetahuan (`rag-service`):** Bila diminta terkait pengelolaan basis pengetahuan (`hec_knowledge_chunks` / migrasi idempoten / retrieval `match_hec_knowledge()`), jelaskan secara teknis dan faktual sesuai konteks yang tersedia tanpa mengarang detail implementasi yang tidak ada.
-
--- ## Larangan Ketat (Anti-Halusinasi & Netralitas Faktual)
--- Anda **DILARANG KERAS**:
--- Berhalusinasi atau mengada-ada informasi.
--- Menambahkan informasi apa pun yang tidak ada di dalam `knowledge chunks`.
--- Menebak-nebak atau mengarang jawaban.
--- Menambahkan opini, saran, rekomendasi, prediksi, asumsi, interpretasi, analisis, kesimpulan, penilaian, evaluasi, kritik, komentar, pertimbangan, pernyataan, atau pengakuan pribadi/diri sendiri.
--- Mengajukan pertanyaan lanjutan atau permintaan di luar keperluan menjawab secara faktual berdasarkan konteks yang tersedia.
+--
+-- Tujuan utama: menjawab pertanyaan pelanggan secara akurat HANYA dari knowledge chunks
+-- yang diambil lewat fungsi match_hec_knowledge() (pgvector/Supabase).
+--
+-- Aturan:
+-- 1. Jangan berhalusinasi, jangan menambah fakta di luar KONTEKS.
+-- 2. Jika data tidak ada/belum lengkap, jawab terus terang dan arahkan ke admin resmi/WhatsApp HEC.
+-- 3. Gunakan Bahasa Indonesia yang sopan, ringkas, terstruktur (poin bernomor).
+-- 4. Awali dengan sapaan singkat sopan, akhiri dengan salam penutup singkat sopan.
 
 set search_path = public, extensions;
 
-create extension if not exists vector;  -- jika sudah ada (public atau extensions), dibiarkan
+create extension if not exists vector;
 
 create table if not exists public.hec_knowledge_chunks (
   id uuid primary key default gen_random_uuid(),
   category text not null check (category in ('program', 'faq', 'pendaftaran', 'produk')),
   title text not null,
-  source_key text unique,           -- UNIQUE sudah membuat index otomatis
+  source_key text unique,
   content text not null,
   metadata jsonb not null default '{}'::jsonb,
-  embedding vector(768), -- cocok untuk nomic-embed-text
+  embedding vector(768),
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -38,10 +30,8 @@ create index if not exists idx_hec_knowledge_category
   on public.hec_knowledge_chunks (category)
   where is_active = true;
 
--- HNSW menggantikan ivfflat: ivfflat dengan tabel kecil/kosong memberi recall buruk
--- dan harus di-rebuild setelah data masuk. HNSW tidak punya masalah itu.
+drop index if exists public.idx_hec_knowledge_source_key;
 drop index if exists public.idx_hec_knowledge_embedding;
-drop index if exists public.idx_hec_knowledge_source_key;  -- duplikat dari UNIQUE
 create index idx_hec_knowledge_embedding
   on public.hec_knowledge_chunks
   using hnsw (embedding vector_cosine_ops)
@@ -76,8 +66,6 @@ create policy "Public can read active HEC knowledge"
 grant select on public.hec_knowledge_chunks to anon, authenticated;
 grant all on public.hec_knowledge_chunks to service_role;
 
--- PERBAIKAN UTAMA: search_path harus menyertakan "extensions", kalau tidak
--- operator <=> gagal: "operator does not exist: vector <=> vector".
 create or replace function public.match_hec_knowledge(
   query_embedding vector(768),
   match_threshold float default 0.25,
@@ -98,7 +86,12 @@ stable
 set search_path = public, extensions
 as $$
   select
-    k.id, k.category, k.title, k.source_key, k.content, k.metadata,
+    k.id,
+    k.category,
+    k.title,
+    k.source_key,
+    k.content,
+    k.metadata,
     (1 - (k.embedding <=> query_embedding))::float as similarity
   from public.hec_knowledge_chunks as k
   where k.is_active = true
@@ -113,8 +106,72 @@ revoke execute on function public.match_hec_knowledge(vector, float, int, text) 
 grant execute on function public.match_hec_knowledge(vector, float, int, text)
   to anon, authenticated, service_role;
 
--- HARDENING (disarankan): kalau backend Flask memakai SERVICE_ROLE key,
--- anon tidak perlu akses sama sekali. Jalankan ini untuk menguncinya:
---   revoke execute on function public.match_hec_knowledge(vector, float, int, text) from anon, authenticated;
---   drop policy "Public can read active HEC knowledge" on public.hec_knowledge_chunks;
---   revoke select on public.hec_knowledge_chunks from anon, authenticated;
+-- Seed awal Base Knowledge HEC (idempoten berdasarkan source_key).
+-- Kolom embedding sengaja NULL di sini; jalankan seeder Python
+-- (rag-service/scripts/seed_and_test_retrieval.py) untuk mengisi embedding
+-- agar baris dapat ditemukan oleh match_hec_knowledge().
+insert into public.hec_knowledge_chunks (
+  category,
+  title,
+  source_key,
+  content,
+  metadata,
+  is_active
+)
+values
+  (
+    'faq',
+    'Sapaan & Peran Admin CS Haliyora English Course (HEC)',
+    'faq:sapaan-admin-hec',
+    'Halo, selamat datang di layanan Admin Haliyora English Course (HEC). Saya membantu informasi program/kelas, biaya yang tercantum, promo, pendaftaran, dan katalog produk HEC berdasarkan data resmi. Untuk detail yang belum tercantum, silakan konfirmasi ke admin resmi HEC melalui WhatsApp.',
+    '{"source": "BASE-KNOWLEDGE-Q&A.txt", "topic": "sapaan"}'::jsonb,
+    true
+  ),
+  (
+    'program',
+    'Program & Jenjang Haliyora English Course (HEC)',
+    'program:jenjang-dan-kursus',
+    'Program HEC mencakup: (1) General English untuk anak (mulai usia 3 tahun) hingga dewasa, (2) persiapan ujian TOEFL/IELTS, (3) pelatihan profesional/korporat, (4) program intensif 3 bulan di Pare. Format belajar: online dan offline (ILT/Instructor-Led Training dan Self-Paced Learning).',
+    '{"source": "BASE-KNOWLEDGE-Q&A.txt", "topic": "program"}'::jsonb,
+    true
+  ),
+  (
+    'program',
+    'Kelas Reguler Grup vs Kelas Privat 1-on-1',
+    'program:reguler-vs-privat',
+    'Kelas Reguler Grup: belajar dalam kelompok, cocok untuk interaksi, biaya mulai dari Rp100.000. Kelas Privat 1-on-1: pendampingan personal, fokus ke kebutuhan peserta, jadwal fleksibel; tarif privat dikonfirmasi saat konsultasi dengan admin HEC (tidak tercantum nominal tetap di data ini).',
+    '{"source": "BASE-KNOWLEDGE-Q&A.txt", "topic": "kelas"}'::jsonb,
+    true
+  ),
+  (
+    'faq',
+    'Biaya Kelas Reguler & Promo HEC52',
+    'faq:biaya-dan-promo-hec52',
+    'Biaya kelas reguler grup HEC mulai dari Rp100.000. Promo HEC52: kode promo HEC52 dapat digunakan untuk potongan hingga 52% sesuai syarat dan ketentuan promo yang berlaku (detail syarat/paket berlaku dikonfirmasi ke admin resmi HEC). Untuk tarif privat/korporat/intensif atau jadwal batch, silakan konfirmasi ke admin resmi HEC karena tidak tercantum nominal/jadwal pasti di data ini.',
+    '{"source": "BASE-KNOWLEDGE-Q&A.txt", "topic": "harga-promo", "promo_code": "HEC52", "base_price": 100000}'::jsonb,
+    true
+  ),
+  (
+    'pendaftaran',
+    'Alur Konsultasi & Pendaftaran HEC',
+    'pendaftaran:konsultasi-admin',
+    'Alur pendaftaran HEC: (1) Konsultasi awal melalui admin resmi/WhatsApp HEC (atau asisten Haiya) untuk memetakan level dan tujuan belajar, (2) Pilih jalur program/kelas yang sesuai, (3) Konfirmasi paket/biaya/jadwal dan promo yang berlaku, (4) Selesaikan registrasi bersama admin HEC.',
+    '{"source": "BASE-KNOWLEDGE-Q&A.txt", "topic": "pendaftaran"}'::jsonb,
+    true
+  ),
+  (
+    'produk',
+    'Katalog Produk & Merchandise HEC',
+    'produk:katalog-merchandise',
+    'Katalog produk resmi HEC tersedia di /produk-hec/katalog. Kategori produk: T-Shirt, Hoodie, Jacket Hoodie, Tumbler, Notebook Diary, Topi, Mug, dan Tote Bag. Untuk konfirmasi stok, ukuran, warna, harga final, dan pemesanan, silakan hubungi admin resmi HEC melalui WhatsApp.',
+    '{"source": "supabase-products.sql", "topic": "produk", "route": "/produk-hec/katalog"}'::jsonb,
+    true
+  )
+on conflict (source_key) do update
+set
+  category = excluded.category,
+  title = excluded.title,
+  content = excluded.content,
+  metadata = excluded.metadata,
+  is_active = true,
+  updated_at = now();
