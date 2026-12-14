@@ -2,7 +2,6 @@ from langgraph.graph import END, START, StateGraph
 
 from app.graph.nodes import (
     generate_qwen,
-    is_escalation_needed,
     load_memory,
     mark_escalation,
     retrieve_supabase,
@@ -10,25 +9,24 @@ from app.graph.nodes import (
 )
 from app.graph.state import RagGraphState
 
-builder = StateGraph(RagGraphState)
-builder.add_node("load_memory", load_memory)
-builder.add_node("retrieve_supabase", retrieve_supabase)
-builder.add_node("generate_qwen", generate_qwen)
-builder.add_node("mark_escalation", mark_escalation)
-builder.add_node("save_memory", save_memory)
 
-builder.add_edge(START, "load_memory")
-builder.add_edge("load_memory", "retrieve_supabase")
-builder.add_edge("retrieve_supabase", "generate_qwen")
-builder.add_conditional_edges(
-    "generate_qwen",
-    lambda state: "mark_escalation" if is_escalation_needed(state) else "save_memory",
-    {
-        "mark_escalation": "mark_escalation",
-        "save_memory": "save_memory",
-    },
-)
-builder.add_edge("mark_escalation", "save_memory")
-builder.add_edge("save_memory", END)
+def _build_graph():
+    graph = StateGraph(RagGraphState)
 
-chat_graph = builder.compile()
+    graph.add_node("load_memory", load_memory)
+    graph.add_node("retrieve_supabase", retrieve_supabase)
+    graph.add_node("generate_qwen", generate_qwen)
+    graph.add_node("mark_escalation", mark_escalation)
+    graph.add_node("save_memory", save_memory)
+
+    graph.add_edge(START, "load_memory")
+    graph.add_edge("load_memory", "retrieve_supabase")
+    graph.add_edge("retrieve_supabase", "generate_qwen")
+    graph.add_edge("generate_qwen", "mark_escalation")
+    graph.add_edge("mark_escalation", "save_memory")
+    graph.add_edge("save_memory", END)
+
+    return graph.compile()
+
+
+chat_graph = _build_graph()
