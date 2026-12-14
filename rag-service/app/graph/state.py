@@ -1,13 +1,16 @@
-from typing import Any, NotRequired
-
-from typing_extensions import TypedDict
+from typing import Any, Literal, TypedDict
 
 
-class RagGraphState(TypedDict):
+class ChatMessage(TypedDict):
+    role: Literal["user", "assistant", "system"]
+    content: str
+
+
+class RagGraphState(TypedDict, total=False):
     session_id: str
     user_message: str
-    history: NotRequired[list[dict[str, str]]]
-    detected_category: NotRequired[str | None]
-    retrieved_docs: NotRequired[list[dict[str, Any]]]
-    needs_escalation: NotRequired[bool]
-    answer: NotRequired[str]
+    history: list[ChatMessage]
+    detected_category: str | None
+    retrieved_docs: list[dict[str, Any]]
+    needs_escalation: bool
+    answer: str
