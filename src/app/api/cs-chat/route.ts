@@ -1,180 +1,166 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
 
+const RAG_SERVICE_URL = (process.env.RAG_SERVICE_URL ?? "http://127.0.0.1:5001").replace(
+  /\/+$/,
+  ""
+);
 const MAX_MESSAGE_LENGTH = 2000;
+const REQUEST_TIMEOUT_MS = 120_000;
 const SESSION_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const REQUEST_TIMEOUT_MS = 90_000;
 
-type ChatServiceResponse = {
-  session_id: string;
-  reply: string;
-  needs_escalation: boolean;
-  sources: {
-    title: string;
-    category: string;
-    similarity: number | null;
-  }[];
-};
-
-function isChatServiceResponse(value: unknown): value is ChatServiceResponse {
-  if (!value || typeof value !== 'object') return false;
-  const response = value as Partial<ChatServiceResponse>;
-  return (
-    typeof response.session_id === 'string' &&
-    typeof response.reply === 'string' &&
-    typeof response.needs_escalation === 'boolean' &&
-    Array.isArray(response.sources) &&
-    response.sources.every(
-      (source) =>
-        source !== null &&
-        typeof source === 'object' &&
-        typeof source.title === 'string' &&
-        typeof source.category === 'string' &&
-        (source.similarity === null || typeof source.similarity === 'number'),
-    )
-  );
+interface RagSource {
+  title?: string | null;
+  category?: string | null;
+  similarity?: number | null;
 }
 
-export async function POST(request: Request) {
-  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
+interface RagChatResponse {
+  session_id?: unknown;
+  reply?: unknown;
+  needs_escalation?: unknown;
+  sources?: unknown;
+  error?: unknown;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function normalizeSources(value: unknown): RagSource[] {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap((entry) => {
+    if (!isRecord(entry)) return [];
+    const title = typeof entry.title === "string" ? entry.title : null;
+    const category = typeof entry.category === "string" ? entry.category : null;
+    const similarity =
+      typeof entry.similarity === "number" && Number.isFinite(entry.similarity)
+        ? entry.similarity
+        : null;
+
+    if (!title) return [];
+    return [{ title, category, similarity }];
+  });
+}
+
+export async function POST(req: NextRequest) {
+  if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
     return NextResponse.json(
-      { error: 'Format pesan tidak didukung.' },
-      { status: 415 },
+      { error: "Format pesan tidak didukung." },
+      { status: 415 }
     );
   }
 
-  let payload: unknown;
+  let body: unknown;
   try {
-    payload = await request.json();
+    body = await req.json();
   } catch {
     return NextResponse.json(
-      { error: 'Pesan tidak dapat dibaca. Silakan coba kembali.' },
-      { status: 400 },
+      { error: "Pesan tidak dapat dibaca. Silakan coba kembali." },
+      { status: 400 }
     );
   }
 
-  if (!payload || typeof payload !== 'object') {
+  if (!isRecord(body)) {
     return NextResponse.json(
-      { error: 'Format pesan tidak valid.' },
-      { status: 400 },
+      { error: "Format pesan tidak didukung." },
+      { status: 400 }
     );
   }
 
-  const { message, session_id: sessionId } = payload as {
-    message?: unknown;
-    session_id?: unknown;
-  };
-  if (typeof message !== 'string' || !message.trim()) {
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+
+  if (!message) {
     return NextResponse.json(
-      { error: 'Tulis pertanyaan sebelum mengirim.' },
-      { status: 400 },
+      { error: "Pesan tidak boleh kosong." },
+      { status: 400 }
     );
   }
-  if (message.trim().length > MAX_MESSAGE_LENGTH) {
+  if (message.length > MAX_MESSAGE_LENGTH) {
     return NextResponse.json(
       { error: `Pesan maksimal ${MAX_MESSAGE_LENGTH} karakter.` },
-      { status: 400 },
-    );
-  }
-  if (
-    sessionId !== undefined &&
-    (typeof sessionId !== 'string' || !SESSION_ID_PATTERN.test(sessionId))
-  ) {
-    return NextResponse.json(
-      { error: 'Sesi chat tidak valid. Muat ulang halaman untuk mencoba lagi.' },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
-  const serviceUrl = process.env.RAG_SERVICE_URL ?? 'http://127.0.0.1:5001';
-  let endpoint: URL;
-  try {
-    endpoint = new URL('/api/v1/chat', serviceUrl);
-  } catch {
-    console.error('RAG_SERVICE_URL must be a valid absolute URL.');
-    return NextResponse.json(
-      { error: 'Layanan chat belum dikonfigurasi dengan benar.' },
-      { status: 503 },
-    );
-  }
-
-  if (endpoint.protocol !== 'http:' && endpoint.protocol !== 'https:') {
-    return NextResponse.json(
-      { error: 'Layanan chat belum dikonfigurasi dengan benar.' },
-      { status: 503 },
-    );
+  let sessionId: string | undefined;
+  if (typeof body.session_id === "string" && body.session_id.trim()) {
+    const candidate = body.session_id.trim();
+    if (!SESSION_ID_PATTERN.test(candidate)) {
+      return NextResponse.json(
+        { error: "Sesi chat tidak valid. Silakan mulai sesi baru." },
+        { status: 400 }
+      );
+    }
+    sessionId = candidate;
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(
-    () => controller.abort(),
-    REQUEST_TIMEOUT_MS,
-  );
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message: message.trim(),
-        ...(sessionId ? { session_id: sessionId } : {}),
-      }),
-      cache: 'no-store',
+    const upstream = await fetch(`${RAG_SERVICE_URL}/api/v1/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, session_id: sessionId }),
+      cache: "no-store",
       signal: controller.signal,
     });
 
-    if (!response.ok) {
-      console.error(`RAG service returned HTTP ${response.status}.`);
+    const raw = (await upstream.json().catch(() => ({}))) as RagChatResponse;
+    const upstreamError =
+      typeof raw.error === "string" && raw.error.trim() ? raw.error : null;
+
+    if (!upstream.ok) {
+      console.error(`RAG service returned HTTP ${upstream.status}.`);
       return NextResponse.json(
         {
-          error:
-            response.status === 503
-              ? 'Layanan chat belum siap. Coba lagi sebentar.'
-              : 'Chat belum dapat menjawab saat ini. Silakan coba kembali.',
+          error: upstreamError ?? "Layanan CS AI mengembalikan respons error.",
+          session_id: typeof raw.session_id === "string" ? raw.session_id : sessionId,
         },
-        { status: response.status === 503 ? 503 : 502 },
+        { status: upstream.status }
       );
     }
 
-    let result: unknown;
-    try {
-      result = await response.json();
-    } catch (error) {
-      if (controller.signal.aborted) throw error;
-      console.error('RAG service returned invalid JSON.');
+    const reply = typeof raw.reply === "string" ? raw.reply.trim() : "";
+    if (!reply) {
+      console.error("RAG service returned an invalid chat response.");
       return NextResponse.json(
-        { error: 'Respons chat belum dapat diproses. Silakan coba kembali.' },
-        { status: 502 },
-      );
-    }
-    if (!isChatServiceResponse(result) || !result.reply.trim()) {
-      console.error('RAG service returned an invalid chat response.');
-      return NextResponse.json(
-        { error: 'Respons chat belum dapat diproses. Silakan coba kembali.' },
-        { status: 502 },
+        { error: "Respons chat belum dapat diproses. Silakan coba kembali." },
+        { status: 502 }
       );
     }
 
-    return NextResponse.json(result, {
-      headers: { 'Cache-Control': 'no-store' },
-    });
-  } catch (error) {
-    if (controller.signal.aborted) {
-      return NextResponse.json(
-        { error: 'Chat membutuhkan waktu terlalu lama. Silakan coba kembali.' },
-        { status: 504 },
-      );
-    }
+    const responseSessionId =
+      typeof raw.session_id === "string" && raw.session_id
+        ? raw.session_id
+        : (sessionId ?? "");
 
+    return NextResponse.json(
+      {
+        session_id: responseSessionId,
+        reply,
+        needs_escalation: raw.needs_escalation === true,
+        sources: normalizeSources(raw.sources),
+      },
+      { status: 200, headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (err) {
+    const isAbort = err instanceof Error && err.name === "AbortError";
     console.error(
-      'Unable to reach the HEC RAG service.',
-      error instanceof Error ? error.message : 'Unknown error',
+      "Unable to reach the HEC RAG service.",
+      err instanceof Error ? err.message : "Unknown error"
     );
     return NextResponse.json(
-      { error: 'Layanan chat belum dapat dihubungi. Silakan coba kembali.' },
-      { status: 503 },
+      {
+        error: isAbort
+          ? "Respons AI melebihi batas waktu (timeout)."
+          : "Layanan CS AI sedang tidak tersedia.",
+      },
+      { status: isAbort ? 504 : 502 }
     );
   } finally {
-    clearTimeout(timeout);
+    clearTimeout(timeoutId);
   }
 }
