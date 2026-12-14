@@ -1,74 +1,67 @@
 import os
-from dataclasses import dataclass
-from pathlib import Path
+from dataclasses import dataclass, field
 
 from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+load_dotenv()
 
 
-def _read_int(name: str, default: int, minimum: int, maximum: int) -> int:
-    raw_value = os.getenv(name)
+def _env(*names: str, default: str = "") -> str:
+    for name in names:
+        value = os.getenv(name, "").strip()
+        if value:
+            return value
+    return default
+
+
+def _parse_int(env_name: str, default: int) -> int:
+    raw = os.getenv(env_name, "").strip()
+    if not raw:
+        return default
     try:
-        value = int(raw_value) if raw_value else default
-    except ValueError as error:
-        raise ValueError(f"{name} must be an integer.") from error
+        return int(raw)
+    except ValueError:
+        return default
 
-    if not minimum <= value <= maximum:
-        raise ValueError(f"{name} must be between {minimum} and {maximum}.")
-    return value
+
+def _parse_bool(env_name: str, default: bool = False) -> bool:
+    raw = os.getenv(env_name, "").strip().lower()
+    if not raw:
+        return default
+    return raw in {"1", "true", "yes", "on"}
+
+
+def _parse_origins(env_name: str) -> list[str]:
+    raw = os.getenv(env_name, "").strip()
+    if not raw:
+        return []
+    return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
 
 @dataclass(frozen=True)
 class Settings:
-    host: str
-    port: int
-    ollama_base_url: str
-    ollama_chat_model: str
-    ollama_embed_model: str
-    supabase_url: str
-    supabase_service_role_key: str
-    supabase_public_key: str
-    redis_url: str
-    chat_memory_ttl: int
-    ollama_chat_timeout: int
-    cors_origins: tuple[str, ...]
-
-
-def load_settings() -> Settings:
-    origins = os.getenv(
-        "CORS_ORIGINS",
-        "http://localhost:3000,http://127.0.0.1:3000",
+    host: str = _env("HOST", default="0.0.0.0")
+    port: int = _parse_int("PORT", 5001)
+    flask_debug: bool = _parse_bool("FLASK_DEBUG", False)
+    ollama_base_url: str = _env(
+        "OLLAMA_BASE_URL", default="http://localhost:11434"
+    ).rstrip("/")
+    ollama_chat_model: str = _env("OLLAMA_CHAT_MODEL", default="qwen2.5:7b")
+    ollama_embed_model: str = _env("OLLAMA_EMBED_MODEL", default="nomic-embed-text")
+    ollama_chat_timeout: int = _parse_int("OLLAMA_CHAT_TIMEOUT", 30)
+    ollama_embed_timeout: int = _parse_int("OLLAMA_EMBED_TIMEOUT", 15)
+    answer_mode: str = _env("ANSWER_MODE", default="grounded").lower()
+    max_history_messages: int = _parse_int("MAX_HISTORY_MESSAGES", 4)
+    supabase_url: str = _env("SUPABASE_URL")
+    supabase_service_role_key: str = _env("SUPABASE_SERVICE_ROLE_KEY")
+    supabase_public_key: str = _env(
+        "SUPABASE_PUBLIC_KEY",
+        "SUPABASE_PUBLISHABLE_KEY",
+        "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
     )
-    return Settings(
-        host=(os.getenv("HOST") or "127.0.0.1").strip() or "127.0.0.1",
-        port=_read_int("PORT", 5001, 1, 65535),
-        ollama_base_url=(os.getenv("OLLAMA_BASE_URL") or "http://localhost:11434")
-        .strip()
-        .rstrip("/")
-        or "http://localhost:11434",
-        ollama_chat_model=(os.getenv("OLLAMA_CHAT_MODEL") or "qwen2.5:7b").strip()
-        or "qwen2.5:7b",
-        ollama_embed_model=(
-            os.getenv("OLLAMA_EMBED_MODEL") or "nomic-embed-text"
-        ).strip()
-        or "nomic-embed-text",
-        supabase_url=os.getenv("SUPABASE_URL", "").strip(),
-        supabase_service_role_key=os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip(),
-        supabase_public_key=(
-            os.getenv("SUPABASE_PUBLISHABLE_KEY")
-            or os.getenv("SUPABASE_ANON_KEY")
-            or os.getenv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY")
-            or os.getenv("NEXT_PUBLIC_SUPABASE_ANON_KEY")
-            or ""
-        ).strip(),
-        redis_url=os.getenv("REDIS_URL", "redis://localhost:6379/0").strip(),
-        chat_memory_ttl=_read_int("CHAT_MEMORY_TTL", 86400, 60, 2_592_000),
-        ollama_chat_timeout=_read_int("OLLAMA_CHAT_TIMEOUT", 60, 10, 600),
-        cors_origins=tuple(
-            origin.strip() for origin in origins.split(",") if origin.strip()
-        ),
-    )
+    redis_url: str = _env("REDIS_URL", default="redis://localhost:6379/0")
+    chat_memory_ttl: int = _parse_int("CHAT_MEMORY_TTL", 86400)
+    cors_origins: list[str] = field(default_factory=lambda: _parse_origins("CORS_ORIGINS"))
 
 
-settings = load_settings()
+settings = Settings()
