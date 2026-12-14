@@ -5,36 +5,36 @@ from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 
 from app.config import settings
-from app.routes.chat_route import chat_blueprint
+from app.routes.chat_route import chat_bp
+
+logger = logging.getLogger(__name__)
 
 
 def create_app() -> Flask:
     app = Flask(__name__)
-    app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
-    CORS(
-        app,
-        resources={
-            r"/api/*": {"origins": list(settings.cors_origins)},
-        },
-    )
-    app.register_blueprint(chat_blueprint)
+    if settings.cors_origins:
+        CORS(app, origins=settings.cors_origins)
+    else:
+        CORS(app)
+    app.register_blueprint(chat_bp)
+
+    @app.errorhandler(ValueError)
+    def handle_value_error(error: ValueError):
+        return jsonify({"error": str(error)}), 400
 
     @app.errorhandler(HTTPException)
     def handle_http_error(error: HTTPException):
-        return jsonify({"error": error.description}), error.code
+        return jsonify({"error": error.description}), error.code or 500
 
     @app.errorhandler(Exception)
     def handle_unexpected_error(error: Exception):
-        logging.getLogger(__name__).exception("Unhandled RAG service error: %s", error)
-        return jsonify(
-            {"error": "Layanan chat sedang bermasalah. Silakan coba kembali."}
-        ), 500
+        logger.exception("Unhandled error in the HEC RAG service.")
+        return jsonify({"error": "Terjadi kesalahan pada layanan CS AI."}), 500
 
     return app
 
 
 app = create_app()
 
-
 if __name__ == "__main__":
-    app.run(host=settings.host, port=settings.port, debug=False)
+    app.run(host=settings.host, port=settings.port, debug=settings.flask_debug)
