@@ -1,17 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import SiteHeader from "@/app/components/site-header";
 import {
-  ArrowLeft,
+  AlertCircle,
   ArrowRight,
+  CheckCircle2,
   Eye,
   EyeOff,
-  Github,
   LoaderCircle,
   LockKeyhole,
   Mail,
+  ShieldCheck,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import type { Provider, SupabaseClient } from "@supabase/supabase-js";
@@ -36,33 +35,24 @@ export function AuthPage({
   children,
 }: AuthPageProps) {
   return (
-    <>
-      <SiteHeader />
-      <main className={styles.page}>
-        <Link className={styles.backLink} href="/">
-          <ArrowLeft size={16} aria-hidden="true" />
-          Kembali ke Proyek Utama
-        </Link>
-        <section className={styles.card} aria-labelledby="auth-heading">
-          <div className={styles.brand}>
-            <Image
-              src="/icon/logo-3-nav-webs.png"
-              alt="Haliyora English Course"
-              width={300}
-              height={300}
-              className={styles.logo}
-              priority
-            />
-          </div>
-          <h1 className={styles.heading} id="auth-heading">
-            {title}
-          </h1>
-          <p className={styles.intro}>{description}</p>
-          {children}
-          <p className={styles.footer}>{footer}</p>
-        </section>
-      </main>
-    </>
+    <section className={styles.card} aria-labelledby="auth-heading">
+      <div className={styles.brand}>
+        <Image
+          src="/icon/logo-3-nav-webs.png"
+          alt="Haliyora English Course"
+          width={220}
+          height={63}
+          className={styles.logo}
+          priority
+        />
+      </div>
+      <h1 className={styles.heading} id="auth-heading">
+        {title}
+      </h1>
+      <p className={styles.intro}>{description}</p>
+      {children}
+      <p className={styles.footer}>{footer}</p>
+    </section>
   );
 }
 
@@ -169,7 +159,12 @@ export function AuthFeedbackMessage({ feedback }: { feedback: AuthFeedback }) {
       }`}
       role={feedback.kind === "error" ? "alert" : "status"}
     >
-      {feedback.message}
+      {feedback.kind === "error" ? (
+        <AlertCircle size={17} aria-hidden="true" />
+      ) : (
+        <CheckCircle2 size={17} aria-hidden="true" />
+      )}
+      <span>{feedback.message}</span>
     </p>
   );
 }
@@ -205,12 +200,12 @@ export function AuthSubmitButton({
 }
 
 const socialProviders: {
-  id: Extract<Provider, "google" | "facebook" | "github">;
+  id: "google" | "sso";
   label: string;
+  icon: React.ReactNode;
 }[] = [
-  { id: "google", label: "Google" },
-  { id: "facebook", label: "Facebook" },
-  { id: "github", label: "GitHub" },
+  { id: "google", label: "Google", icon: <GoogleIcon /> },
+  { id: "sso", label: "SSO", icon: <ShieldCheck size={18} aria-hidden="true" /> },
 ];
 
 export function SocialAuthButtons({
@@ -222,24 +217,31 @@ export function SocialAuthButtons({
   disabled?: boolean;
   onError: (message: string) => void;
 }) {
-  const [activeProvider, setActiveProvider] = useState<Provider | null>(null);
+  const [activeProvider, setActiveProvider] = useState<"google" | "sso" | null>(
+    null,
+  );
 
-  const signInWithProvider = async (provider: Provider) => {
+  const signInWithProvider = async (id: "google" | "sso") => {
     if (!supabase) return;
-    setActiveProvider(provider);
+    setActiveProvider(id);
 
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: { redirectTo: `${window.location.origin}/login` },
-      });
-
-      if (error) throw error;
+      if (id === "google") {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
+        });
+        if (error) throw error;
+      } else {
+        await (supabase as any).auth.signInWithSSO({
+          options: { redirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
+        });
+      }
     } catch (error) {
       onError(
         getSafeAuthErrorMessage(
           error,
-          `Tidak dapat terhubung dengan ${providerLabel(provider)}. Silakan coba lagi.`,
+          `Tidak dapat terhubung dengan ${providerLabel(id)}. Silakan coba lagi.`,
         ),
       );
       setActiveProvider(null);
@@ -250,11 +252,11 @@ export function SocialAuthButtons({
 
   return (
     <>
-      <div className={styles.divider} aria-hidden="true">
-        <span>atau lanjutkan dengan</span>
+      <div className={styles.divider}>
+        <span>ATAU LANJUTKAN DENGAN</span>
       </div>
       <div className={styles.socialButtons}>
-        {socialProviders.map(({ id, label }) => (
+        {socialProviders.map(({ id, label, icon }) => (
           <button
             className={styles.socialButton}
             disabled={isBusy || !supabase}
@@ -262,13 +264,7 @@ export function SocialAuthButtons({
             onClick={() => void signInWithProvider(id)}
             type="button"
           >
-            {id === "google" ? (
-              <GoogleIcon />
-            ) : id === "facebook" ? (
-              <FacebookIcon />
-            ) : (
-              <Github className={styles.socialIcon} aria-hidden="true" />
-            )}
+            {icon}
             {activeProvider === id ? "Menghubungkan..." : label}
           </button>
         ))}
@@ -306,23 +302,9 @@ export function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 }
 
-function providerLabel(provider: Provider) {
-  return socialProviders.find(({ id }) => id === provider)?.label ?? "akun sosial";
-}
-
-function FacebookIcon() {
-  return (
-    <svg
-      className={styles.socialIcon}
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
-      <path
-        fill="#1877F2"
-        d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.102 4.388 23.093 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.976h-1.514c-1.49 0-1.955.93-1.955 1.886v2.263h3.328l-.532 3.49h-2.796V24C19.612 23.093 24 18.102 24 12.073"
-      />
-    </svg>
-  );
+function providerLabel(id: "google" | "sso") {
+  return socialProviders.find(({ id: providerId }) => providerId === id)
+    ?.label ?? "akun sosial";
 }
 
 function GoogleIcon() {
