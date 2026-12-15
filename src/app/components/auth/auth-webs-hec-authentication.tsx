@@ -18,13 +18,43 @@ import {
 } from "./auth-ui";
 import styles from "./auth-webs-hec-authentication.module.css";
 
-const socialProviders = ["google", "facebook", "github"];
+const socialProviders = ["google", "sso"];
+const REMEMBERED_EMAIL_KEY = "hec-auth-email";
 
 function getSafeNextPath(rawNext: string | null): string {
-  if (!rawNext || !rawNext.startsWith("/") || rawNext.startsWith("//")) {
+  if (!rawNext) return "/";
+
+  try {
+    const target = new URL(rawNext, window.location.origin);
+
+    if (target.origin !== window.location.origin) {
+      return "/";
+    }
+
+    if (
+      target.pathname === "/login" ||
+      target.pathname === "/register" ||
+      target.pathname === "/forgot-password"
+    ) {
+      return "/";
+    }
+
+    return `${target.pathname}${target.search}${target.hash}`;
+  } catch {
     return "/";
   }
-  return rawNext;
+}
+
+function persistRememberedEmail(email: string, remember: boolean) {
+  try {
+    if (remember) {
+      window.localStorage.setItem(REMEMBERED_EMAIL_KEY, email);
+    } else {
+      window.localStorage.removeItem(REMEMBERED_EMAIL_KEY);
+    }
+  } catch {
+    // Browser storage can be unavailable in private or restricted contexts.
+  }
 }
 
 function isSocialAuthSession(session: Session): boolean {
@@ -54,12 +84,34 @@ export default function AuthWebsHecAuthentication() {
   const [supabase, setSupabase] = useState<SupabaseClient | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [isRecoveryMode, setIsRecoveryMode] = useState(false);
   const [hasRecoverySession, setHasRecoverySession] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [canContinueAfterNotificationError, setCanContinueAfterNotificationError] =
-    useState(false);
   const [feedback, setFeedback] = useState<AuthFeedback | null>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    queueMicrotask(() => {
+      if (!active) return;
+
+      try {
+        const rememberedEmail =
+          window.localStorage.getItem(REMEMBERED_EMAIL_KEY);
+        if (rememberedEmail) {
+          setEmail(rememberedEmail);
+          setRememberMe(true);
+        }
+      } catch {
+        // Browser storage can be unavailable in private or restricted contexts.
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const hashParams = new URLSearchParams(window.location.hash.slice(1));
@@ -78,30 +130,14 @@ export default function AuthWebsHecAuthentication() {
 
     const notifyOAuthLogin = async () => {
       try {
-        const notificationSent = await requestLoginNotification();
+        await requestLoginNotification().catch(() => {});
         if (!active) return;
-
-        if (!notificationSent) {
-          setFeedback({
-            kind: "error",
-            message:
-              "Anda berhasil masuk, tetapi email pemberitahuan belum dapat dikirim. Anda tetap bisa melanjutkan ke HEC.",
-          });
-          setCanContinueAfterNotificationError(true);
-          return;
-        }
 
         router.replace(
           getSafeNextPath(new URLSearchParams(window.location.search).get("next")),
         );
       } catch {
         if (!active) return;
-        setFeedback({
-          kind: "error",
-          message:
-            "Anda berhasil masuk, tetapi email pemberitahuan belum dapat dikirim. Anda tetap bisa melanjutkan ke HEC.",
-        });
-        setCanContinueAfterNotificationError(true);
       }
     };
 
@@ -248,7 +284,6 @@ export default function AuthWebsHecAuthentication() {
 
     setIsSubmitting(true);
     setFeedback(null);
-    setCanContinueAfterNotificationError(false);
 
     try {
       if (isRecoveryMode) {
@@ -268,18 +303,8 @@ export default function AuthWebsHecAuthentication() {
 
       if (error) throw error;
 
-      try {
-        const notificationSent = await requestLoginNotification();
-        if (!notificationSent) throw new Error("Notification delivery failed.");
-      } catch {
-        setFeedback({
-          kind: "error",
-          message:
-            "Anda berhasil masuk, tetapi email pemberitahuan belum dapat dikirim. Anda tetap bisa melanjutkan ke HEC.",
-        });
-        setCanContinueAfterNotificationError(true);
-        return;
-      }
+      persistRememberedEmail(normalizedEmail, rememberMe);
+      await requestLoginNotification().catch(() => {});
 
       router.replace(
           getSafeNextPath(new URLSearchParams(window.location.search).get("next")),
@@ -354,6 +379,16 @@ export default function AuthWebsHecAuthentication() {
         />
         {!isRecoveryMode ? (
           <div className={styles.forgotRow}>
+            <label className={styles.rememberMe} htmlFor="auth-remember-me">
+              <input
+                checked={rememberMe}
+                id="auth-remember-me"
+                name="remember_me"
+                onChange={(event) => setRememberMe(event.target.checked)}
+                type="checkbox"
+              />
+              Ingat saya
+            </label>
             <Link className={styles.forgotLink} href="/forgot-password">
               Lupa kata sandi?
             </Link>
@@ -363,30 +398,16 @@ export default function AuthWebsHecAuthentication() {
         <AuthSubmitButton
           busy={isSubmitting}
           disabled={
-            !supabase ||
-            canContinueAfterNotificationError ||
-            (isRecoveryMode && !hasRecoverySession)
+            !supabase || (isRecoveryMode && !hasRecoverySession)
           }
         >
           {isRecoveryMode ? "Simpan kata sandi baru" : "Masuk"}
         </AuthSubmitButton>
       </form>
 
-      {canContinueAfterNotificationError ? (
-        <p className={styles.footer}>
-          <Link className={styles.modeLink} href="/">
-            Lanjutkan ke Beranda HEC
-          </Link>{" "}
-          ·{" "}
-          <Link className={styles.modeLink} href="/dashboard">
-            Buka Dashboard Belajar
-          </Link>
-        </p>
-      ) : null}
-
       {!isRecoveryMode ? (
         <SocialAuthButtons
-          disabled={isSubmitting || canContinueAfterNotificationError}
+          disabled={isSubmitting}
           onError={showOAuthError}
           supabase={supabase}
         />
