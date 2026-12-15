@@ -8,6 +8,9 @@ export async function handleSupabaseSessionProxy(request: NextRequest) {
     pathname === '/dashboard' || pathname.startsWith('/dashboard/');
   const isRegisterRoute = pathname === '/register';
   const isLoginRoute = pathname === '/login';
+  const isForgotPasswordRoute = pathname === '/forgot-password';
+  const isAuthPageRoute =
+    isLoginRoute || isRegisterRoute || isForgotPasswordRoute;
   const isAuthCallback =
     searchParams.has('code') || searchParams.get('type') === 'recovery';
 
@@ -53,11 +56,40 @@ export async function handleSupabaseSessionProxy(request: NextRequest) {
     );
   }
 
-  if ((isRegisterRoute || (isLoginRoute && !isAuthCallback)) && hasVerifiedSession) {
-    return redirectWithSessionCookies(request, supabaseResponse, '/');
+  if (isAuthPageRoute && hasVerifiedSession && !isAuthCallback) {
+    return redirectWithSessionCookies(
+      request,
+      supabaseResponse,
+      getSafeNextPath(searchParams.get('next'), request.url),
+    );
   }
 
   return supabaseResponse;
+}
+
+function getSafeNextPath(rawNext: string | null, baseUrl: string): string {
+  if (!rawNext) return '/';
+
+  try {
+    const target = new URL(rawNext, baseUrl);
+    const base = new URL(baseUrl);
+
+    if (target.origin !== base.origin) {
+      return '/';
+    }
+
+    if (
+      target.pathname === '/login' ||
+      target.pathname === '/register' ||
+      target.pathname === '/forgot-password'
+    ) {
+      return '/';
+    }
+
+    return `${target.pathname}${target.search}${target.hash}`;
+  } catch {
+    return '/';
+  }
 }
 
 function redirectWithSessionCookies(
