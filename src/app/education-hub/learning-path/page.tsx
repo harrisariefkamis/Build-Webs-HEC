@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { learningPathItems } from '@/data/education-hub';
@@ -9,6 +10,12 @@ export const metadata: Metadata = {
   description:
     'Jelajahi Data Plant, Excel Plant, dan Space Code di Learning Path Education Hub.',
 };
+
+const learningPathIcons = [
+  { src: '/education-hub/logo-data-plants.png', alt: 'Data Plant' },
+  { src: '/education-hub/logo-excel-plants.png', alt: 'Excel Plant' },
+  { src: '/education-hub/logo-code-space.png', alt: 'Space Code' },
+];
 
 export default function LearningPathPage() {
   return (
@@ -27,6 +34,9 @@ export default function LearningPathPage() {
           <header className="hub-page-heading">
             <span className="eyebrow">EDUCATION HUB · LEARNING PATH</span>
             <h1>Temukan jalur belajar yang sesuai minatmu.</h1>
+            <div className="icon-education-hub" style={{ display: 'flex', gap: '25px', alignItems: 'center', margin: '25px 0' }}>
+              
+            </div>
             <p>
               Jelajahi pilihan belajar seputar data tanaman, Excel, dan coding.
               Buka detail setiap jalur atau tanyakan informasi lebih lanjut.
