@@ -1,4 +1,11 @@
 import logging
+import sys
+from pathlib import Path
+
+# Allow running as: python app/main.py from the rag-service directory.
+_SERVICE_ROOT = Path(__file__).resolve().parents[1]
+if str(_SERVICE_ROOT) not in sys.path:
+    sys.path.insert(0, str(_SERVICE_ROOT))
 
 from flask import Flask, jsonify
 from flask_cors import CORS
