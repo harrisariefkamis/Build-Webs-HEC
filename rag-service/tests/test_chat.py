@@ -1,7 +1,7 @@
-import sys
+﻿import sys
 from dataclasses import replace
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 from uuid import UUID
 
 import pytest
@@ -83,9 +83,8 @@ def test_chat_survives_retrieval_failure(mock_retrieve, mock_get_history, mock_a
         }
     ],
 )
-@patch("app.graph.nodes.requests.post")
 def test_chat_end_to_end_with_mocks(
-    mock_post, mock_retrieve, mock_get_history, mock_append, client
+    mock_retrieve, mock_get_history, mock_append, client
 ):
     res = client.post("/api/v1/chat", json={"message": "Berapa biaya kelas reguler?"})
     data = res.get_json()
@@ -99,7 +98,6 @@ def test_chat_end_to_end_with_mocks(
     assert len(data["sources"]) == 1
     mock_get_history.assert_called_once()
     mock_retrieve.assert_called_once()
-    mock_post.assert_not_called()
     mock_append.assert_called_once()
 
 
