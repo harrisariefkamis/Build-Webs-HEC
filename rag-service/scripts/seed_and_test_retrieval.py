@@ -1,4 +1,4 @@
-import argparse
+﻿import argparse
 import sys
 from pathlib import Path
 from typing import Any
@@ -13,7 +13,7 @@ from app.config import settings
 from app.db.supabase_client import get_embedding, retrieve_knowledge
 
 
-def collect_knowledge() -> list[dict[str, Any]]:
+def supabase_knowledge() -> list[dict[str, Any]]:
     return [
         {
             "category": "faq",
@@ -94,6 +94,10 @@ def collect_knowledge() -> list[dict[str, Any]]:
             "metadata": {"source": "supabase-products.sql", "topic": "produk", "route": "/produk-hec/katalog"},
         },
     ]
+
+
+def collect_knowledge() -> list[dict[str, Any]]:
+    return supabase_knowledge()
 
 
 def seed() -> int:
