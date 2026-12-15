@@ -24,10 +24,9 @@ mengenai Auth, User-Account Dashboard, Journey Lab SQL, dan RAG juga tersedia di
   pengguna yang belum login.
 - Sub-menu akun pada navbar: **Dashboard Belajar**, **Journey Lab & Radar**,
   **Poin Belajar**, **Keamanan & 2FA**, dan **Sign Out**.
-- Halaman `/login`, `/register`, dan `/forgot-password` merender `SiteHeader`
-  melalui `AuthPage` (`src/app/components/auth/auth-ui.tsx`) sehingga navigasi
-  konsisten antara situs publik dan area autentikasi, plus tautan **Kembali ke
-  Proyek Utama**.
+- Halaman `/login`, `/register`, dan `/forgot-password` berada di route group
+  `src/app/(auth)/` dengan layout autentikasi bersih tanpa navigasi utama,
+  serta tautan **Kembali ke Beranda**.
 
 ### 1a. Promo Popup (`src/app/components/promo-popup.tsx`)
 
@@ -47,8 +46,8 @@ mengenai Auth, User-Account Dashboard, Journey Lab SQL, dan RAG juga tersedia di
 ### 2. Autentikasi & Proteksi Rute
 
 - Frontend memakai `@supabase/ssr` (`src/lib/supabase/client.ts`,
-  `server.ts`). Login mendukung Email/Password dan OAuth
-  Google/Facebook/GitHub; pendaftaran mengirim email konfirmasi; lupa-password
+  `server.ts`). Login mendukung Email/Password dan masuk pihak ketiga
+  Google serta SSO; pendaftaran mengirim email konfirmasi; lupa-password
   memakai tautan pemulihan ke `/login`.
 - `src/proxy.ts` + `src/lib/supabase/middleware.ts` menjaga rute `/dashboard/*`
   dengan `supabase.auth.getClaims()`. Pengguna tanpa sesi diarahkan ke
@@ -113,6 +112,10 @@ Dashboard dipisahkan dari layout publik dan dibangun atas tiga pilar:
 - Proteksi sesi rute `/dashboard/*` dijalankan di `src/proxy.ts` (via
   `src/lib/supabase/middleware.ts`) dan diverifikasi ulang di
   `src/app/dashboard/layout.tsx`.
+- Halaman autentikasi berada di route group `src/app/(auth)/` dengan layout
+  khusus tanpa navigasi utama. Pengguna dengan sesi aktif yang membuka
+  `/login`, `/register`, atau `/forgot-password` diarahkan kembali ke proyek
+  utama atau ke tujuan `next` yang aman.
 
 ## Peta Rute Dashboard
 
