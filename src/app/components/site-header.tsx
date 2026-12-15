@@ -7,7 +7,6 @@ import {
   Compass,
   KeyRound,
   LayoutDashboard,
-  LogIn,
   LogOut,
   Menu,
   ShieldCheck,
@@ -400,17 +399,7 @@ export default function SiteHeader() {
                   </button>
                 </div>
               </div>
-            ) : (
-              <a
-                className="nav-direct-link nav-auth-link"
-                href="/login"
-                aria-current={pathname === '/login' ? 'page' : undefined}
-                onClick={closeNavigation}
-              >
-                <LogIn size={15} aria-hidden="true" />
-                <span>Masuk</span>
-              </a>
-            )}
+            ) : null}
             <a
               className="button button-small button-primary nav-cta magnetic-cta"
               href={resolveHref('#konsultasi')}
