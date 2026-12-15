@@ -89,7 +89,7 @@ export default function AuthForgotPasswordForm() {
   return (
     <AuthPage
       title="Lupa kata sandi?"
-      description="Masukkan email akun Anda untuk menerima tautan reset. Jika Anda masuk dengan Google, Facebook, atau GitHub, atur kata sandi melalui layanan tersebut."
+      description="Silakan masukan alamat email Anda dan periksa kotak masuk atau folder spam untuk tautan reset kata sandi."
       footer={
         <>
           Ingat kata sandi Anda?{" "}
