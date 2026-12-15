@@ -168,7 +168,7 @@ export default function AuthRegisterForm() {
             city: normalizedCity,
             agree_terms: acceptedTerms,
           },
-          emailRedirectTo: `${window.location.origin}/login`,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
         },
       });
 
@@ -181,7 +181,7 @@ export default function AuthRegisterForm() {
 
       setPassword("");
       setPasswordConfirmation("");
-      router.replace("/login?registered=1");
+      router.replace(`/verify-email?email=${encodeURIComponent(normalizedEmail)}`);
       return;
     } catch (error) {
       setFeedback({
