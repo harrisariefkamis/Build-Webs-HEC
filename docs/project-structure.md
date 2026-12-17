@@ -33,6 +33,11 @@ aset, atau dokumentasi.
 │   ├── .env.example
 │   └── requirements.txt
 ├── public/
+│   ├── asset-banner/
+│   │   ├── banner-section-layout-chat-haiya.png    # Banner konsultasi Assistant Haiya Ai
+│   │   ├── banner-section-layout-program.png       # Banner program "Mulai dari 100rb"
+│   │   ├── banner-section-layout-promo.png         # Banner promo "Redeem Voucher"
+│   │   └── banner-section-layout-tutor-online.png  # Banner mentor "Tutor Online"
 │   ├── icon-logo-H.png                  # Maskot Haiya (Dashboard & Floating CS/FAQ)
 │   ├── documents/
 │   │   └── profil-company-haliyora-english-course.pdf
@@ -61,7 +66,9 @@ aset, atau dokumentasi.
 │   │   ├── components/
 │   │   │   ├── auth/                    # Form dan komponen autentikasi (+ SiteHeader)
 │   │   │   ├── dashboard/               # Sidebar, Header, Provider, Radar, & Practice Lab
-│   │   │   ├── cs-chat-widget.tsx       # Floating Maskot CS Chat & FAQ Cepat
+│   │   │   ├── cs-chat-widget.tsx       # Floating Maskot CS Chat & FAQ Cepat (event hec-open-chat)
+│   │   │   ├── section-banner.tsx       # Banner promosi + CTA overlay (program, promo, tutor, chat)
+│   │   │   ├── ugc-arc-carousel.tsx     # Hero video UGC: carousel arc (scroll-snap, drag, play dialog)
 │   │   │   └── site-header.tsx          # Navbar utama (Dashboard, Program & Promo, Auth, badge keranjang)
 │   │   ├── dashboard/                   # Rute terproteksi User-Account Dashboard
 │   │   │   ├── layout.tsx
@@ -133,5 +140,8 @@ aset, atau dokumentasi.
 - Aset publik statis berada di `public/` dan dirujuk melalui path absolut,
   misalnya `/icon-logo-H.png` (maskot Dashboard & Floating CS/FAQ) atau
   `/icon/logo-2-webs-HEC.png` (logo sidebar Dashboard).
+- Banner section landing page berada di `public/asset-banner/` dan dirender
+  oleh `src/app/components/section-banner.tsx` dengan CTA yang terhubung ke
+  WhatsApp, anchor internal, atau event (`hec-open-promo`, `hec-open-chat`).
 - Rute User-Account Dashboard berada di `src/app/dashboard/` dan dipetakan pada
   [`docs/design.md`](./design.md#6-peta-rute-dashboard--integrasi).
