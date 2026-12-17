@@ -8,7 +8,7 @@ mengenai Auth, User-Account Dashboard, Journey Lab SQL, dan RAG juga tersedia di
 
 ## Ringkasan Modul Utama
 
-### 1. Halaman Publik & Navbar (`src/app/components/site-header.tsx`)
+### 1. Halaman Publik & Navbar (`src/app/components/layout/site-header.tsx`)
 
 - Navigasi didefinisikan di `src/data/navigation.ts` dengan urutan menu:
   **Tentang Kami → Program & Promo → Produk HEC → Education Hub →
@@ -29,7 +29,7 @@ mengenai Auth, User-Account Dashboard, Journey Lab SQL, dan RAG juga tersedia di
   `src/app/(auth)/` dengan layout autentikasi bersih tanpa navigasi utama,
   serta tautan **Kembali ke Beranda**.
 
-### 1a. Promo Popup (`src/app/components/promo-popup.tsx`)
+### 1a. Promo Popup (`src/app/components/promo/promo-popup.tsx`)
 
 - Arah visual **glassmorphism teal → putih**: backdrop blur, kartu transparan,
   panel visual gradient teal dengan maskot `/icon-logo-H.png`, dan stiker diskon.
@@ -44,7 +44,7 @@ mengenai Auth, User-Account Dashboard, Journey Lab SQL, dan RAG juga tersedia di
 - Dipasang di landing page dan dapat dipicu manual lewat event `hec-open-promo`
   (tombol **Lihat cara klaim** pada `PromotionPanel`).
 
-### 1b. Banner Section & CTA (`src/app/components/section-banner.tsx`)
+### 1b. Banner Section & CTA (`src/app/components/sections/section-banner.tsx`)
 
 - Komponen `SectionBanner` merender gambar promosi dari `public/asset-banner/`
   sebagai `<article>` dengan rasio aspek tetap (`aspect-ratio`) serta CTA
@@ -66,7 +66,7 @@ mengenai Auth, User-Account Dashboard, Journey Lab SQL, dan RAG juga tersedia di
   `fetchpriority`; teks promo yang sudah menyatu dengan gambar disampaikan
   lewat `alt` yang informatif.
 
-### 1c. Cerita Alumni 3D Curved Gallery (`src/app/components/alumni-gallery.tsx`)
+### 1c. Cerita Alumni 3D Curved Gallery (`src/app/components/sections/alumni-gallery.tsx`)
 
 - Section `#testimoni` tanpa latar belakang maupun bingkai berwarna; hanya
   tipografi dan kartu di atas latar halaman.
@@ -125,7 +125,7 @@ Dashboard dipisahkan dari layout publik dan dibangun atas tiga pilar:
     `record_learning_activity`, dan `redeem_learning_voucher`, dengan fallback
     penyimpanan lokal per pengguna bila skema SQL belum dijalankan.
 
-### 4. Floating CS Chat & FAQ Maskot (`src/app/components/cs-chat-widget.tsx`)
+### 4. Floating CS Chat & FAQ Maskot (`src/app/components/consultation/cs-chat-widget.tsx`)
 
 - Tombol pemicu mengambang di **kanan bawah** memakai maskot
   `public/icon-logo-H.png` beserta gelembung sapaan yang dapat ditutup.
