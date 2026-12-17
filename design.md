@@ -11,13 +11,14 @@ mengenai Auth, User-Account Dashboard, Journey Lab SQL, dan RAG juga tersedia di
 ### 1. Halaman Publik & Navbar (`src/app/components/site-header.tsx`)
 
 - Navigasi didefinisikan di `src/data/navigation.ts` dengan urutan menu:
-  **Dashboard → Tentang Kami → Program & Promo → Produk HEC → Education Hub →
-  Cerita Alumni → Blog → Konsultasi Sekarang**.
+  **Tentang Kami → Program & Promo → Produk HEC → Education Hub →
+  Cerita Alumni → Blog**, lalu di sisi kanan **Dashboard → Konsultasi Sekarang**.
 - **Program** dan **Promo** digabung menjadi satu dropdown **Program & Promo**
   berisi **Class Reguler**, **Class Privat**, **Paket Belajar**,
   **Paket bulanan**, dan **Paket tahunan**.
-- **Dashboard** (`/dashboard`) tampil sebagai tautan pertama untuk membuka ruang
-  belajar online yang terpisah dari halaman publik.
+- **Dashboard** (`/dashboard`) berada di sisi kanan navbar (`.nav-dashboard-link`
+  dengan `margin-left: auto`) dan memakai gaya tombol yang sama dengan CTA
+  **Konsultasi Sekarang** (`button button-small button-primary nav-cta`).
 - Sisi kanan navbar/header menampilkan **Akun** (nama user) dan **icon
   keranjang** dengan badge jumlah item yang membaca `hec-product-cart` dan
   diperbarui melalui event `hec-cart-updated`, serta tombol **Masuk** bagi
@@ -42,6 +43,28 @@ mengenai Auth, User-Account Dashboard, Journey Lab SQL, dan RAG juga tersedia di
   body scroll lock, `aria-live` untuk status salin, dan `prefers-reduced-motion`.
 - Dipasang di landing page dan dapat dipicu manual lewat event `hec-open-promo`
   (tombol **Lihat cara klaim** pada `PromotionPanel`).
+
+### 1b. Banner Section & CTA (`src/app/components/section-banner.tsx`)
+
+- Komponen `SectionBanner` merender gambar promosi dari `public/asset-banner/`
+  sebagai `<article>` dengan rasio aspek tetap (`aspect-ratio`) serta CTA
+  overlay berupa pil (`<a>` untuk navigasi, `<button>` untuk aksi) yang
+  diposisikan dalam persentase mengikuti area kosong pada desain banner.
+- Empat varian dan penempatannya pada landing page (`src/app/page.tsx` &
+  `promotion-panel.tsx`):
+
+  | Varian | Aset | Section | CTA |
+  | --- | --- | --- | --- |
+  | `program` | `banner-section-layout-program.png` | `#program`, di atas `ProgramBrowser` | **Daftar Sekarang** → WhatsApp pendaftaran |
+  | `promo` | `banner-section-layout-promo.png` | `#promo` (`PromotionPanel`) | **Lihat Promo** → event `hec-open-promo` (Promo Popup) |
+  | `tutor` | `banner-section-layout-tutor-online.png` | `#tentang`, di atas blok hero UGC (carousel arc) | **Lihat Program** → `#program` |
+  | `chat` | `banner-section-layout-chat-haiya.png` | `#konsultasi`, di atas form konsultasi | area pil **haiya Ai Konsultasi** → event `hec-open-chat` |
+
+- `CsChatWidget` mendengarkan event `hec-open-chat` sehingga banner Chat Haiya
+  membuka panel **Chat CS** yang sama dengan tombol maskot.
+- Gambar berada di bawah fold, dimuat lazy oleh `next/image` tanpa
+  `fetchpriority`; teks promo yang sudah menyatu dengan gambar disampaikan
+  lewat `alt` yang informatif.
 
 ### 2. Autentikasi & Proteksi Rute
 
