@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import SiteHeader from '@/app/components/site-header';
-import SiteFooter from '@/app/components/site-footer';
-import BlogSection from '@/app/components/blog-section';
+import SiteHeader from '@/app/components/layout/site-header';
+import SiteFooter from '@/app/components/layout/site-footer';
+import BlogSection from '@/app/components/sections/blog-section';
 
 export const metadata: Metadata = {
   title: 'Blog & Tips | Haliyora English Course',
