@@ -7,26 +7,22 @@ import {
   MessageCircle,
   Sparkles,
 } from 'lucide-react';
-import AlumniGallery from './components/alumni-gallery';
-import ContactLinks from './components/contact-links';
-import ConsultationForm from './components/consultation-form';
-import ConsultationAssistant from './components/consultation-assistant';
-import SkillIconGallery from './components/skill-icon-gallery';
-import FaqSection from './components/faq-section';
-import ParticleFieldLoader from './components/particle-field-loader';
-import PageAnimations from './components/page-animations';
-import ProgramBrowser from './components/program-browser';
-import PromotionPanel from './components/promotion-panel';
-import SectionBanner from './components/section-banner';
-import PromoPopup from './components/promo-popup';
-import ProfilCompany from './components/Profil-Company';
-import SiteHeader from './components/site-header';
-import SiteFooter from './components/site-footer';
-import UgcArcCarousel from './components/ugc-arc-carousel';
-import {
-  testimonials,
-  whatsappUrl,
-} from '@/data/site-content';
+import AlumniGallery from './components/sections/alumni-gallery';
+import ContactLinks from './components/layout/contact-links';
+import ConsultationForm from './components/consultation/consultation-form';
+import ConsultationAssistant from './components/consultation/consultation-assistant';
+import SkillIconGallery from './components/sections/skill-icon-gallery';
+import FaqSection from './components/sections/faq-section';
+import PageAnimations from './components/layout/page-animations';
+import ProgramBrowser from './components/sections/program-browser';
+import PromotionPanel from './components/sections/promotion-panel';
+import SectionBanner from './components/sections/section-banner';
+import PromoPopup from './components/promo/promo-popup';
+import ProfilCompany from './components/sections/profile-company';
+import SiteHeader from './components/layout/site-header';
+import SiteFooter from './components/layout/site-footer';
+import UgcArcCarousel from './components/sections/ugc-arc-carousel';
+import { testimonials, whatsappUrl } from '@/data/site-content';
 import programBanner from '../../public/asset-banner/banner-section-layout-program.png';
 import chatBanner from '../../public/asset-banner/banner-section-layout-chat-haiya.png';
 
@@ -154,12 +150,13 @@ export default function Home() {
       <PromoPopup />
       <main className="landing-page">
         <PageAnimations />
+
         <section className="hero-section" id="home">
-          <ParticleFieldLoader />
           <div className="hero-container">
             <div className="hero-copy">
               <span className="eyebrow" data-hero-reveal>
-                
+                <span className="eyebrow-dot" aria-hidden="true" />
+                HALIYORA ENGLISH COURSE
               </span>
               <h1 data-hero-reveal>
                 Mulai dari 100rb
@@ -175,7 +172,9 @@ export default function Home() {
                 </a>
                 <a
                   className="button button-outline"
-                  href={whatsappUrl('Halo Haliyora, saya ingin konsultasi kelas Bahasa Inggris.')}
+                  href={whatsappUrl(
+                    'Halo Haliyora, saya ingin konsultasi kelas Bahasa Inggris.',
+                  )}
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -184,7 +183,9 @@ export default function Home() {
               </div>
               <div className="hero-proof" data-hero-reveal>
                 <div className="proof-avatars" aria-hidden="true">
-                  <span>H</span><span>E</span><span>C</span>
+                  <span>H</span>
+                  <span>E</span>
+                  <span>C</span>
                 </div>
                 <p>
                   <strong>Untuk setiap tahap belajar</strong>
@@ -192,6 +193,7 @@ export default function Home() {
                 </p>
               </div>
             </div>
+
             <div className="hero-visual" data-hero-reveal>
               <div className="hero-collage">
                 {heroImages.map(({ src, alt }, index) => (
@@ -211,13 +213,27 @@ export default function Home() {
                 ))}
               </div>
               <div className="hero-photo-note">
-                <span className="note-icon"><Sparkles size={18} aria-hidden="true" /></span>
-                <span><strong>Coba aja dulu.!</strong><small>Belajar tanpa takut salah</small></span>
+                <span className="note-icon">
+                  <Sparkles size={18} aria-hidden="true" />
+                </span>
+                <span>
+                  <strong>Coba aja dulu!</strong>
+                  <small>Belajar tanpa takut salah</small>
+                </span>
               </div>
-              <span className="hero-sticker" aria-hidden="true">Gabung<br />Hari Ini</span>
-              <span className="hero-sparkle sparkle-one" aria-hidden="true">✳</span>
-              <span className="hero-sparkle sparkle-two" aria-hidden="true">✦</span>
+              <span className="hero-sticker" aria-hidden="true">
+                Gabung
+                <br />
+                Hari Ini
+              </span>
+              <span className="hero-sparkle sparkle-one" aria-hidden="true">
+                ✳
+              </span>
+              <span className="hero-sparkle sparkle-two" aria-hidden="true">
+                ✦
+              </span>
             </div>
+
             <a className="scroll-cue" href="#tentang">
               Kenali Haliyora <ArrowDown size={15} aria-hidden="true" />
             </a>
@@ -255,16 +271,17 @@ export default function Home() {
             <SectionBanner
               variant="tutor"
               src="/asset-banner/banner-section-layout-tutor-online.png"
-              alt="haliyora — belajar dengan cara yang seru didampingi mentor yang berpengalaman dan profesional untuk meraih masa depan"
+              alt="Haliyora — belajar dengan cara yang seru didampingi mentor yang berpengalaman dan profesional untuk meraih masa depan"
               ctaLabel="Lihat Program"
               href="#program"
             />
             <div className="ugc-hero">
               <span className="ugc-badge">
-                <span className="ugc-badge-dot" aria-hidden="true" />                
+                <span className="ugc-badge-dot" aria-hidden="true" />
+                GALERI VIDEO BELAJAR
               </span>
               <h2 className="ugc-title">
-                one Platform. <span>Learn.Speak.</span> Learn English with HEC
+                One platform. <span>Learn. Speak.</span> Learn English with HEC
               </h2>
               <a className="ugc-cta" href="#konsultasi">
                 Konsultasi Sekarang{' '}
@@ -306,7 +323,9 @@ export default function Home() {
                   </ul>
                   <a
                     className={`button ${plan.featured ? 'button-primary' : 'button-outline'}`}
-                    href={whatsappUrl(`Halo Haliyora, saya ingin konsultasi tentang ${plan.name}.`)}
+                    href={whatsappUrl(
+                      `Halo Haliyora, saya ingin konsultasi tentang ${plan.name}.`,
+                    )}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -335,8 +354,13 @@ export default function Home() {
               </div>
               <div className="consultation-card">
                 <div className="consultation-card-heading">
-                  <span className="consultation-avatar haiya-avatar"><Sparkles size={19} aria-hidden="true" /></span>
-                  <span><strong>Haiya · konsultasi HEC</strong><small>Tim kami siap membantu menjawab pertanyaanmu</small></span>
+                  <span className="consultation-avatar haiya-avatar">
+                    <Sparkles size={19} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <strong>Haiya · konsultasi HEC</strong>
+                    <small>Tim kami siap membantu menjawab pertanyaanmu</small>
+                  </span>
                   <span className="online-indicator">WhatsApp</span>
                 </div>
                 <p className="consultation-prompt">
@@ -344,7 +368,9 @@ export default function Home() {
                 </p>
                 <a
                   className="haiya-help-link"
-                  href={whatsappUrl('Halo Haiya, saya ingin bertanya dan berkonsultasi tentang program belajar Haliyora.')}
+                  href={whatsappUrl(
+                    'Halo Haiya, saya ingin bertanya dan berkonsultasi tentang program belajar Haliyora.',
+                  )}
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -376,7 +402,6 @@ export default function Home() {
         <ProfilCompany />
 
         <FaqSection />
-
       </main>
       <SiteFooter />
     </>
