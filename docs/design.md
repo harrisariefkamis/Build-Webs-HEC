@@ -137,10 +137,15 @@ dan dibangun di atas tiga pilar komponen:
 
 | Varian | Aset | Penempatan | Aksi CTA |
 | --- | --- | --- | --- |
-| `program` | `banner-section-layout-program.png` | `#program`, sebelum `ProgramBrowser` | `Daftar Sekarang` → WhatsApp pendaftaran |
-| `promo` | `banner-section-layout-promo.png` | `#promo` di dalam `PromotionPanel` | `Lihat Promo` → event `hec-open-promo` |
-| `tutor` | `banner-section-layout-tutor-online.png` | `#tentang`, sebelum hero UGC carousel arc | `Lihat Program` → `#program` |
-| `chat` | `banner-section-layout-chat-haiya.png` | `#konsultasi`, sebelum `consultation-layout` | Pil `haiya Ai Konsultasi` → event `hec-open-chat` |
+| `program` | `banner-section-layout-program.png` (1200×400, 3:1) | `#program`, sebelum `ProgramBrowser` | `Daftar Sekarang` → WhatsApp pendaftaran |
+| `promo` | `banner-section-layout-promo.png` (1200×300, 4:1) | `#promo` di dalam `PromotionPanel` | `Lihat Promo` → event `hec-open-promo` |
+| `tutor` | `banner-section-layout-tutor-online.png` (1200×300, 4:1) | `#tentang`, sebelum hero UGC carousel arc | `Lihat Program` → `#program` |
+| `chat` | `banner-section-layout-chat-haiya.png` (750×120, 25:4) | `#konsultasi`, sebelum `consultation-layout` | Area klik pil transparan di kanan → event `hec-open-chat` |
+
+- Aset `program` dan `chat` diimpor statis (`import ... from '../../public/asset-banner/...png'`)
+  sehingga URL aset ber-hash `/_next/static/media/...` otomatis berubah saat
+  gambar diganti — tidak perlu query versi manual dan cache lama tidak dipakai.
+  Konsekuensinya `SectionBanner` menerima `src: string | StaticImageData`.
 
 - Event `hec-open-chat` didengarkan oleh `CsChatWidget`
   (`src/app/components/cs-chat-widget.tsx`) sehingga banner Chat Haiya membuka
