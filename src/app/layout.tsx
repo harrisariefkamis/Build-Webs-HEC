@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import CsChatWidget from '@/app/components/cs-chat-widget';
+import CsChatWidget from '@/app/components/consultation/cs-chat-widget';
 import './globals.css';
 
 export const metadata: Metadata = {
