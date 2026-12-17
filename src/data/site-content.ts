@@ -218,6 +218,5 @@ export const testimonials = [
 export const consultationTopics = [
   'Rekomendasi program usia',
   'Info promo HEC52',
-  'Cabang atau online',
   'Program Pare 3 bulan',
 ];
