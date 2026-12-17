@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import ProgramSubpage from '@/app/components/program-subpage';
 import SiteHeader from '@/app/components/site-header';
+import SiteFooter from '@/app/components/site-footer';
 import { programs } from '@/data/site-content';
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function RegularClassPage() {
         description="Pilih program General English atau persiapan ujian sesuai usia, level, dan tujuan belajar. Tanyakan jadwal serta ketersediaan kelas kepada tim Haliyora."
         programs={regularPrograms}
       />
+      <SiteFooter anchorPrefix="/" />
     </>
   );
 }
