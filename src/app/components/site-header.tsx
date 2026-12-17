@@ -274,7 +274,6 @@ export default function SiteHeader() {
                         onClick={closeNavigation}
                       >
                         <span>{subitem.label}</span>
-                        <small>{subitem.description}</small>
                       </a>
                     ))}
                   </div>
