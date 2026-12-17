@@ -152,7 +152,46 @@ dan dibangun di atas tiga pilar komponen:
 - Detail token dan pola aksesibilitasnya terdapat di
   [`design-system.md`](./design-system.md#pola-banner-section).
 
-## 8. Notes: buat proyek build-webs-HEC
+## 8. Cerita Alumni — 3D Curved Gallery (`/testimoni`, `src/app/components/alumni-gallery.tsx`)
+
+- Section `#testimoni` di landing page **tanpa latar belakang khusus dan tanpa
+  bingkai berwarna** — hanya tipografi dan kartu di atas latar halaman.
+- Isi section dirender oleh komponen client `AlumniGallery` (`alumni-gallery.tsx`)
+  yang menerima data `testimonials` dari `src/data/site-content.ts` (kini
+  dilengkapi `image` dan `imageAlt` dari `public/tutor-image/`).
+- Header: badge pil **Cerita Alumni**, judul utama tebal
+  **Cerita alumni program intensif Pare.** (font-weight 800, aksen gradasi
+  toska), dan tombol CTA **Lihat Detail** berwarna biru toska yang membuka
+  dialog detail untuk kartu aktif.
+- Galeri memakai pola **3D Curved Gallery · Card Fan**: semua kartu gambar
+  pendek (`aspect-ratio: 3 / 4`, sudut membulat) diposisikan absolut di tengah
+  stage (`perspective: 1400px`) dan dikipas dari titik pivot di bawah kartu
+  (`transform-origin: 50% 118%`). Posisi aktif berupa angka kontinu; tiap kartu
+  ditransformasi dari `offset = index - position` menjadi `rotateZ` (kipas),
+  `rotateY` (lengkung 3D), `translateX` (`--fan-spread`), `translateY`
+  (`--fan-drop`), `scale`, `opacity`, dan `z-index`, dengan transisi CSS 520ms
+  `cubic-bezier(0.22, 0.9, 0.24, 1)`. Kartu yang jauh (> 1.5 langkah)
+  disembunyikan dari urutan fokus/`aria-hidden`. Posisi awal berada di kartu
+  tengah agar kipas simetris.
+- Interaksi: drag horizontal (pointer events untuk mouse & sentuh,
+  `touch-action: pan-y`, pointer capture setelah gerakan ≥ 6px) menggeser
+  kipas secara kontinu lalu snap ke kartu terdekat; tombol panah melingkar
+  prev/next (nonaktif di ujung), penanda slide dengan `aria-current`, tombol pil
+  lingkaran **Geser untuk jelajah** (kembali ke kartu pertama setelah kartu
+  terakhir), serta keyboard `ArrowLeft`/`ArrowRight`/`Home`/`End` pada stage.
+  Klik yang terjadi tepat setelah drag diabaikan lewat `onClickCapture`.
+- Setiap kartu memiliki tombol lingkaran mengambang (`.alumni-float-play`,
+  gradasi toska, animasi float lembut) untuk membuka detail cerita.
+- Dialog detail (`<dialog class="alumni-dialog">`, `showModal()`) menampilkan
+  gambar, rating bintang, nama, detail program, kutipan lengkap, avatar inisial,
+  dan CTA **Konsultasi Sekarang** (`#konsultasi`); ditutup lewat tombol silang,
+  `Esc`, atau klik backdrop; `::backdrop` diberi blur gelap toska.
+- Aksesibilitas & gerak: `role="region"` + `aria-roledescription="carousel"`,
+  `role="status" aria-live="polite"` untuk kartu aktif, `:focus-visible` di
+  semua kontrol, serta `prefers-reduced-motion: reduce` mematikan transisi
+  kartu, animasi float, dan animasi dialog (kipas tetap tampil statis).
+
+## 9. Notes: buat proyek build-webs-HEC
 
 - Dibagian /src/components/src\app\components\ParticleField.tsx src\app\components\particle-field-loader.tsx tidak dijalankan atau di matikan.
   karena masih menggunakan design-UI-UX bersih dari modern-web-guidance
