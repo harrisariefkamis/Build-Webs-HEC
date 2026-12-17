@@ -81,7 +81,7 @@ export default function ProfilCompany() {
     >
       <div className="section-container">
         <div className="mx-auto mb-9 max-w-3xl text-center md:mb-12">
-          <span className="eyebrow eyebrow-dark">PROFIL COMPANY</span>
+          <span className="eyebrow eyebrow-dark"></span>
           <h2
             className="mt-3 text-balance font-[Inter] text-3xl font-extrabold leading-tight tracking-tight text-[var(--color-indigo)] sm:text-4xl"
             id="profile-company-title"
