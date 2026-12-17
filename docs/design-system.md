@@ -1,4 +1,4 @@
-# Design System Haliyora English Course
+﻿# Design System Haliyora English Course
 
 Panduan ini mendokumentasikan fondasi visual dan pola UI yang digunakan
 website Haliyora English Course (HEC). Implementasi styling berada di
@@ -66,23 +66,23 @@ Komponen halaman yang tersedia meliputi:
 
 | Komponen | Tanggung jawab |
 | --- | --- |
-| `site-header.tsx` | Announcement, navigasi, dropdown Promo (+Paket Belajar), Dashboard, & status akun |
-| `site-footer.tsx` | Footer utama (sosial, tautan jelajah/program/kontak, copyright); prop `anchorPrefix` untuk halaman sub-menu |
-| `section-banner.tsx` | Banner promosi + CTA overlay (varian `program`, `promo`, `tutor`, `chat`) dari `public/asset-banner/` |
-| `program-browser.tsx` | Tab kategori dan kartu program |
-| `promotion-panel.tsx` | Informasi promo |
-| `consultation-form.tsx` | Pilihan topik konsultasi |
-| `faq-section.tsx` | Pertanyaan umum |
-| `contact-links.tsx` | Tautan kontak dan sosial |
-| `Profil-Company.tsx` | Profil perusahaan |
-| `ugc-arc-carousel.tsx` | Carousel video UGC melengkung (scroll-snap native + efek arc 3D, tombol play, dialog video tutor) |
-| `alumni-gallery.tsx` | Cerita Alumni 3D curved gallery (Card Fan): kartu gambar pendek mengipas, lingkaran play mengambang, CTA toska **Lihat Detail**, dialog detail |
-| `blog-section.tsx` | Grid artikel untuk halaman `/blog` (tidak lagi dirender di landing page) |
-| `page-animations.tsx` | Animasi halaman dengan GSAP |
-| `cs-chat-widget.tsx` | Floating maskot `/icon-logo-H.png`, gelembung sapaan, Chat CS & FAQ Cepat |
+| `layout/site-header.tsx` | Announcement, navigasi, dropdown Promo (+Paket Belajar), Dashboard, & status akun |
+| `layout/site-footer.tsx` | Footer utama (sosial, tautan jelajah/program/kontak, copyright); prop `anchorPrefix` untuk halaman sub-menu |
+| `sections/section-banner.tsx` | Banner promosi + CTA overlay (varian `program`, `promo`, `tutor`, `chat`) dari `public/asset-banner/` |
+| `sections/program-browser.tsx` | Tab kategori dan kartu program |
+| `sections/promotion-panel.tsx` | Informasi promo |
+| `consultation/consultation-form.tsx` | Pilihan topik konsultasi |
+| `sections/faq-section.tsx` | Pertanyaan umum |
+| `layout/contact-links.tsx` | Tautan kontak dan sosial |
+| `sections/profile-company.tsx` | Profil perusahaan |
+| `sections/ugc-arc-carousel.tsx` | Carousel video UGC melengkung (scroll-snap native + efek arc 3D, tombol play, dialog video tutor) |
+| `sections/alumni-gallery.tsx` | Cerita Alumni 3D curved gallery (Card Fan): kartu gambar pendek mengipas, lingkaran play mengambang, CTA toska **Lihat Detail**, dialog detail |
+| `sections/blog-section.tsx` | Grid artikel untuk halaman `/blog` (tidak lagi dirender di landing page) |
+| `layout/page-animations.tsx` | Animasi halaman dengan GSAP |
+| `consultation/cs-chat-widget.tsx` | Floating maskot `/icon-logo-H.png`, gelembung sapaan, Chat CS & FAQ Cepat |
 | `dashboard/dashboard-sidebar.tsx` | Navigasi vertikal kiri Dashboard (logo `/icon/logo-2-webs-HEC.png`) |
 | `dashboard/dashboard-header.tsx` | Header kanan atas Dashboard (Keranjang, Poin Belajar, Akun, Sign Out) |
-| `dashboard/skill-module-radar.tsx` | Grafik Radar 4 skill (Speaking, Reading, Writing, Listening · L1–L5) |
+| `dashboard/skill-module-radar.tsx` | Grafik Radar 4 skill (Speaking, Reading, Writing, Listening Â· L1â€“L5) |
 | `dashboard/skill-practice-lab.tsx` | Komponen praktik interaktif Speaking, Reading, Writing, Listening, & Practice |
 
 Pertahankan ID bagian yang dipakai oleh tautan internal saat mengubah urutan
@@ -90,7 +90,7 @@ atau nama bagian halaman.
 
 ### Pola banner section
 
-Banner promosi memakai `src/app/components/section-banner.tsx` dengan aset di
+Banner promosi memakai `src/app/components/sections/section-banner.tsx` dengan aset di
 `public/asset-banner/` dan styling di `globals.css` (blok `.section-banner`).
 
 - Wadah memakai `aspect-ratio` sesuai rasio gambar asli (3:1 untuk `program`,
@@ -101,8 +101,8 @@ Banner promosi memakai `src/app/components/section-banner.tsx` dengan aset di
   sejajar dengan area kosong desain saat ukuran berubah. Varian `chat`
   memakai area transparan di atas pil yang sudah menyatu dengan gambar
   (label aksesibel lewat teks tersembunyi).
-- Rasio aset: `program` 1200×400 (3:1), `promo`/`tutor` 1200×300 (4:1),
-  `chat` 750×120 (25:4); wadah `aspect-ratio` mengikuti rasio tersebut agar
+- Rasio aset: `program` 1200Ã—400 (3:1), `promo`/`tutor` 1200Ã—300 (4:1),
+  `chat` 750Ã—120 (25:4); wadah `aspect-ratio` mengikuti rasio tersebut agar
   gambar `fill` tidak terpotong. `program` dan `chat` diimpor statis (bukan
   string path) sehingga URL media ber-hash otomatis saat aset diganti.
 - CTA dapat berupa tautan (`href`, misalnya WhatsApp atau anchor `#program`)
@@ -129,12 +129,12 @@ Banner promosi memakai `src/app/components/section-banner.tsx` dengan aset di
   pil "Geser untuk jelajah", tombol play pada tiap kartu yang membuka `<dialog>`
   video (`/tutor-image/tutor-online-hec.mp4`), status `role="status"`
   `aria-live="polite"` yang diumumkan setelah scroll berhenti, serta dukungan
-  drag mouse (`pointer events` → `scrollLeft`).
+  drag mouse (`pointer events` â†’ `scrollLeft`).
 - Kartu vertikal `aspect-ratio: 9 / 14` memakai `next/image` `fill` dengan
   `sizes` dan `quality 75`; seluruh gambar berada di bawah fold (tanpa
   `fetchpriority`).
 
-### Pola Cerita Alumni — 3D curved gallery (Card Fan)
+### Pola Cerita Alumni â€” 3D curved gallery (Card Fan)
 
 - Section `#testimoni` (`.alumni-gallery-section`) **tanpa latar belakang dan
   tanpa bingkai berwarna**; konten diletakkan langsung di atas latar halaman.
@@ -151,7 +151,7 @@ Banner promosi memakai `src/app/components/section-banner.tsx` dengan aset di
   `translateY(|offset| * var(--fan-drop))`, `rotate(offset * 16deg)`,
   `rotateY(offset * -10deg)`, `scale`, `opacity`, dan `z-index`; transisi CSS
   520ms `cubic-bezier(0.22, 0.9, 0.24, 1)`. `--fan-spread` dan
-  `--fan-drop` diatur via media query (ponsel vs ≥ 761px).
+  `--fan-drop` diatur via media query (ponsel vs â‰¥ 761px).
 - Kartu gambar pendek `aspect-ratio: 3 / 4` (`next/image` `fill`, `sizes`
   `(max-width: 760px) 54vw, 232px`) memuat overlay nama/detail dan tombol
   lingkaran mengambang `.alumni-float-play` (gradasi toska, animasi float hanya
@@ -173,7 +173,7 @@ Banner promosi memakai `src/app/components/section-banner.tsx` dengan aset di
 
 - Periksa layout di ponsel, tablet, dan desktop; pastikan konten tetap terbaca
   dan tidak menyebabkan scroll horizontal.
-- Sediakan target sentuh yang nyaman, idealnya minimal 44 × 44 piksel.
+- Sediakan target sentuh yang nyaman, idealnya minimal 44 Ã— 44 piksel.
 - Semua kontrol harus dapat digunakan dengan keyboard dan mempunyai indikator
   `:focus-visible` yang jelas.
 - Gunakan label yang terlihat atau nama aksesibel untuk kontrol, serta atribut
@@ -187,7 +187,7 @@ Banner promosi memakai `src/app/components/section-banner.tsx` dengan aset di
 
 ## Gerak dan animasi
 
-Animasi GSAP halaman berada di `src/app/components/page-animations.tsx`.
+Animasi GSAP halaman berada di `src/app/components/layout/page-animations.tsx`.
 Implementasi menggunakan `gsap.context()`, `ScrollTrigger`, dan kondisi media.
 
 - Batasi gerak untuk memperjelas hierarki; prioritaskan `opacity` dan
@@ -207,8 +207,8 @@ Implementasi menggunakan `gsap.context()`, `ScrollTrigger`, dan kondisi media.
 - Aset lokal disimpan di `public/`; logo dan ikon berada di `public/icon/`,
   sedangkan sebagian foto editorial berada di `public/images/`.
 - Gunakan Lucide React untuk ikon antarmuka yang konsisten.
-- Particle dan elemen 3D pada `ParticleField.tsx`, `Icon3D.tsx`, dan
-  `Icon3DGallery.tsx` bersifat dekoratif. Jaga kompleksitasnya, jangan
+- `ParticleField` sudah dinonaktifkan (dihapus dari landing page). Elemen 3D
+  pada `icons/icon-3d.tsx` dan `icons/icon-3d-gallery.tsx` bersifat dekoratif. Jaga kompleksitasnya, jangan
   menghalangi konten, dan sediakan perilaku yang tetap baik saat gerak dikurangi
   atau WebGL tidak tersedia.
 
@@ -234,3 +234,5 @@ Implementasi menggunakan `gsap.context()`, `ScrollTrigger`, dan kondisi media.
 - Uji menu, dropdown, tab, FAQ, dan tautan konsultasi dengan mouse serta keyboard.
 - Periksa layout mobile dan desktop, fokus keyboard, kontras, dan reduced motion.
 - Pastikan gambar, kontak, harga, promo, serta konten yang ditampilkan sudah benar.
+
+
