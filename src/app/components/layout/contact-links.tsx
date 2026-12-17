@@ -45,10 +45,10 @@ export default function ContactLinks() {
     >
       <div className="contact-links-inner">
         <div className="contact-links-copy">
-          <span className="contact-links-eyebrow">KAMI SIAP MEMBANTU</span>
-          <h2 id="contact-links-title">Hubungi &amp; ikuti Haliyora</h2>
+          <span className="contact-links-eyebrow"></span>
+          <h2 id="contact-links-title">Hubungi kami &amp; Kolaborasi</h2>
           <p>
-            Pilih kanal yang paling nyaman untuk bertanya tentang kelas, jadwal,
+            Pilih cara yang paling nyaman untuk bertanya tentang kelas, jadwal, Produk,
             dan pendaftaran.
           </p>
 
@@ -92,8 +92,8 @@ export default function ContactLinks() {
               <MapPin size={18} />
             </span>
             <div>
-              <h3>Kunjungi lokasi kami</h3>
-              <p>haliyora center</p>
+              <h3>Haliyora Center</h3>
+            
             </div>
           </div>
 
@@ -111,7 +111,7 @@ export default function ContactLinks() {
             target="_blank"
             rel="noreferrer"
           >
-            Buka petunjuk arah <ExternalLink size={14} />
+            Buka di Maps peta <ExternalLink size={14} />
           </a>
         </div>
       </div>
