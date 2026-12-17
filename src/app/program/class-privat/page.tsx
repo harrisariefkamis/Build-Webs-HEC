@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import ProgramSubpage from '@/app/components/program-subpage';
 import SiteHeader from '@/app/components/site-header';
+import SiteFooter from '@/app/components/site-footer';
 import { programs } from '@/data/site-content';
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function PrivateClassPage() {
         description="Program privat dan pelatihan untuk kebutuhan personal maupun tim. Materi, jadwal, dan ketersediaan dapat dikonsultasikan terlebih dahulu."
         programs={privatePrograms}
       />
+      <SiteFooter anchorPrefix="/" />
     </>
   );
 }
