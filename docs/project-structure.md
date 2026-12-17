@@ -258,7 +258,7 @@ halaman, komponen, data, aset, atau dokumentasi.
 └── tsconfig.json
 ```
 
-> Terakhir disinkronkan otomatis oleh `npm run docs:sync` pada 2026-12-17T13:08:57.046Z.
+> Terakhir disinkronkan otomatis oleh `npm run docs:sync` pada 2026-12-17T13:30:31.462Z.
 <!-- AUTO:STRUCTURE:END -->
 
 ## Aturan penempatan file
