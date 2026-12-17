@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import SiteHeader from '@/app/components/site-header';
+import SiteFooter from '@/app/components/site-footer';
 import { companyProfile } from '@/data/company-profile';
 
 export const metadata: Metadata = {
@@ -59,6 +60,7 @@ export default function TeamworkPage() {
           </a>
         </section>
       </main>
+      <SiteFooter anchorPrefix="/" />
     </>
   );
 }
