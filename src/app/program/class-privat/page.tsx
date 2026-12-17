@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import ProgramSubpage from '@/app/components/program-subpage';
-import SiteHeader from '@/app/components/site-header';
-import SiteFooter from '@/app/components/site-footer';
+import ProgramSubpage from '@/app/components/program/program-subpage';
+import SiteHeader from '@/app/components/layout/site-header';
+import SiteFooter from '@/app/components/layout/site-footer';
 import { programs } from '@/data/site-content';
 
 export const metadata: Metadata = {
