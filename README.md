@@ -15,21 +15,21 @@ sebagai microservice Python.
 - **Landing Page & Program HEC**: Program Bahasa Inggris anak, remaja, dewasa,
   persiapan ujian (IELTS/TOEFL/TOEIC), privat, dan korporat; profil perusahaan,
   tutor, promo, testimoni, FAQ, Education Hub, dan konsultasi WhatsApp.
-- **Banner Section + CTA (`src/app/components/section-banner.tsx`)**: empat
+- **Banner Section + CTA (`src/app/components/sections/section-banner.tsx`)**: empat
   banner promosi dari `public/asset-banner/` dengan tombol CTA yang langsung
   terhubung — banner **Program** (`Daftar Sekarang` → WhatsApp), banner **Promo**
   (`Lihat Promo` → event `hec-open-promo`), banner **Tutor Online**
   (`Lihat Program` → `#program`), dan banner **Chat Haiya** (area pil
   `haiya Ai Konsultasi` → event `hec-open-chat` yang membuka floating CS Chat
   Widget).
-- **Hero Video UGC + Carousel Arc (`src/app/components/ugc-arc-carousel.tsx`)**:
+- **Hero Video UGC + Carousel Arc (`src/app/components/sections/ugc-arc-carousel.tsx`)**:
   section `#tentang` menampilkan blok hero bergradasi biru toska dengan bingkai
   gradasi kuning hangat, badge pil, judul **Pikat Audiens dengan Video
   Memukau**, CTA toska, dan deretan kartu video vertikal UGC (tutor, speaking,
   online & tatap muka, semua usia, modul interaktif, target terarah, aktivitas
   luar ruang) dengan efek arc 3D, scroll-snap, drag, penanda slide, dan dialog
   video tutor.
-- **Navbar terintegrasi (`src/app/components/site-header.tsx`)**:
+- **Navbar terintegrasi (`src/app/components/layout/site-header.tsx`)**:
   - Urutan menu: **Tentang Kami**, **Program & Promo**, **Produk HEC**,
     **Education Hub**, **Cerita Alumni**, **Blog**, lalu di sisi kanan
     **Dashboard** dan CTA **Konsultasi Sekarang**.
@@ -45,7 +45,7 @@ sebagai microservice Python.
     via event `hec-cart-updated`. Dropdown akun berisi **Poin Belajar / Skor
     Point**, **Autentikasi 2FA**, **Keamanan Akun**, **Ganti Password**,
     **FAQ**, dan **Sign Out**.
-- **Promo Popup glassmorphism (`src/app/components/promo-popup.tsx`)**:
+- **Promo Popup glassmorphism (`src/app/components/promo/promo-popup.tsx`)**:
   muncul otomatis setelah ±5 detik atau scroll 45% (sekali per pengunjung via
   `hec-promo-dismissed` / `hec-promo-claimed`), mendukung Esc, klik backdrop,
   scroll lock, focus trap, form klaim, kode voucher **HEC52** dengan tombol
@@ -137,28 +137,32 @@ dari website publik.
 ├── docs/                                # Panduan, arsitektur, & SQL Supabase
 │   ├── deployment-vercel.md             # Panduan deployment & environment
 │   ├── design-system.md                 # Token visual, tipografi, & pola UI
-│   ├── design.md                        # Arsitektur auth, dashboard, katalog, & RAG
-│   ├── project-structure.md             # Rincian struktur direktori proyek
-│   ├── supabase-products.sql            # Skema & seed katalog Produk HEC
-│   ├── supabase-profiles.sql            # Skema & trigger profil pengguna
-│   ├── supabase-rag-knowledge.sql       # Tabel pgvector & RPC match_hec_knowledge
-│   └── supabase-user-dashboard.sql      # Tracking Journey Lab, Skill Radar, Poin & Voucher
+│   ├── design.md                        # Arsitektur sistem + inventaris otomatis
+│   ├── project-structure.md             # Struktur direktori (auto-sync)
+│   └── supabase-*.sql                   # Skema products, profiles, dashboard, & RAG
 ├── public/                              # Aset statis publik
-│   ├── asset-banner/                    # Banner section landing (program, promo, tutor, chat Haiya)
-│   ├── icon/logo-2-webs-HEC.png         # Logo HEC untuk sidebar dashboard
-│   ├── icon-logo-H.png                  # Maskot Haiya (Dashboard & Floating CS/FAQ)
+│   ├── asset-banner/                    # Banner section landing
+│   ├── icon/                            # Logo HEC & ikon dashboard
+│   ├── icon-logo-H.png                  # Maskot Haiya
 │   └── produk/, images/, tutor-image/   # Aset katalog, profil, dan kelas
 ├── rag-service/                         # Backend microservice Python (Flask + LangGraph)
-└── src/
-    ├── app/
-    │   ├── api/                         # Route API Next.js (/api/cs-chat, /api/produk-hec, /api/auth)
-    │   ├── components/                  # SiteHeader, SectionBanner, CsChatWidget, Auth UI, & Dashboard shell
-    │   ├── dashboard/                   # Rute terproteksi User-Account Dashboard
-    │   ├── login/, register/, forgot-password/
-    │   └── produk-hec/katalog/
-    ├── data/                            # Konten program, navigasi, produk, & modul belajar
-    ├── lib/supabase/                    # Client browser/server, config, & helper proxy
-    └── proxy.ts                         # Next.js 16 Proxy penjaga autentikasi /dashboard/*
+│   ├── app/                             # db/, graph/, memory/, routes/, config.py, main.py
+│   ├── scripts/                         # Seed knowledge base
+│   └── tests/                           # Unit test layanan RAG
+├── scripts/
+│   └── sync-docs.mjs                    # Sinkronisasi otomatis docs/design.md & project-structure.md
+├── src/
+│   ├── app/
+│   │   ├── api/                         # Route API Next.js (/api/cs-chat, /api/produk-hec, /api/auth)
+│   │   ├── components/                  # Komponen per fitur: layout, navbar, sections, consultation,
+│   │   │                                #   promo, products, program, legal, icons, auth, dashboard
+│   │   ├── dashboard/                   # Rute terproteksi User-Account Dashboard
+│   │   ├── (auth)/                      # login, register, forgot-password
+│   │   └── ...                          # Rute halaman publik lainnya
+│   ├── data/                            # Konten program, navigasi, produk, & modul belajar
+│   ├── lib/supabase/                    # Client browser/server, config, & helper proxy
+│   ├── types/                           # Tipe TypeScript bersama
+│   └── proxy.ts                         # Next.js 16 Proxy penjaga autentikasi /dashboard/*
 ```
 
 Rincian direktori lengkap: [`docs/project-structure.md`](./docs/project-structure.md).
