@@ -35,19 +35,17 @@ export default function PageAnimations() {
             });
           }
 
-          const featureCards =
-            root.querySelectorAll<HTMLElement>('.feature-card');
-          if (featureCards.length) {
-            gsap.from(featureCards, {
-              y: 28,
+          const ugcHero = root.querySelector<HTMLElement>('.ugc-hero');
+          if (ugcHero) {
+            gsap.from(ugcHero, {
+              y: 36,
               opacity: 0,
-              duration: 0.7,
-              stagger: 0.12,
+              duration: 0.8,
               ease: 'power3.out',
               clearProps: 'transform,opacity',
               scrollTrigger: {
-                trigger: '.bento-section',
-                start: 'top 78%',
+                trigger: '.strength-section',
+                start: 'top 75%',
                 once: true,
               },
             });
@@ -61,36 +59,6 @@ export default function PageAnimations() {
               onEnter: () => header.classList.add('is-scrolled'),
               onLeaveBack: () => header.classList.remove('is-scrolled'),
             });
-          }
-
-          const showcase = root.querySelector<HTMLElement>('.showcase-section');
-          const viewport = root.querySelector<HTMLElement>(
-            '.showcase-viewport',
-          );
-          const track = root.querySelector<HTMLElement>('.showcase-track');
-
-          if (
-            conditions.desktop &&
-            showcase &&
-            viewport &&
-            track &&
-            track.scrollWidth > viewport.clientWidth
-          ) {
-            gsap.to(track, {
-              x: () => -(track.scrollWidth - viewport.clientWidth),
-              ease: 'none',
-              scrollTrigger: {
-                trigger: showcase,
-                pin: true,
-                scrub: 1,
-                start: 'top top',
-                end: () =>
-                  `+=${track.scrollWidth - viewport.clientWidth}`,
-                invalidateOnRefresh: true,
-                anticipatePin: 1,
-              },
-            });
-            gsap.set(viewport, { overflow: 'hidden' });
           }
 
           const magneticButtons = Array.from(
