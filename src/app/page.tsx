@@ -205,26 +205,6 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-              <div className="hero-photo-note">
-                <span className="note-icon">
-                  <Sparkles size={18} aria-hidden="true" />
-                </span>
-                <span>
-                  <strong>Coba aja dulu!</strong>
-                  <small>Belajar tanpa takut salah</small>
-                </span>
-              </div>
-              <span className="hero-sticker" aria-hidden="true">
-                Gabung
-                <br />
-                Hari Ini
-              </span>
-              <span className="hero-sparkle sparkle-one" aria-hidden="true">
-                ✳
-              </span>
-              <span className="hero-sparkle sparkle-two" aria-hidden="true">
-                ✦
-              </span>
             </div>
 
             <a className="scroll-cue" href="#tentang">
@@ -264,7 +244,7 @@ export default function Home() {
             <SectionBanner
               variant="tutor"
               src="/asset-banner/banner-section-layout-tutor-online.png"
-              alt="Haliyora — belajar dengan cara yang seru didampingi mentor yang berpengalaman dan profesional untuk meraih masa depan"
+              alt="Haliyora belajar dengan cara yang seru didampingi mentor yang berpengalaman dan profesional untuk meraih masa depan"
               ctaLabel="Lihat Program"
               href="#program"
             />
