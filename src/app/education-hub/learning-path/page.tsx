@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { learningPathItems } from '@/data/education-hub';
 import { HubItemCard, SiteHeader } from '@/app/components/navbar';
+import SiteFooter from '@/app/components/site-footer';
 
 export const metadata: Metadata = {
   title: 'Learning Path | Education Hub',
@@ -59,6 +60,7 @@ export default function LearningPathPage() {
           </a>
         </section>
       </main>
+      <SiteFooter anchorPrefix="/" />
     </>
   );
 }
