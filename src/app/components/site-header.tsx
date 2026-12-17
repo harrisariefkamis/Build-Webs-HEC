@@ -210,15 +210,6 @@ export default function SiteHeader() {
               }
             }}
           >
-            <a
-              className="nav-direct-link nav-dashboard-link"
-              href="/dashboard"
-              aria-current={pathname.startsWith('/dashboard') ? 'page' : undefined}
-              onClick={closeNavigation}
-            >
-              <LayoutDashboard size={15} aria-hidden="true" />
-              <span>Dashboard</span>
-            </a>
             {navigation.map((item) => {
               const isOpen = openDropdown === item.id;
               const menuId = `nav-dropdown-${item.id}`;
@@ -400,6 +391,15 @@ export default function SiteHeader() {
                 </div>
               </div>
             ) : null}
+            <a
+              className="button button-small button-primary nav-cta nav-dashboard-link magnetic-cta"
+              href="/dashboard"
+              aria-current={pathname.startsWith('/dashboard') ? 'page' : undefined}
+              onClick={closeNavigation}
+            >
+              <LayoutDashboard size={15} aria-hidden="true" />
+              Dashboard
+            </a>
             <a
               className="button button-small button-primary nav-cta magnetic-cta"
               href={resolveHref('#konsultasi')}
