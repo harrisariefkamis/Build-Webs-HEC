@@ -151,3 +151,9 @@ dan dibangun di atas tiga pilar komponen:
   seluruh gambar dimuat lazy karena berada di bawah fold.
 - Detail token dan pola aksesibilitasnya terdapat di
   [`design-system.md`](./design-system.md#pola-banner-section).
+
+## 8. Notes: buat proyek build-webs-HEC
+
+- Dibagian /src/components/src\app\components\ParticleField.tsx src\app\components\particle-field-loader.tsx tidak dijalankan atau di matikan.
+  karena masih menggunakan design-UI-UX bersih dari modern-web-guidance
+- Untuk menjaga agar website tidak reloud saat di tahapan production dan improvment deployment.
