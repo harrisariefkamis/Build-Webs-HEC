@@ -55,10 +55,10 @@ mengenai Auth, User-Account Dashboard, Journey Lab SQL, dan RAG juga tersedia di
 
   | Varian | Aset | Section | CTA |
   | --- | --- | --- | --- |
-  | `program` | `banner-section-layout-program.png` | `#program`, di atas `ProgramBrowser` | **Daftar Sekarang** → WhatsApp pendaftaran |
+  | `program` | `banner-section-layout-program.png` (1200×400, impor statis) | `#program`, di atas `ProgramBrowser` | **Daftar Sekarang** → WhatsApp pendaftaran |
   | `promo` | `banner-section-layout-promo.png` | `#promo` (`PromotionPanel`) | **Lihat Promo** → event `hec-open-promo` (Promo Popup) |
   | `tutor` | `banner-section-layout-tutor-online.png` | `#tentang`, di atas blok hero UGC (carousel arc) | **Lihat Program** → `#program` |
-  | `chat` | `banner-section-layout-chat-haiya.png` | `#konsultasi`, di atas form konsultasi | area pil **haiya Ai Konsultasi** → event `hec-open-chat` |
+  | `chat` | `banner-section-layout-chat-haiya.png` (750×120, impor statis) | `#konsultasi`, di atas form konsultasi | area pil transparan di kanan → event `hec-open-chat` |
 
 - `CsChatWidget` mendengarkan event `hec-open-chat` sehingga banner Chat Haiya
   membuka panel **Chat CS** yang sama dengan tombol maskot.
