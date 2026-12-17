@@ -213,11 +213,10 @@ export default function FaqSection() {
       <div className="section-container">
         <div className="faq-content">
           <div className="faq-heading">
-            <span className="eyebrow">ADA YANG INGIN DITANYAKAN?</span>
+            <span className="eyebrow"></span>
             <h2 id="faq-heading">Pertanyaan yang sering diajukan</h2>
             <p>
-              Temukan jawaban singkat tentang kelas, program, dan cara memulai
-              belajar bersama Haliyora.
+            
             </p>
           </div>
 
