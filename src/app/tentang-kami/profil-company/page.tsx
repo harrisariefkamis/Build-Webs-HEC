@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, Download, MapPin } from 'lucide-react';
 import SiteHeader from '@/app/components/site-header';
+import SiteFooter from '@/app/components/site-footer';
 import { companyProfile, type CompanyPerson } from '@/data/company-profile';
 import { whatsappUrl } from '@/data/site-content';
 
@@ -143,6 +144,7 @@ export default function AboutPage() {
           </section>
         </div>
       </main>
+      <SiteFooter anchorPrefix="/" />
     </>
   );
 }
