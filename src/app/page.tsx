@@ -158,11 +158,11 @@ export default function Home() {
           <div className="hero-container">
             <div className="hero-copy">
               <span className="eyebrow" data-hero-reveal>
-                ENGLISH ACADEMY · KELAS ONLINE & TATAP MUKA
+                
               </span>
               <h1 data-hero-reveal>
-                Kursus Bahasa Inggris dengan
-                <span>Program Sesuai Jenjang Usia</span>
+                Mulai dari 100rb
+                <span>Berani ngomong bahasa inggris dari nol</span>
               </h1>
               <p className="hero-description" data-hero-reveal>
                 Pilih program untuk anak, remaja, dewasa, hingga profesional.
