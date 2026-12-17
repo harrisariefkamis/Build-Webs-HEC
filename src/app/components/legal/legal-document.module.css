@@ -1,0 +1,223 @@
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(24px, 6vw, 64px) 16px;
+  background:
+    radial-gradient(ellipse at 12% 10%, rgb(32 182 168 / 12%), transparent 34rem),
+    linear-gradient(135deg, #fff 0%, var(--color-surface-soft) 100%);
+}
+
+.shell {
+  width: min(100%, 920px);
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.backLink,
+.loginLink {
+  color: var(--color-brand-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.backLink:hover,
+.loginLink:hover,
+.content a:hover,
+.footer a:hover {
+  text-decoration-color: currentColor;
+}
+
+.backLink:focus-visible,
+.loginLink:focus-visible,
+.documentLink:focus-visible {
+  outline: 3px solid var(--color-brand-dark);
+  outline-offset: 3px;
+}
+
+.card {
+  min-width: 0;
+  padding: clamp(22px, 6vw, 56px);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.eyebrow {
+  margin-bottom: 10px;
+  color: var(--color-brand-dark);
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin-bottom: 12px;
+  color: var(--color-ink);
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-size: clamp(28px, 6vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  max-width: 68ch;
+  margin-bottom: 16px;
+  color: var(--color-ink-soft);
+  font-size: 17px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.draftNote {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #eadb9d;
+  border-radius: 10px;
+  background: var(--color-surface-muted);
+  color: #594b1b;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.documentNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 26px 0 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.documentLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.documentLink[aria-current="page"] {
+  border-color: var(--color-brand-dark);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-dark);
+}
+
+.content {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.content section {
+  min-width: 0;
+}
+
+.content h2 {
+  margin-bottom: 8px;
+  color: var(--color-ink);
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.content p,
+.content li {
+  color: var(--color-ink-soft);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.content p:last-child {
+  margin-bottom: 0;
+}
+
+.content ul,
+.content ol {
+  display: grid;
+  gap: 7px;
+  margin: 10px 0 0;
+  padding-inline-start: 22px;
+}
+
+.content a,
+.footer a {
+  color: var(--color-brand-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  display: grid;
+  gap: 8px;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.footer p {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.footer > a {
+  justify-self: start;
+}
+
+@media (max-width: 420px) {
+  .topbar {
+    align-items: flex-start;
+  }
+
+  .card {
+    padding: 22px 18px;
+  }
+
+  .documentNav {
+    gap: 7px;
+  }
+
+  .documentLink {
+    padding-inline: 11px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backLink,
+  .loginLink,
+  .content a,
+  .footer a {
+    transition: none;
+  }
+}
