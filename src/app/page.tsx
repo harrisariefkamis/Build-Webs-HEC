@@ -27,6 +27,8 @@ import {
   testimonials,
   whatsappUrl,
 } from '@/data/site-content';
+import programBanner from '../../public/asset-banner/banner-section-layout-program.png';
+import chatBanner from '../../public/asset-banner/banner-section-layout-chat-haiya.png';
 
 const heroImages = [
   {
@@ -237,7 +239,7 @@ export default function Home() {
           <div className="section-container">
             <SectionBanner
               variant="program"
-              src="/asset-banner/banner-section-layout-program.png"
+              src={programBanner}
               alt="Promo Haliyora mulai dari 100rb untuk berani ngomong bahasa Inggris dari nol — daftarkan diri dan bergabung bersama HEC"
               ctaLabel="Daftar Sekarang"
               href={whatsappUrl(
@@ -322,7 +324,7 @@ export default function Home() {
           <div className="section-container">
             <SectionBanner
               variant="chat"
-              src="/asset-banner/banner-section-layout-chat-haiya.png"
+              src={chatBanner}
               alt="Mau tanya apa hari ini? Tanyakan semua informasi pada Assistant Haiya Ai"
               ctaLabel="Buka konsultasi Haiya Ai"
               event="hec-open-chat"
