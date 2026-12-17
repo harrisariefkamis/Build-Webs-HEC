@@ -219,7 +219,7 @@ dan dibangun di atas tiga pilar komponen:
 
 <!-- AUTO:DESIGN:START -->
 > Bagian ini dihasilkan otomatis oleh `npm run docs:sync` (atau `predev`/`prebuild`).
-> Terakhir disinkronkan: 2026-12-17T13:08:57.046Z.
+> Terakhir disinkronkan: 2026-12-17T13:30:31.462Z.
 
 ### Struktur Komponen (`src/app/components/`)
 
