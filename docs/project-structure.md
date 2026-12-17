@@ -84,6 +84,7 @@ aset, atau dokumentasi.
 │   │   │   ├── redeem-voucher/page.tsx
 │   │   │   ├── about/page.tsx
 │   │   │   └── account/                 # points, 2fa, security, change-password, faq
+│   │   ├── blog/page.tsx                 # Halaman Blog & Tips (pakai BlogSection, SiteHeader, SiteFooter)
 │   │   ├── education-hub/
 │   │   ├── forgot-password/page.tsx
 │   │   ├── kebijakan-privasi/page.tsx
