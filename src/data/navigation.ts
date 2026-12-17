@@ -3,7 +3,6 @@ import { productCategories } from '@/types/produk-hec';
 export type NavigationItem = {
   href: string;
   label: string;
-  description: string;
 };
 
 export type NavigationGroup = {
@@ -20,43 +19,36 @@ export const navigation: NavigationGroup[] = [
       {
         href: '/tentang-kami/profil-company',
         label: 'Profil Company',
-        description: 'Kenali sejarah, visi, misi, dan struktur Haliyora.',
       },
       {
         href: '/tentang-kami/teamwork',
         label: 'Teamwork IT',
-        description: 'Kenali tim yang membangun pengalaman belajar digital.',
       },
     ],
   },
   {
     id: 'program-promo',
-    label: 'Program & Promo',
+    label: 'Program',
     items: [
       {
         href: '/program/class-reguler',
-        label: 'Program · Class Reguler',
-        description: 'Lihat pilihan kelas reguler dan persiapan ujian.',
+        label: 'Class Reguler',
       },
       {
         href: '/program/class-privat',
-        label: 'Program · Class Privat',
-        description: 'Temukan kelas privat dan program untuk tim.',
+        label: 'Class Privat',
       },
       {
         href: '#paket',
-        label: 'Promo · Paket Belajar',
-        description: 'Lihat pilihan Kelas Reguler, Kelas Privat, dan Intensif Pare.',
+        label: 'Paket Belajar',
       },
       {
         href: '/promo/paket-bulanan',
-        label: 'Promo · Paket bulanan',
-        description: 'Tanyakan promo dan ketersediaan paket bulanan.',
+        label: 'Paket bulanan',
       },
       {
         href: '/promo/paket-tahunan',
-        label: 'Promo · Paket tahunan',
-        description: 'Tanyakan promo dan ketersediaan paket tahunan.',
+        label: 'Paket tahunan',
       },
     ],
   },
@@ -67,12 +59,10 @@ export const navigation: NavigationGroup[] = [
       {
         href: '/produk-hec/katalog',
         label: 'Katalog',
-        description: 'Lihat semua merchandise dan perlengkapan HEC.',
       },
       ...productCategories.map(({ id, name }) => ({
         href: `/produk-hec/katalog?category=${id}`,
         label: name,
-        description: `Lihat produk kategori ${name}.`,
       })),
     ],
   },
@@ -83,12 +73,10 @@ export const navigation: NavigationGroup[] = [
       {
         href: '/education-hub/learning-path',
         label: 'Learning Path',
-        description: 'Jelajahi jalur belajar Data Plant, Excel Plant, dan Space Code.',
       },
       {
         href: '/education-hub/temu-community',
         label: 'Temu Community',
-        description: 'Kenali komunitas dan LSM yang tergabung di Education Hub.',
       },
     ],
   },
