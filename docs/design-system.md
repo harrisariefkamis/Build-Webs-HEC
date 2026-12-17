@@ -67,13 +67,14 @@ Komponen halaman yang tersedia meliputi:
 | Komponen | Tanggung jawab |
 | --- | --- |
 | `site-header.tsx` | Announcement, navigasi, dropdown Promo (+Paket Belajar), Dashboard, & status akun |
+| `section-banner.tsx` | Banner promosi + CTA overlay (varian `program`, `promo`, `tutor`, `chat`) dari `public/asset-banner/` |
 | `program-browser.tsx` | Tab kategori dan kartu program |
 | `promotion-panel.tsx` | Informasi promo |
 | `consultation-form.tsx` | Pilihan topik konsultasi |
 | `faq-section.tsx` | Pertanyaan umum |
 | `contact-links.tsx` | Tautan kontak dan sosial |
 | `Profil-Company.tsx` | Profil perusahaan |
-| `tutor-video-card.tsx` | Kartu video tutor |
+| `ugc-arc-carousel.tsx` | Carousel video UGC melengkung (scroll-snap native + efek arc 3D, tombol play, dialog video tutor) |
 | `blog-section.tsx` | Bagian artikel |
 | `page-animations.tsx` | Animasi halaman dengan GSAP |
 | `cs-chat-widget.tsx` | Floating maskot `/icon-logo-H.png`, gelembung sapaan, Chat CS & FAQ Cepat |
@@ -84,6 +85,48 @@ Komponen halaman yang tersedia meliputi:
 
 Pertahankan ID bagian yang dipakai oleh tautan internal saat mengubah urutan
 atau nama bagian halaman.
+
+### Pola banner section
+
+Banner promosi memakai `src/app/components/section-banner.tsx` dengan aset di
+`public/asset-banner/` dan styling di `globals.css` (blok `.section-banner`).
+
+- Wadah memakai `aspect-ratio` sesuai rasio gambar asli (3:1 untuk `program`,
+  4:1 untuk `promo`/`tutor`, 25:4 untuk `chat`) agar gambar `fill` tidak
+  terpotong, dibulatkan dengan `--radius-card` setara dan `--shadow-card`.
+- CTA berupa pil dengan `min-height` 44 px, huruf Inter, warna
+  `--color-indigo` di atas putih, dan posisi dalam persentase agar tetap
+  sejajar dengan area kosong desain saat ukuran berubah. Varian `chat`
+  memakai area transparan di atas pil yang sudah menyatu dengan gambar
+  (label aksesibel lewat teks tersembunyi).
+- CTA dapat berupa tautan (`href`, misalnya WhatsApp atau anchor `#program`)
+  maupun tombol aksi (`event`, misalnya memicu event `hec-open-promo` atau
+  `hec-open-chat` yang didengarkan komponen lain).
+- Gambar berada di bawah fold: gunakan `next/image` dengan `fill`, `sizes`,
+  dan `quality` yang wajar; jangan menambahkan `fetchpriority="high"`.
+- Sampaikan isi teks pada gambar melalui `alt` yang informatif, sediakan
+  indikator `:focus-visible`, dan nonaktifkan gerak translasi pada
+  `prefers-reduced-motion`.
+
+### Pola hero UGC & carousel arc
+
+- Section `#tentang` (`.strength-section`) memakai latar gradasi biru toska ke
+  putih lembut; blok hero `.ugc-hero` dibingkai garis gradasi kuning hangat
+  (`border-box` gradient) dengan badge pil, judul **Pikat Audiens dengan Video
+  Memukau**, dan CTA toska menuju `#konsultasi`.
+- `ugc-arc-carousel.tsx` (client) memakai scroller native
+  `overflow-x: auto` + `scroll-snap-type: x mandatory` + `overscroll-behavior-x:
+  contain`; efek arc/3D (rotate, `rotateY`, lift, scale, opacity) dihitung per
+  frame dari jarak kartu ke pusat viewport lewat `requestAnimationFrame`, dan
+  dimatikan pada `prefers-reduced-motion`.
+- Kontrol: tombol prev/next melingkar, penanda slide (`aria-current`), tombol
+  pil "Geser untuk jelajah", tombol play pada tiap kartu yang membuka `<dialog>`
+  video (`/tutor-image/tutor-online-hec.mp4`), status `role="status"`
+  `aria-live="polite"` yang diumumkan setelah scroll berhenti, serta dukungan
+  drag mouse (`pointer events` → `scrollLeft`).
+- Kartu vertikal `aspect-ratio: 9 / 14` memakai `next/image` `fill` dengan
+  `sizes` dan `quality 75`; seluruh gambar berada di bawah fold (tanpa
+  `fetchpriority`).
 
 ## Responsivitas dan aksesibilitas
 
