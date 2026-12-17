@@ -8,7 +8,7 @@ import {
   MessageCircle,
   Sparkles,
 } from 'lucide-react';
-import ContactLinks, { socialLinks } from './components/contact-links';
+import ContactLinks from './components/contact-links';
 import BlogSection from './components/blog-section';
 import ConsultationForm from './components/consultation-form';
 import ConsultationAssistant from './components/consultation-assistant';
@@ -22,9 +22,9 @@ import SectionBanner from './components/section-banner';
 import PromoPopup from './components/promo-popup';
 import ProfilCompany from './components/Profil-Company';
 import SiteHeader from './components/site-header';
+import SiteFooter from './components/site-footer';
 import UgcArcCarousel from './components/ugc-arc-carousel';
 import {
-  contactEmail,
   testimonials,
   whatsappUrl,
 } from '@/data/site-content';
@@ -399,81 +399,7 @@ export default function Home() {
         <FaqSection />
 
       </main>
-      <footer className="site-footer">
-        <div className="section-container footer-main">
-          <div className="footer-brand">
-            <a className="brand brand-footer" href="#home">
-              <Image
-                src="/icon/logo-3-nav-webs.png"
-                alt="Haliyora English Course"
-                width={140}
-                height={40}
-                quality={75}
-              />
-            </a>
-            <p>
-              Platform Kursus Bahasa Inggris interaktif untuk tumbuh, berani mencoba,
-              dan melangkah lebih jauh.
-            </p>
-            <nav className="footer-socials" aria-labelledby="footer-socials-title">
-              <span className="footer-social-label" id="footer-socials-title">
-              </span>
-              {socialLinks.map(({ label, href, icon: Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target={href.startsWith('mailto:') ? undefined : '_blank'}
-                  rel={href.startsWith('mailto:') ? undefined : 'noreferrer'}
-                  aria-label={label}
-                  title={label}
-                >
-                  <Icon size={17} aria-hidden="true" />
-                </a>
-              ))}
-            </nav>
-          </div>
-          <nav className="footer-column" aria-label="Jelajahi Haliyora">
-            <h2>Jelajahi</h2>
-            <ul>
-              <li><a href="#tentang">Tentang Haliyora</a></li>
-              <li><a href="#profil-company">Profil company</a></li>
-              <li><a href="#testimoni">Cerita alumni</a></li>
-              <li><a href="#blog">Blog &amp; tips</a></li>
-            </ul>
-          </nav>
-          <nav className="footer-column" aria-label="Program belajar">
-            <h2>Program</h2>
-            <ul>
-              <li><a href="#program">Program belajar</a></li>
-              <li><a href="#paket">Paket belajar</a></li>
-              <li><a href="#promo">Promo</a></li>
-            </ul>
-          </nav>
-          <nav className="footer-column" aria-label="Informasi kontak">
-            <h2>Hubungi kami</h2>
-            <ul>
-              <li><a href={`mailto:${contactEmail}`}>{contactEmail}</a></li>
-              <li>
-                <a
-                  href={whatsappUrl('Halo Haliyora, saya ingin bertanya tentang kelas.')}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  WhatsApp <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
-              </li>
-              <li><a href="#contact-links">Lokasi & kanal resmi</a></li>
-            </ul>
-          </nav>
-        </div>
-        <div className="section-container footer-bottom">
-          <span>
-            © {new Date().getFullYear()} Haliyora English Course. Seluruh hak
-            cipta dilindungi.
-          </span>
-          <a href="#home">Kembali ke atas <ArrowUpRight size={14} aria-hidden="true" /></a>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
