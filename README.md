@@ -15,15 +15,31 @@ sebagai microservice Python.
 - **Landing Page & Program HEC**: Program Bahasa Inggris anak, remaja, dewasa,
   persiapan ujian (IELTS/TOEFL/TOEIC), privat, dan korporat; profil perusahaan,
   tutor, promo, testimoni, FAQ, Education Hub, dan konsultasi WhatsApp.
+- **Banner Section + CTA (`src/app/components/section-banner.tsx`)**: empat
+  banner promosi dari `public/asset-banner/` dengan tombol CTA yang langsung
+  terhubung — banner **Program** (`Daftar Sekarang` → WhatsApp), banner **Promo**
+  (`Lihat Promo` → event `hec-open-promo`), banner **Tutor Online**
+  (`Lihat Program` → `#program`), dan banner **Chat Haiya** (area pil
+  `haiya Ai Konsultasi` → event `hec-open-chat` yang membuka floating CS Chat
+  Widget).
+- **Hero Video UGC + Carousel Arc (`src/app/components/ugc-arc-carousel.tsx`)**:
+  section `#tentang` menampilkan blok hero bergradasi biru toska dengan bingkai
+  gradasi kuning hangat, badge pil, judul **Pikat Audiens dengan Video
+  Memukau**, CTA toska, dan deretan kartu video vertikal UGC (tutor, speaking,
+  online & tatap muka, semua usia, modul interaktif, target terarah, aktivitas
+  luar ruang) dengan efek arc 3D, scroll-snap, drag, penanda slide, dan dialog
+  video tutor.
 - **Navbar terintegrasi (`src/app/components/site-header.tsx`)**:
-  - Urutan menu: **Dashboard**, **Tentang Kami**, **Program & Promo**,
-    **Produk HEC**, **Education Hub**, **Cerita Alumni**, **Blog**, dan CTA
-    **Konsultasi Sekarang**.
+  - Urutan menu: **Tentang Kami**, **Program & Promo**, **Produk HEC**,
+    **Education Hub**, **Cerita Alumni**, **Blog**, lalu di sisi kanan
+    **Dashboard** dan CTA **Konsultasi Sekarang**.
   - **Program** dan **Promo** digabung menjadi satu dropdown
     **Program & Promo** berisi **Class Reguler**, **Class Privat**,
     **Paket Belajar**, **Paket bulanan**, dan **Paket tahunan**.
-  - **Dashboard** tampil sebagai tautan pertama untuk membuka ruang belajar
-    online yang terpisah dari halaman publik.
+  - **Dashboard** (`.nav-dashboard-link`) digeser rata kanan memakai
+    `margin-left: auto` dan bergaya tombol yang sama dengan CTA
+    **Konsultasi Sekarang** (`button button-small button-primary nav-cta`,
+    warna oranye primer) untuk membuka ruang belajar online.
   - **Akun pengguna** (nama user) beserta **icon keranjang** dengan badge jumlah
     item (`hec-product-cart`) di sisi kanan navbar/header. Badge ikut ter-update
     via event `hec-cart-updated`. Dropdown akun berisi **Poin Belajar / Skor
@@ -89,8 +105,10 @@ dari website publik.
 
 ## Status implementasi
 
-- [x] Navbar: urutan **Dashboard → Tentang Kami → Program & Promo → Produk HEC
-  → Education Hub → Cerita Alumni → Blog → Konsultasi Sekarang**.
+- [x] Navbar: urutan **Tentang Kami → Program & Promo → Produk HEC
+  → Education Hub → Cerita Alumni → Blog**, dengan tombol **Dashboard**
+  (rata kanan, gaya sama dengan **Konsultasi Sekarang**) dan CTA
+  **Konsultasi Sekarang**.
 - [x] Dropdown **Program & Promo** menggabungkan Class Reguler, Class Privat,
   Paket Belajar, Paket bulanan, dan Paket tahunan.
 - [x] **Promo Popup** glassmorphism (delay/scroll trigger, kode HEC52, klaim
@@ -100,7 +118,14 @@ dari website publik.
 - [x] Halaman auth memiliki tautan **Kembali ke Proyek Utama**.
 - [x] Akun + icon keranjang (badge jumlah item) di kanan navbar, dengan
   sub-menu Poin Belajar, 2FA, Keamanan Akun, Ganti Password, FAQ, dan Sign Out.
-- [x] Floating **CS Chat Widget** & **FAQ** dengan maskot `public/icon-logo-H.png`.
+- [x] Floating **CS Chat Widget** & **FAQ** dengan maskot `public/icon-logo-H.png`,
+  dapat dipicu dari luar lewat event `hec-open-chat`.
+- [x] Empat **banner section + CTA** (`public/asset-banner/`) pada landing page:
+  Program, Promo, Tutor Online, dan Chat Haiya.
+- [x] **Hero Video UGC + Carousel Arc** (`ugc-arc-carousel.tsx`) di section
+  `#tentang`: bingkai gradasi kuning hangat, latar toska → putih, badge pil,
+  judul **Pikat Audiens dengan Video Memukau**, CTA toska, dan 7 kartu video
+  vertikal dengan efek arc 3D.
 - [x] Sidebar vertikal kiri berlogo `public/icon/logo-2-webs-HEC.png` lengkap
   dengan CTA dan tracking belajar.
 - [x] Menu tambahan **Promo**, **Redeem Voucher**, dan **Tentang Kami**.
@@ -119,6 +144,7 @@ dari website publik.
 │   ├── supabase-rag-knowledge.sql       # Tabel pgvector & RPC match_hec_knowledge
 │   └── supabase-user-dashboard.sql      # Tracking Journey Lab, Skill Radar, Poin & Voucher
 ├── public/                              # Aset statis publik
+│   ├── asset-banner/                    # Banner section landing (program, promo, tutor, chat Haiya)
 │   ├── icon/logo-2-webs-HEC.png         # Logo HEC untuk sidebar dashboard
 │   ├── icon-logo-H.png                  # Maskot Haiya (Dashboard & Floating CS/FAQ)
 │   └── produk/, images/, tutor-image/   # Aset katalog, profil, dan kelas
@@ -126,7 +152,7 @@ dari website publik.
 └── src/
     ├── app/
     │   ├── api/                         # Route API Next.js (/api/cs-chat, /api/produk-hec, /api/auth)
-    │   ├── components/                  # SiteHeader, CsChatWidget, Auth UI, & Dashboard shell
+    │   ├── components/                  # SiteHeader, SectionBanner, CsChatWidget, Auth UI, & Dashboard shell
     │   ├── dashboard/                   # Rute terproteksi User-Account Dashboard
     │   ├── login/, register/, forgot-password/
     │   └── produk-hec/katalog/
