@@ -101,6 +101,10 @@ Banner promosi memakai `src/app/components/section-banner.tsx` dengan aset di
   sejajar dengan area kosong desain saat ukuran berubah. Varian `chat`
   memakai area transparan di atas pil yang sudah menyatu dengan gambar
   (label aksesibel lewat teks tersembunyi).
+- Rasio aset: `program` 1200×400 (3:1), `promo`/`tutor` 1200×300 (4:1),
+  `chat` 750×120 (25:4); wadah `aspect-ratio` mengikuti rasio tersebut agar
+  gambar `fill` tidak terpotong. `program` dan `chat` diimpor statis (bukan
+  string path) sehingga URL media ber-hash otomatis saat aset diganti.
 - CTA dapat berupa tautan (`href`, misalnya WhatsApp atau anchor `#program`)
   maupun tombol aksi (`event`, misalnya memicu event `hec-open-promo` atau
   `hec-open-chat` yang didengarkan komponen lain).
