@@ -5,14 +5,8 @@ import {
   ArrowUpRight,
   BookOpenCheck,
   Check,
-  GraduationCap,
   MessageCircle,
-  MonitorPlay,
-  ShoppingBag,
-  ShieldCheck,
   Sparkles,
-  Target,
-  UsersRound,
 } from 'lucide-react';
 import ContactLinks, { socialLinks } from './components/contact-links';
 import BlogSection from './components/blog-section';
@@ -24,10 +18,11 @@ import ParticleFieldLoader from './components/particle-field-loader';
 import PageAnimations from './components/page-animations';
 import ProgramBrowser from './components/program-browser';
 import PromotionPanel from './components/promotion-panel';
+import SectionBanner from './components/section-banner';
 import PromoPopup from './components/promo-popup';
 import ProfilCompany from './components/Profil-Company';
 import SiteHeader from './components/site-header';
-import TutorVideoCard from './components/tutor-video-card';
+import UgcArcCarousel from './components/ugc-arc-carousel';
 import {
   contactEmail,
   testimonials,
@@ -53,42 +48,62 @@ const heroImages = [
   },
 ];
 
-const learningSteps = [
+const ugcCards = [
   {
-    number: '01',
-    icon: Target,
-    label: 'Kenali tujuan',
-    title: 'Mulai dari kebutuhanmu.',
+    src: '/images/mentor-k-ange-hec.jpeg',
+    alt: 'Tutor Haliyora mendampingi siswa belajar Bahasa Inggris',
+    tag: 'Mentor',
+    title: 'Tutor yang mendampingi',
     detail:
-      'Ceritakan usia, level, jadwal, dan target belajar agar kami memahami titik awalmu.',
-    image: '/icon/icon english-puuzle.png',
+      'Dapatkan arahan dan umpan balik yang membantu setiap siswa bertumbuh.',
   },
   {
-    number: '02',
-    icon: UsersRound,
-    label: 'Pilih jalur',
-    title: 'Temukan kelas yang pas.',
+    src: '/tutor-image/class privat-2.jpg',
+    alt: 'Siswa aktif berlatih speaking dalam kelas privat',
+    tag: 'Speaking',
+    title: 'Latihan speaking aktif',
     detail:
-      'Pilih program reguler, privat, persiapan ujian, online, atau tatap muka.',
-    image: '/icon/icon-HEC-2.jpeg',
+      'Bangun keberanian berbicara melalui praktik dan percakapan.',
   },
   {
-    number: '03',
-    icon: MessageCircle,
-    label: 'Praktik aktif',
-    title: 'Belajar dengan berani.',
+    src: '/tutor-image/tutor online.jpg',
+    alt: 'Tutor mendampingi kelas online Haliyora',
+    tag: 'Fleksibel',
+    title: 'Online & tatap muka',
     detail:
-      'Bangun kosakata dan kepercayaan diri melalui praktik bersama tutor.',
-    image: '/icon/icon english-puuzle.png',
+      'Pilih cara belajar yang paling sesuai dengan rutinitasmu.',
   },
   {
-    number: '04',
-    icon: GraduationCap,
-    label: 'Lihat progres',
-    title: 'Terus melangkah maju.',
+    src: '/tutor-image/usia-dini-image-1.jpg',
+    alt: 'Kegiatan belajar Bahasa Inggris untuk siswa usia dini',
+    tag: 'Semua usia',
+    title: 'Program untuk berbagai usia',
     detail:
-      'Tinjau perkembangan dan sesuaikan langkah belajar berikutnya.',
-    image: '/icon/icon-HEC-2.jpeg',
+      'Mulai dari kelas anak hingga persiapan untuk kebutuhan profesional.',
+  },
+  {
+    src: '/tutor-image/images-learn-2.jpg',
+    alt: 'Materi dan aktivitas belajar interaktif Haliyora',
+    tag: 'Interaktif',
+    title: 'Modul dan aktivitas interaktif',
+    detail:
+      'Gunakan materi dan latihan untuk mendukung perkembangan di kelas.',
+  },
+  {
+    src: '/tutor-image/class-privat.jpg',
+    alt: 'Sesi belajar privat bersama tutor Haliyora',
+    tag: 'Terarah',
+    title: 'Target belajar lebih terarah',
+    detail:
+      'Pilih jalur reguler, privat, ujian, atau program intensif sesuai tujuan.',
+  },
+  {
+    src: '/images/Photo_learn.jpeg',
+    alt: 'Kegiatan belajar Bahasa Inggris di luar ruang',
+    tag: 'Outdoor',
+    title: 'Aktivitas luar ruang',
+    detail:
+      'Belajar di luar kelas lewat aktivitas seru agar pengalaman makin hidup.',
   },
 ];
 
@@ -221,232 +236,52 @@ export default function Home() {
 
         <section className="program-section section-space" id="program">
           <div className="section-container">
-            <div className="section-heading program-heading">
-              <div>
-                <span className="eyebrow eyebrow-dark">PROGRAM BELAJAR</span>
-                <h2>
-                  Kelas online &amp; offline <span>untuk setiap jenjang.</span>
-                </h2>
-              </div>
-              <p>
-                Pilih program sesuai usia, kebutuhan, dan target belajar—mulai
-                dari percakapan harian hingga persiapan ujian.
-              </p>
-            </div>
+            <SectionBanner
+              variant="program"
+              src="/asset-banner/banner-section-layout-program.png"
+              alt="Promo Haliyora mulai dari 100rb untuk berani ngomong bahasa Inggris dari nol — daftarkan diri dan bergabung bersama HEC"
+              ctaLabel="Daftar Sekarang"
+              href={whatsappUrl(
+                'Halo Haliyora, saya ingin mendaftar kelas Bahasa Inggris (mulai Rp100.000). Mohon info jadwal dan caranya.',
+              )}
+            />
             <ProgramBrowser />
           </div>
         </section>
 
-        <section
-          className="strength-section bento-section section-space"
-          id="tentang"
-        >
+        <section className="strength-section section-space" id="tentang">
           <div className="section-container">
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow eyebrow-dark">KENALI HALIYORA</span>
-                <h2>
-                  Belajar dengan cara yang <span>seru dan terarah.</span>
-                </h2>
-              </div>
-              <p>
-                Kami percaya proses belajar yang menyenangkan dan pendampingan
-                yang tepat membantu setiap siswa menemukan suaranya.
-              </p>
+            <SectionBanner
+              variant="tutor"
+              src="/asset-banner/banner-section-layout-tutor-online.png"
+              alt="haliyora — belajar dengan cara yang seru didampingi mentor yang berpengalaman dan profesional untuk meraih masa depan"
+              ctaLabel="Lihat Program"
+              href="#program"
+            />
+            <div className="ugc-hero">
+              <span className="ugc-badge">
+                <span className="ugc-badge-dot" aria-hidden="true" />                
+              </span>
+              <h2 className="ugc-title">
+                one Platform. <span>Learn.Speak.</span> Learn English with HEC
+              </h2>
+              <a className="ugc-cta" href="#konsultasi">
+                Konsultasi Sekarang{' '}
+                <ArrowRight size={17} aria-hidden="true" />
+              </a>
+              <UgcArcCarousel cards={ugcCards} />
             </div>
-            <div className="bento-grid">
-              {[
-                {
-                  icon: UsersRound,
-                  title: 'Tutor yang mendampingi',
-                  detail: 'Dapatkan arahan dan umpan balik yang membantu setiap siswa bertumbuh.',
-                },
-                {
-                  icon: MessageCircle,
-                  title: 'Latihan speaking aktif',
-                  detail: 'Bangun keberanian berbicara melalui praktik dan percakapan.',
-                },
-                {
-                  icon: MonitorPlay,
-                  title: 'Online & tatap muka',
-                  detail: 'Pilih cara belajar yang paling sesuai dengan rutinitasmu.',
-                },
-                {
-                  icon: GraduationCap,
-                  title: 'Program untuk berbagai usia',
-                  detail: 'Mulai dari kelas anak hingga persiapan untuk kebutuhan profesional.',
-                },
-                {
-                  icon: BookOpenCheck,
-                  title: 'Modul dan aktivitas interaktif',
-                  detail: 'Gunakan materi dan latihan untuk mendukung perkembangan di kelas.',
-                },
-                {
-                  icon: ShieldCheck,
-                  title: 'Target belajar lebih terarah',
-                  detail: 'Pilih jalur reguler, privat, ujian, atau program intensif sesuai tujuan.',
-                },
-              ].map(({ icon: Icon, title, detail }, index) => (
-                index === 0 ? (
-                  <TutorVideoCard
-                    key={title}
-                    title={title}
-                    detail={detail}
-                    number="01"
-                  />
-                ) : index === 1 ? (
-                  <article
-                    className="feature-card feature-card-2 speaking-photo-card"
-                    key={title}
-                  >
-                    <span className="strength-icon strength-icon-2">
-                      <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
-                    </span>
-                    <span className="feature-number">02</span>
-                    <div className="speaking-card-copy">
-                      <h3>{title}</h3>
-                      <p>{detail}</p>
-                    </div>
-                    <div className="speaking-card-photo">
-                      <Image
-                        src="/tutor-image/tutor online.jpg"
-                        alt="Tutor mendampingi latihan speaking"
-                        fill
-                        quality={75}
-                        sizes="(min-width: 1024px) 220px, 45vw"
-                        className="object-cover"
-                      />
-                    </div>
-                  </article>
-                ) : (
-                <article
-                  className={`feature-card feature-card-${index + 1}`}
-                  key={title}
-                >
-                  <span className={`strength-icon strength-icon-${(index % 3) + 1}`}>
-                    <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
-                  </span>
-                  <span className="feature-number">0{index + 1}</span>
-                  <h3>{title}</h3>
-                  <p>{detail}</p>
-                </article>
-                )
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="showcase-section section-space" id="showcase">
-          <div className="section-container showcase-content">
-            <div className="section-heading showcase-heading">
-              <div>
-                <span className="eyebrow eyebrow-dark">YOUR LEARNING JOURNEY</span>
-                <h2>
-                  Langkah kecil, <span>progres yang nyata.</span>
-                </h2>
-              </div>
-              <p>
-                Kenali alur belajar Haliyora English Course dari konsultasi awal hingga melihat progres
-              </p>
-            </div>
-            <p className="showcase-hint">
-              Jelajahi tahap perjalanan belajarmu
-              <ArrowRight size={15} aria-hidden="true" />
-            </p>
-            <div
-              className="showcase-viewport"
-              role="region"
-              aria-label="Langkah perjalanan belajar Haliyora"
-              tabIndex={0}
-            >
-              <div className="showcase-track">
-                {learningSteps.map(({ number, icon: Icon, label, title, detail, image }, index) => (
-                  <article
-                    className="journey-card"
-                    key={number}
-                    role="group"
-                    aria-roledescription="slide"
-                    aria-label={`${index + 1} dari ${learningSteps.length}`}
-                  >
-                    <div className="journey-photo">
-                      <Image
-                        src={image}
-                        alt=""
-                        fill
-                        quality={75}
-                        sizes="110px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div className="journey-card-body">
-                      <div className="journey-card-top">
-                        <span className="journey-icon">
-                          <Icon size={20} aria-hidden="true" />
-                        </span>
-                        <span className="journey-number">{number}</span>
-                      </div>
-                      <span className="journey-label">{label}</span>
-                      <h3>{title}</h3>
-                      <p>{detail}</p>
-                    </div>
-                    <span className="journey-decoration" aria-hidden="true">
-                    </span>
-                  </article>
-                ))}
-              </div>
-            </div>
-            <span className="showcase-mobile-hint">
-              Geser kartu ke samping untuk melihat seluruh langkah
-            </span>
           </div>
         </section>
 
         <ContactLinks />
 
-        <section className="starter-section section-space">
-          <div className="section-container starter-layout">
-            <div className="starter-poster">
-              <Image
-                src="/images/course-poster.png"
-                alt="Poster program belajar Bahasa Inggris dari nol secara online dan offline"
-                width={512}
-                height={512}
-                quality={75}
-                sizes="(max-width: 760px) 90vw, 420px"
-              />
-            </div>
-            <div className="starter-copy">
-              <span className="eyebrow eyebrow-dark">START WITH THE BASICS</span>
-              <h2>Mulai belajar Bahasa Inggris <span>dari nol.</span></h2>
-              <p>
-                Bangun fondasi yang kuat melalui latihan speaking, grammar,
-                kosakata sehari-hari, dan pronunciation bersama tutor.
-              </p>
-              <ul className="starter-list">
-                <li><Check size={17} aria-hidden="true" /> Speaking & perkenalan</li>
-                <li><Check size={17} aria-hidden="true" /> Grammar untuk komunikasi</li>
-                <li><Check size={17} aria-hidden="true" /> Kosakata & pronunciation</li>
-              </ul>
-              <a className="text-link" href="#konsultasi">
-                Tanyakan kelas pemula <ArrowRight size={17} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </section>
-
         <section className="pricing-section section-space" id="paket">
           <div className="section-container">
             <div className="section-heading">
-              <div>
-                <span className="eyebrow eyebrow-dark">PILIH JALUR BELAJARMU</span>
-                <h2>
-                  Program yang pas untuk <span>targetmu.</span>
-                </h2>
-              </div>
-              <p>
-                Biaya dan ketersediaan bergantung pada jenjang serta jadwal.
-                Konsultasikan pilihan paket bersama tim Haliyora.
-              </p>
+              <h2>
+                Program yang pas untuk <span>targetmu.</span>
+              </h2>
             </div>
             <div className="pricing-grid">
               {plans.map((plan) => (
@@ -484,59 +319,45 @@ export default function Home() {
 
         <PromotionPanel />
 
-        <section
-          className="product-home-section section-space"
-          aria-labelledby="product-home-title"
-        >
-          <div className="section-container product-home-card">
-            <div className="product-home-icon" aria-hidden="true">
-              <ShoppingBag size={26} />
-            </div>
-            <div className="product-home-copy">
-              <span className="eyebrow eyebrow-dark">MERCHANDISE HALIYORA</span>
-              <h2 id="product-home-title">Bawa semangat HEC ke mana saja.</h2>
-              <p>
-                Jelajahi katalog produk HEC dan tanyakan pilihan ukuran,
-                ketersediaan, serta cara pemesanan kepada tim kami.
-              </p>
-            </div>
-            <a className="button button-primary" href="/produk-hec/katalog">
-              Lihat katalog produk
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </a>
-          </div>
-        </section>
-
         <section className="consultation-section section-space" id="konsultasi">
-          <div className="section-container consultation-layout">
-            <div className="consultation-copy">
-              <ConsultationAssistant />
-            </div>
-            <div className="consultation-card">
-              <div className="consultation-card-heading">
-                <span className="consultation-avatar haiya-avatar"><Sparkles size={19} aria-hidden="true" /></span>
-                <span><strong>Haiya · konsultasi HEC</strong><small>Tim kami siap membantu menjawab pertanyaanmu</small></span>
-                <span className="online-indicator">WhatsApp</span>
+          <div className="section-container">
+            <SectionBanner
+              variant="chat"
+              src="/asset-banner/banner-section-layout-chat-haiya.png"
+              alt="Mau tanya apa hari ini? Tanyakan semua informasi pada Assistant Haiya Ai"
+              ctaLabel="Buka konsultasi Haiya Ai"
+              event="hec-open-chat"
+            />
+            <div className="consultation-layout">
+              <div className="consultation-copy">
+                <ConsultationAssistant />
               </div>
-              <p className="consultation-prompt">
-                Isi data singkat agar tim kami dapat memahami kebutuhanmu:
-              </p>
-              <a
-                className="haiya-help-link"
-                href={whatsappUrl('Halo Haiya, saya ingin bertanya dan berkonsultasi tentang program belajar Haliyora.')}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <span className="haiya-help-icon">
-                  <MessageCircle size={18} aria-hidden="true" />
-                </span>
-                <span>
-                  <strong>Tanya Haiya</strong>
-                  <small>Dapatkan bantuan dari tim HEC lewat WhatsApp</small>
-                </span>
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </a>
-              <ConsultationForm />
+              <div className="consultation-card">
+                <div className="consultation-card-heading">
+                  <span className="consultation-avatar haiya-avatar"><Sparkles size={19} aria-hidden="true" /></span>
+                  <span><strong>Haiya · konsultasi HEC</strong><small>Tim kami siap membantu menjawab pertanyaanmu</small></span>
+                  <span className="online-indicator">WhatsApp</span>
+                </div>
+                <p className="consultation-prompt">
+                  Isi data singkat agar tim kami dapat memahami kebutuhanmu:
+                </p>
+                <a
+                  className="haiya-help-link"
+                  href={whatsappUrl('Halo Haiya, saya ingin bertanya dan berkonsultasi tentang program belajar Haliyora.')}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span className="haiya-help-icon">
+                    <MessageCircle size={18} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <strong>Tanya Haiya</strong>
+                    <small>Dapatkan bantuan dari tim HEC lewat WhatsApp</small>
+                  </span>
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </a>
+                <ConsultationForm />
+              </div>
             </div>
           </div>
         </section>
@@ -545,13 +366,10 @@ export default function Home() {
           <div className="section-container">
             <div className="section-heading">
               <div>
-                <span className="eyebrow eyebrow-dark">REAL PEOPLE, REAL PROGRESS</span>
+                <span className="eyebrow eyebrow-dark"></span>
                 <h2>Cerita alumni <span>program intensif Pare.</span></h2>
               </div>
-              <p>
-                Pengalaman belajar yang dibagikan oleh alumni program intensif
-                Haliyora di Kampung Inggris Pare.
-              </p>
+
             </div>
             <div className="testimonial-grid">
               {testimonials.map((testimonial) => (
@@ -599,7 +417,6 @@ export default function Home() {
             </p>
             <nav className="footer-socials" aria-labelledby="footer-socials-title">
               <span className="footer-social-label" id="footer-socials-title">
-                Ikuti Kami
               </span>
               {socialLinks.map(({ label, href, icon: Icon }) => (
                 <a
@@ -620,7 +437,6 @@ export default function Home() {
             <ul>
               <li><a href="#tentang">Tentang Haliyora</a></li>
               <li><a href="#profil-company">Profil company</a></li>
-              <li><a href="#showcase">Alur belajar</a></li>
               <li><a href="#testimoni">Cerita alumni</a></li>
               <li><a href="#blog">Blog &amp; tips</a></li>
             </ul>
