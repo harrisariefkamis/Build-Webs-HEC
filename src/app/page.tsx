@@ -180,9 +180,6 @@ export default function Home() {
               </div>
               <div className="hero-proof" data-hero-reveal>
                 <div className="proof-avatars" aria-hidden="true">
-                  <span>H</span>
-                  <span>E</span>
-                  <span>C</span>
                 </div>
                 <p>
                   
