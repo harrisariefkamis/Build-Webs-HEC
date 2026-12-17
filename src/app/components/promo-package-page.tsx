@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
 import SiteHeader from '@/app/components/site-header';
+import SiteFooter from '@/app/components/site-footer';
 import { whatsappUrl } from '@/data/site-content';
 
 type PromoPackagePageProps = {
@@ -56,6 +57,7 @@ export default function PromoPackagePage({
           </section>
         </section>
       </main>
+      <SiteFooter anchorPrefix="/" />
     </>
   );
 }
