@@ -76,7 +76,8 @@ Komponen halaman yang tersedia meliputi:
 | `contact-links.tsx` | Tautan kontak dan sosial |
 | `Profil-Company.tsx` | Profil perusahaan |
 | `ugc-arc-carousel.tsx` | Carousel video UGC melengkung (scroll-snap native + efek arc 3D, tombol play, dialog video tutor) |
-| `blog-section.tsx` | Bagian artikel |
+| `alumni-gallery.tsx` | Cerita Alumni 3D curved gallery (Card Fan): kartu gambar pendek mengipas, lingkaran play mengambang, CTA toska **Lihat Detail**, dialog detail |
+| `blog-section.tsx` | Grid artikel untuk halaman `/blog` (tidak lagi dirender di landing page) |
 | `page-animations.tsx` | Animasi halaman dengan GSAP |
 | `cs-chat-widget.tsx` | Floating maskot `/icon-logo-H.png`, gelembung sapaan, Chat CS & FAQ Cepat |
 | `dashboard/dashboard-sidebar.tsx` | Navigasi vertikal kiri Dashboard (logo `/icon/logo-2-webs-HEC.png`) |
@@ -128,6 +129,41 @@ Banner promosi memakai `src/app/components/section-banner.tsx` dengan aset di
 - Kartu vertikal `aspect-ratio: 9 / 14` memakai `next/image` `fill` dengan
   `sizes` dan `quality 75`; seluruh gambar berada di bawah fold (tanpa
   `fetchpriority`).
+
+### Pola Cerita Alumni — 3D curved gallery (Card Fan)
+
+- Section `#testimoni` (`.alumni-gallery-section`) **tanpa latar belakang dan
+  tanpa bingkai berwarna**; konten diletakkan langsung di atas latar halaman.
+- Header `.alumni-gallery-head` berisi badge pil **Cerita Alumni**, judul tebal
+  `.alumni-title` (font-weight 800, potongan teks bergradasi toska), dan CTA
+  **Lihat Detail** `.alumni-cta` bergradasi biru toska yang membuka `<dialog>`
+  detail untuk kartu aktif.
+- `alumni-gallery.tsx` (client) menyusun kartu sebagai kipas (**card fan**):
+  `.alumni-stage` (`perspective: 1400px`, `touch-action: pan-y`) dan
+  `.alumni-slide` berposisi absolut di tengah dengan `transform-origin: 50% 118%`.
+  State `position` (angka kontinu, awal di kartu tengah) menghasilkan
+  `offset = index - position` per kartu, lalu inline style
+  `translateX(offset * var(--fan-spread))`,
+  `translateY(|offset| * var(--fan-drop))`, `rotate(offset * 16deg)`,
+  `rotateY(offset * -10deg)`, `scale`, `opacity`, dan `z-index`; transisi CSS
+  520ms `cubic-bezier(0.22, 0.9, 0.24, 1)`. `--fan-spread` dan
+  `--fan-drop` diatur via media query (ponsel vs ≥ 761px).
+- Kartu gambar pendek `aspect-ratio: 3 / 4` (`next/image` `fill`, `sizes`
+  `(max-width: 760px) 54vw, 232px`) memuat overlay nama/detail dan tombol
+  lingkaran mengambang `.alumni-float-play` (gradasi toska, animasi float hanya
+  pada `prefers-reduced-motion: no-preference`) untuk membuka detail.
+- Kontrol: panah melingkar prev/next (z-index di atas kartu, `:disabled` di
+  ujung), penanda slide dengan `aria-current`, tombol pil **Geser untuk
+  jelajah** dengan ikon bulat, drag horizontal mouse/sentuh (mulai di ambang
+  6px lalu `setPointerCapture`, posisi kontinu, snap ke kartu terdekat, klik
+  setelah drag diabaikan via `onClickCapture`), dan keyboard
+  `ArrowLeft`/`ArrowRight`/`Home`/`End`; status `role="status"
+  aria-live="polite"` dan `:focus-visible` kuning/toska di semua kontrol.
+- Kartu dengan jarak > 1.5 langkah diberi `aria-hidden` dan `tabIndex={-1}`.
+  Dialog `.alumni-dialog` (`showModal()`) menampilkan gambar, rating bintang,
+  nama, detail, kutipan, avatar inisial, dan CTA **Konsultasi Sekarang**
+  (`#konsultasi`), dengan `::backdrop` blur gelap toska dan animasi masuk hanya
+  saat `prefers-reduced-motion: no-preference`.
 
 ## Responsivitas dan aksesibilitas
 
