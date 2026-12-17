@@ -289,7 +289,7 @@ export default function SiteHeader() {
             </a>
             <a
               className="nav-direct-link"
-              href={resolveHref('#blog')}
+              href="/blog"
               onClick={closeNavigation}
             >
               Blog
