@@ -47,6 +47,7 @@ const profiles: Profile[] = [
     description:
       'Membangun infrastruktur database dan menjaga privasi data untuk menjamin kebutuhan belajar di Haliyora English Course.',
   },
+  
 ];
 
 export default function ProfilCompany() {
