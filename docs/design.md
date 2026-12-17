@@ -9,13 +9,13 @@ FAQ berbasis RAG.
 
 ## 1. Alur Navigasi & Autentikasi (`SiteHeader`, Auth & `src/proxy.ts`)
 
-- **Navbar Utama (`src/app/components/site-header.tsx` & `src/data/navigation.ts`)**:
+- **Navbar Utama (`src/app/components/layout/site-header.tsx` & `src/data/navigation.ts`)**:
   - Urutan menu: **Tentang Kami**, **Program & Promo**, **Produk HEC**, **Education Hub**, **Cerita Alumni**, **Blog**, lalu di kanan tombol **Dashboard** dan CTA **Konsultasi Sekarang**.
   - **Program** dan **Promo** digabung menjadi satu dropdown **Program & Promo** berisi **Class Reguler**, **Class Privat**, **Paket Belajar**, **Paket bulanan**, dan **Paket tahunan**.
   - Tombol **Dashboard** (`/dashboard`) digeser rata kanan (`margin-left: auto`) dan bergaya sama dengan CTA **Konsultasi Sekarang** (`button button-small button-primary nav-cta`); tautan status akun (`Masuk` atau nama pengguna aktif) tersedia langsung pada navbar utama.
   - Ikon **keranjang** menampilkan badge jumlah item dari `hec-product-cart` dan diperbarui via event `hec-cart-updated`.
   - Halaman `/login`, `/register`, dan `/forgot-password` merender `SiteHeader` melalui `AuthPage` di `src/app/components/auth/auth-ui.tsx`, serta menyediakan tautan **Kembali ke Proyek Utama**.
-- **Promo Popup (`src/app/components/promo-popup.tsx`)**:
+- **Promo Popup (`src/app/components/promo/promo-popup.tsx`)**:
   - Gaya glassmorphism teal → putih dengan maskot `/icon-logo-H.png`; dipasang di landing page.
   - Trigger otomatis ±5 detik atau scroll 45%, sekali per pengunjung (`hec-promo-dismissed` / `hec-promo-claimed`), atau manual via event `hec-open-promo`.
   - Form klaim + kode voucher **HEC52** (copy), success state, Esc/klik backdrop/scroll lock/focus trap, dan responsif.
@@ -74,7 +74,7 @@ dan dibangun di atas tiga pilar komponen:
 
 ---
 
-## 4. Floating CS Chat & FAQ Maskot (`src/app/components/cs-chat-widget.tsx`)
+## 4. Floating CS Chat & FAQ Maskot (`src/app/components/consultation/cs-chat-widget.tsx`)
 
 - Menampilkan tombol pemicu mengambang di kanan bawah dengan maskot `/icon-logo-H.png`
   dan gelembung sapaan interaktif (*dismissible*) untuk akses cepat ke **Chat CS**
@@ -129,7 +129,7 @@ dan dibangun di atas tiga pilar komponen:
 
 ---
 
-## 7. Banner Section Landing Page (`src/app/components/section-banner.tsx`)
+## 7. Banner Section Landing Page (`src/app/components/sections/section-banner.tsx`)
 
 - Empat banner promosi tinggal di `public/asset-banner/` dan dirender lewat
   komponen `SectionBanner` (`<article>` + gambar `next/image` `fill` + CTA
@@ -148,7 +148,7 @@ dan dibangun di atas tiga pilar komponen:
   Konsekuensinya `SectionBanner` menerima `src: string | StaticImageData`.
 
 - Event `hec-open-chat` didengarkan oleh `CsChatWidget`
-  (`src/app/components/cs-chat-widget.tsx`) sehingga banner Chat Haiya membuka
+  (`src/app/components/consultation/cs-chat-widget.tsx`) sehingga banner Chat Haiya membuka
   panel **Chat CS** yang sama dengan tombol maskot; event `hec-open-promo`
   dibuka oleh `PromoPopup`.
 - Rasio gambar dipertahankan lewat `aspect-ratio`, CTA diposisikan dalam
@@ -157,7 +157,7 @@ dan dibangun di atas tiga pilar komponen:
 - Detail token dan pola aksesibilitasnya terdapat di
   [`design-system.md`](./design-system.md#pola-banner-section).
 
-## 8. Cerita Alumni — 3D Curved Gallery (`/testimoni`, `src/app/components/alumni-gallery.tsx`)
+## 8. Cerita Alumni — 3D Curved Gallery (`/testimoni`, `src/app/components/sections/alumni-gallery.tsx`)
 
 - Section `#testimoni` di landing page **tanpa latar belakang khusus dan tanpa
   bingkai berwarna** — hanya tipografi dan kartu di atas latar halaman.
@@ -198,6 +198,124 @@ dan dibangun di atas tiga pilar komponen:
 
 ## 9. Notes: buat proyek build-webs-HEC
 
-- Dibagian /src/components/src\app\components\ParticleField.tsx src\app\components\particle-field-loader.tsx tidak dijalankan atau di matikan.
-  karena masih menggunakan design-UI-UX bersih dari modern-web-guidance
-- Untuk menjaga agar website tidak reloud saat di tahapan production dan improvment deployment.
+- Komponen `ParticleField` dan `particle-field-loader` sudah **dihapus dan
+  dinonaktifkan** dari landing page. Keduanya tidak lagi diimpor di
+  `src/app/page.tsx` agar desain UI/UX tetap bersih sesuai panduan
+  `modern-web-guidance`.
+- Komponen UI dikelompokkan per fitur di `src/app/components/`
+  (`layout/`, `navbar/`, `sections/`, `consultation/`, `promo/`, `products/`,
+  `program/`, `legal/`, `icons/`, `auth/`, `dashboard/`).
+- Untuk menjaga agar website tidak reload saat tahap production dan
+  improvement deployment, hindari menambah script pihak ketiga yang berat di
+  landing page.
+
+---
+
+## 10. Inventaris Terkini (Otomatis)
+
+> Bagian ini dihasilkan otomatis oleh `npm run docs:sync`
+> (`scripts/sync-docs.mjs`) dan dijalankan ulang lewat hook `predev` serta
+> `prebuild`.
+
+<!-- AUTO:DESIGN:START -->
+> Bagian ini dihasilkan otomatis oleh `npm run docs:sync` (atau `predev`/`prebuild`).
+> Terakhir disinkronkan: 2026-12-17T13:08:57.046Z.
+
+### Struktur Komponen (`src/app/components/`)
+
+| Folder | File |
+| --- | --- |
+| `auth/` | `auth-forgot-password-form.tsx`, `auth-register-form.tsx`, `auth-ui.tsx`, `auth-webs-hec-authentication.module.css`, `auth-webs-hec-authentication.tsx` |
+| `consultation/` | `consultation-assistant.module.css`, `consultation-assistant.tsx`, `consultation-form.tsx`, `cs-chat-widget.tsx` |
+| `dashboard/` | `dashboard-header.tsx`, `dashboard-provider.tsx`, `dashboard-shell.tsx`, `dashboard-sidebar.tsx`, `dashboard.css`, `skill-module-radar.tsx`, `skill-practice-lab.tsx` |
+| `icons/` | `icon-3d-gallery.tsx`, `icon-3d.tsx` |
+| `layout/` | `contact-links.tsx`, `page-animations.tsx`, `site-footer.tsx`, `site-header.tsx` |
+| `legal/` | `legal-document.module.css`, `legal-document.tsx` |
+| `navbar/` | `EducationHubDropdown.tsx`, `HubItemCard.tsx`, `index.ts` |
+| `products/` | `product-catalog-grid.tsx` |
+| `program/` | `program-subpage.tsx`, `promo-package-page.tsx` |
+| `promo/` | `promo-popup.module.css`, `promo-popup.tsx` |
+| `sections/` | `alumni-gallery.tsx`, `blog-section.tsx`, `faq-section.tsx`, `profile-company.tsx`, `program-browser.tsx`, `promotion-panel.tsx`, `section-banner.tsx`, `skill-icon-gallery.tsx`, `ugc-arc-carousel.tsx` |
+
+### Daftar Rute & API (`src/app/`)
+
+| Rute | Tipe | File |
+| --- | --- | --- |
+| `/` | Page | `src/app/page.tsx` |
+| `/api/auth/login-notification (API)` | API | `src/app/api/auth/login-notification/route.ts` |
+| `/api/cs-chat (API)` | API | `src/app/api/cs-chat/route.ts` |
+| `/api/produk-hec (API)` | API | `src/app/api/produk-hec/route.ts` |
+| `/auth/callback (API)` | API | `src/app/auth/callback/route.ts` |
+| `/blog` | Page | `src/app/blog/page.tsx` |
+| `/dashboard` | Page | `src/app/dashboard/page.tsx` |
+| `/dashboard/about` | Page | `src/app/dashboard/about/page.tsx` |
+| `/dashboard/account/2fa` | Page | `src/app/dashboard/account/2fa/page.tsx` |
+| `/dashboard/account/change-password` | Page | `src/app/dashboard/account/change-password/page.tsx` |
+| `/dashboard/account/faq` | Page | `src/app/dashboard/account/faq/page.tsx` |
+| `/dashboard/account/points` | Page | `src/app/dashboard/account/points/page.tsx` |
+| `/dashboard/account/security` | Page | `src/app/dashboard/account/security/page.tsx` |
+| `/dashboard/certificate` | Page | `src/app/dashboard/certificate/page.tsx` |
+| `/dashboard/challenge` | Page | `src/app/dashboard/challenge/page.tsx` |
+| `/dashboard/dictionary` | Page | `src/app/dashboard/dictionary/page.tsx` |
+| `/dashboard/dictionary/grammar` | Page | `src/app/dashboard/dictionary/grammar/page.tsx` |
+| `/dashboard/dictionary/pronunciation` | Page | `src/app/dashboard/dictionary/pronunciation/page.tsx` |
+| `/dashboard/dictionary/vocabulary` | Page | `src/app/dashboard/dictionary/vocabulary/page.tsx` |
+| `/dashboard/journey-lab` | Page | `src/app/dashboard/journey-lab/page.tsx` |
+| `/dashboard/my-class` | Page | `src/app/dashboard/my-class/page.tsx` |
+| `/dashboard/my-class/listening` | Page | `src/app/dashboard/my-class/listening/page.tsx` |
+| `/dashboard/my-class/practice` | Page | `src/app/dashboard/my-class/practice/page.tsx` |
+| `/dashboard/my-class/quiz` | Page | `src/app/dashboard/my-class/quiz/page.tsx` |
+| `/dashboard/my-class/reading` | Page | `src/app/dashboard/my-class/reading/page.tsx` |
+| `/dashboard/my-class/speaking` | Page | `src/app/dashboard/my-class/speaking/page.tsx` |
+| `/dashboard/my-class/writing` | Page | `src/app/dashboard/my-class/writing/page.tsx` |
+| `/dashboard/program` | Page | `src/app/dashboard/program/page.tsx` |
+| `/dashboard/promo` | Page | `src/app/dashboard/promo/page.tsx` |
+| `/dashboard/redeem-voucher` | Page | `src/app/dashboard/redeem-voucher/page.tsx` |
+| `/education-hub/learning-path` | Page | `src/app/education-hub/learning-path/page.tsx` |
+| `/education-hub/temu-community` | Page | `src/app/education-hub/temu-community/page.tsx` |
+| `/forgot-password` | Page | `src/app/(auth)/forgot-password/page.tsx` |
+| `/kebijakan-privasi` | Page | `src/app/kebijakan-privasi/page.tsx` |
+| `/login` | Page | `src/app/(auth)/login/page.tsx` |
+| `/produk-hec/katalog` | Page | `src/app/produk-hec/katalog/page.tsx` |
+| `/program/class-privat` | Page | `src/app/program/class-privat/page.tsx` |
+| `/program/class-reguler` | Page | `src/app/program/class-reguler/page.tsx` |
+| `/promo/paket-bulanan` | Page | `src/app/promo/paket-bulanan/page.tsx` |
+| `/promo/paket-tahunan` | Page | `src/app/promo/paket-tahunan/page.tsx` |
+| `/register` | Page | `src/app/(auth)/register/page.tsx` |
+| `/syarat-dan-ketentuan` | Page | `src/app/syarat-dan-ketentuan/page.tsx` |
+| `/tentang-kami/profil-company` | Page | `src/app/tentang-kami/profil-company/page.tsx` |
+| `/tentang-kami/teamwork` | Page | `src/app/tentang-kami/teamwork/page.tsx` |
+| `/verify-email` | Page | `src/app/verify-email/page.tsx` |
+
+### Modul Data (`src/data/`)
+
+- `src/data/company-profile.ts`
+- `src/data/dashboard-learning.ts`
+- `src/data/dashboard-navigation.ts`
+- `src/data/education-hub.ts`
+- `src/data/navigation.ts`
+- `src/data/produk-hec.ts`
+- `src/data/site-content.ts`
+
+### Layanan RAG (`rag-service/`)
+
+- `rag-service/.env.example`
+- `rag-service/README.md`
+- `rag-service/app/__init__.py`
+- `rag-service/app/config.py`
+- `rag-service/app/db/__init__.py`
+- `rag-service/app/db/supabase_client.py`
+- `rag-service/app/graph/__init__.py`
+- `rag-service/app/graph/nodes.py`
+- `rag-service/app/graph/state.py`
+- `rag-service/app/graph/workflow.py`
+- `rag-service/app/main.py`
+- `rag-service/app/memory/__init__.py`
+- `rag-service/app/memory/redis_memory.py`
+- `rag-service/app/routes/__init__.py`
+- `rag-service/app/routes/chat_route.py`
+- `rag-service/requirements.txt`
+- `rag-service/run.py`
+- `rag-service/scripts/seed_and_test_retrieval.py`
+- `rag-service/tests/test_chat.py`
+<!-- AUTO:DESIGN:END -->
