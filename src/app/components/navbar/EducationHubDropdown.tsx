@@ -54,7 +54,6 @@ export default function EducationHubDropdown({
             onClick={onNavigate}
           >
             <span className="education-hub-menu-label">{subitem.label}</span>
-            <small>{subitem.description}</small>
             {subitem.href === '/education-hub/learning-path' ? (
               <span
                 className="education-hub-menu-icons"
