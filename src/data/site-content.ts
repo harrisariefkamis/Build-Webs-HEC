@@ -192,6 +192,8 @@ export const testimonials = [
     quote:
       'Awalnya gugup setiap kali harus speaking di kelas. Setelah 3 bulan di Kampung Pare bareng tutor HEC, saya berani presentasi penuh dalam bahasa Inggris.',
     initials: 'RAM',
+    image: '/tutor-image/remaja-image-4.jpg',
+    imageAlt: 'Siswa remaja berlatih speaking dalam kelas Haliyora English Course',
   },
   {
     name: 'Adik Aco',
@@ -199,6 +201,8 @@ export const testimonials = [
     quote:
       'Lingkungan camp-nya suportif banget. Setiap hari praktik speaking dan,saya bisa lancar speaking.',
     initials: 'AD',
+    image: '/tutor-image/class-privat.jpg',
+    imageAlt: 'Sesi kelas privat bersama tutor Haliyora English Course',
   },
   {
     name: 'Saida Salmin Saragi',
@@ -206,6 +210,8 @@ export const testimonials = [
     quote:
       'Programnya terstruktur dan tutornya sabar membimbing dari dasar. Setelah pulang dari Pare, saya lanjut ke perguruan tinggi dan lulus untuk mengasah kemampuan bahasa Inggris saya.',
     initials: 'SS',
+    image: '/tutor-image/dewasa-image-1.jpg',
+    imageAlt: 'Peserta dewasa belajar bahasa Inggris di Haliyora English Course',
   },
 ];
 
