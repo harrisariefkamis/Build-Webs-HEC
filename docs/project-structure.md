@@ -69,6 +69,7 @@ aset, atau dokumentasi.
 │   │   │   ├── cs-chat-widget.tsx       # Floating Maskot CS Chat & FAQ Cepat (event hec-open-chat)
 │   │   │   ├── section-banner.tsx       # Banner promosi + CTA overlay (program, promo, tutor, chat)
 │   │   │   ├── ugc-arc-carousel.tsx     # Hero video UGC: carousel arc (scroll-snap, drag, play dialog)
+│   │   │   ├── site-footer.tsx          # Footer utama (dipakai landing page + halaman sub-menu, prop anchorPrefix)
 │   │   │   └── site-header.tsx          # Navbar utama (Dashboard, Program & Promo, Auth, badge keranjang)
 │   │   ├── dashboard/                   # Rute terproteksi User-Account Dashboard
 │   │   │   ├── layout.tsx
