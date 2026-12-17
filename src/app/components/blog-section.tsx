@@ -16,8 +16,8 @@ const insights = [
     title: 'Bangun rutinitas belajar yang konsisten',
     excerpt:
       'Tentukan waktu latihan yang realistis dan catat kosakata baru agar proses belajarmu lebih terarah.',
-    action: 'Lihat alur belajar',
-    href: '#showcase',
+    action: 'Lihat rutinitas belajar',
+    href: '#tentang',
     icon: BookOpenCheck,
     theme: 'yellow',
   },
@@ -43,15 +43,12 @@ export default function BlogSection() {
       <div className="section-container">
         <div className="section-heading">
           <div>
-            <span className="eyebrow eyebrow-dark">CATATAN BELAJAR HEC</span>
+            <span className="eyebrow eyebrow-dark"></span>
             <h2 id="blog-heading">
               Ide sederhana untuk <span>belajar lebih percaya diri.</span>
             </h2>
           </div>
-          <p>
-            Tips singkat untuk menemani langkah belajarmu, dari latihan pertama
-            sampai menentukan program yang tepat.
-          </p>
+
         </div>
 
         <div className="blog-grid">
