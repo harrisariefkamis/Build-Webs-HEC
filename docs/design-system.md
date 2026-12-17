@@ -67,6 +67,7 @@ Komponen halaman yang tersedia meliputi:
 | Komponen | Tanggung jawab |
 | --- | --- |
 | `site-header.tsx` | Announcement, navigasi, dropdown Promo (+Paket Belajar), Dashboard, & status akun |
+| `site-footer.tsx` | Footer utama (sosial, tautan jelajah/program/kontak, copyright); prop `anchorPrefix` untuk halaman sub-menu |
 | `section-banner.tsx` | Banner promosi + CTA overlay (varian `program`, `promo`, `tutor`, `chat`) dari `public/asset-banner/` |
 | `program-browser.tsx` | Tab kategori dan kartu program |
 | `promotion-panel.tsx` | Informasi promo |
