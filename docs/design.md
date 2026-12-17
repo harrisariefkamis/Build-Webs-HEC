@@ -10,9 +10,9 @@ FAQ berbasis RAG.
 ## 1. Alur Navigasi & Autentikasi (`SiteHeader`, Auth & `src/proxy.ts`)
 
 - **Navbar Utama (`src/app/components/site-header.tsx` & `src/data/navigation.ts`)**:
-  - Urutan menu: **Dashboard**, **Tentang Kami**, **Program & Promo**, **Produk HEC**, **Education Hub**, **Cerita Alumni**, **Blog**, lalu CTA **Konsultasi Sekarang**.
+  - Urutan menu: **Tentang Kami**, **Program & Promo**, **Produk HEC**, **Education Hub**, **Cerita Alumni**, **Blog**, lalu di kanan tombol **Dashboard** dan CTA **Konsultasi Sekarang**.
   - **Program** dan **Promo** digabung menjadi satu dropdown **Program & Promo** berisi **Class Reguler**, **Class Privat**, **Paket Belajar**, **Paket bulanan**, dan **Paket tahunan**.
-  - Menu **Dashboard** (`/dashboard`) dan tautan status akun (`Masuk` atau nama pengguna aktif) tersedia langsung pada navbar utama.
+  - Tombol **Dashboard** (`/dashboard`) digeser rata kanan (`margin-left: auto`) dan bergaya sama dengan CTA **Konsultasi Sekarang** (`button button-small button-primary nav-cta`); tautan status akun (`Masuk` atau nama pengguna aktif) tersedia langsung pada navbar utama.
   - Ikon **keranjang** menampilkan badge jumlah item dari `hec-product-cart` dan diperbarui via event `hec-cart-updated`.
   - Halaman `/login`, `/register`, dan `/forgot-password` merender `SiteHeader` melalui `AuthPage` di `src/app/components/auth/auth-ui.tsx`, serta menyediakan tautan **Kembali ke Proyek Utama**.
 - **Promo Popup (`src/app/components/promo-popup.tsx`)**:
@@ -126,3 +126,28 @@ dan dibangun di atas tiga pilar komponen:
   `src/proxy.ts` serta verifikasi server di `src/app/dashboard/layout.tsx`.
 - Data menu sidebar, dropdown akun, dan FAQ cepat bersumber tunggal dari
   `src/data/dashboard-navigation.ts` agar navigasi konsisten.
+
+---
+
+## 7. Banner Section Landing Page (`src/app/components/section-banner.tsx`)
+
+- Empat banner promosi tinggal di `public/asset-banner/` dan dirender lewat
+  komponen `SectionBanner` (`<article>` + gambar `next/image` `fill` + CTA
+  overlay pil).
+
+| Varian | Aset | Penempatan | Aksi CTA |
+| --- | --- | --- | --- |
+| `program` | `banner-section-layout-program.png` | `#program`, sebelum `ProgramBrowser` | `Daftar Sekarang` → WhatsApp pendaftaran |
+| `promo` | `banner-section-layout-promo.png` | `#promo` di dalam `PromotionPanel` | `Lihat Promo` → event `hec-open-promo` |
+| `tutor` | `banner-section-layout-tutor-online.png` | `#tentang`, sebelum hero UGC carousel arc | `Lihat Program` → `#program` |
+| `chat` | `banner-section-layout-chat-haiya.png` | `#konsultasi`, sebelum `consultation-layout` | Pil `haiya Ai Konsultasi` → event `hec-open-chat` |
+
+- Event `hec-open-chat` didengarkan oleh `CsChatWidget`
+  (`src/app/components/cs-chat-widget.tsx`) sehingga banner Chat Haiya membuka
+  panel **Chat CS** yang sama dengan tombol maskot; event `hec-open-promo`
+  dibuka oleh `PromoPopup`.
+- Rasio gambar dipertahankan lewat `aspect-ratio`, CTA diposisikan dalam
+  persentase terhadap lebar banner agar tetap selaras pada layar kecil, dan
+  seluruh gambar dimuat lazy karena berada di bawah fold.
+- Detail token dan pola aksesibilitasnya terdapat di
+  [`design-system.md`](./design-system.md#pola-banner-section).
