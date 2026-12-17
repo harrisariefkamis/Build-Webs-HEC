@@ -54,7 +54,7 @@ export const navigation: NavigationGroup[] = [
   },
   {
     id: 'products',
-    label: 'Produk HEC',
+    label: 'Produk',
     items: [
       {
         href: '/produk-hec/katalog',
