@@ -154,10 +154,7 @@ export default function Home() {
         <section className="hero-section" id="home">
           <div className="hero-container">
             <div className="hero-copy">
-              <span className="eyebrow" data-hero-reveal>
-                <span className="eyebrow-dot" aria-hidden="true" />
-                HALIYORA ENGLISH COURSE
-              </span>
+
               <h1 data-hero-reveal>
                 Mulai dari 100rb
                 <span>Berani ngomong bahasa inggris dari nol</span>
@@ -188,8 +185,7 @@ export default function Home() {
                   <span>C</span>
                 </div>
                 <p>
-                  <strong>Untuk setiap tahap belajar</strong>
-                  <span>Usia 3 tahun hingga kebutuhan profesional</span>
+                  
                 </p>
               </div>
             </div>
@@ -235,7 +231,7 @@ export default function Home() {
             </div>
 
             <a className="scroll-cue" href="#tentang">
-              Kenali Haliyora <ArrowDown size={15} aria-hidden="true" />
+              
             </a>
           </div>
         </section>
@@ -276,10 +272,10 @@ export default function Home() {
               href="#program"
             />
             <div className="ugc-hero">
-              <span className="ugc-badge">
-                <span className="ugc-badge-dot" aria-hidden="true" />
-                GALERI VIDEO BELAJAR
-              </span>
+              
+                
+                
+              
               <h2 className="ugc-title">
                 One platform. <span>Learn. Speak.</span> Learn English with HEC
               </h2>
