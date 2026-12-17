@@ -7,7 +7,7 @@ const insights = [
     excerpt:
       'Pilih topik yang dekat dengan keseharianmu, susun tiga kalimat sederhana, lalu ucapkan dengan suara lantang.',
     action: 'Lihat program speaking',
-    href: '#program',
+    href: '/#program',
     icon: MessageCircle,
     theme: 'teal',
   },
@@ -17,7 +17,7 @@ const insights = [
     excerpt:
       'Tentukan waktu latihan yang realistis dan catat kosakata baru agar proses belajarmu lebih terarah.',
     action: 'Lihat rutinitas belajar',
-    href: '#tentang',
+    href: '/#tentang',
     icon: BookOpenCheck,
     theme: 'yellow',
   },
@@ -27,7 +27,7 @@ const insights = [
     excerpt:
       'Pertimbangkan usia, jadwal, dan kebutuhan—mulai dari percakapan harian hingga persiapan ujian.',
     action: 'Jelajahi program',
-    href: '#program',
+    href: '/#program',
     icon: Target,
     theme: 'orange',
   },
