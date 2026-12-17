@@ -143,10 +143,6 @@ export default function AlumniGallery({ items }: AlumniGalleryProps) {
     <div className="alumni-gallery">
       <div className="alumni-gallery-head">
         <div className="alumni-gallery-heading">
-          <span className="alumni-eyebrow">
-            <span className="alumni-eyebrow-dot" aria-hidden="true" />
-            
-          </span>
           <h2 className="alumni-title" id="alumni-heading">
             Cerita alumni <span>program intensif Pare.</span>
           </h2>
@@ -333,7 +329,6 @@ export default function AlumniGallery({ items }: AlumniGalleryProps) {
                 <BookOpenCheck size={17} aria-hidden="true" />
               </div>
               <span className="alumni-eyebrow">
-                <span className="alumni-eyebrow-dot" aria-hidden="true" />
                 Cerita Alumni
               </span>
               <h2 id="alumni-detail-title">{detailItem.name}</h2>
