@@ -51,7 +51,7 @@ export default function SiteFooter({ anchorPrefix = '' }: SiteFooterProps) {
             <li><a href={withPrefix('#tentang')}>Tentang Haliyora</a></li>
             <li><a href={withPrefix('#profil-company')}>Profil company</a></li>
             <li><a href={withPrefix('#testimoni')}>Cerita alumni</a></li>
-            <li><a href={withPrefix('#blog')}>Blog &amp; tips</a></li>
+            <li><a href="/blog">Blog &amp; tips</a></li>
           </ul>
         </nav>
         <nav className="footer-column" aria-label="Program belajar">
