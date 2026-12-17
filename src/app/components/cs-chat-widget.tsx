@@ -192,6 +192,16 @@ export function CsChatWidget() {
   }, [open]);
 
   useEffect(() => {
+    function handleOpenChat() {
+      setShowBubbleHint(false);
+      setOpen(true);
+    }
+
+    window.addEventListener("hec-open-chat", handleOpenChat);
+    return () => window.removeEventListener("hec-open-chat", handleOpenChat);
+  }, []);
+
+  useEffect(() => {
     if (!open || activeTab !== "chat") return;
     const node = logRef.current;
     if (!node) return;
