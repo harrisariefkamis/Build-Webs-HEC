@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import LegalDocument from "@/app/components/legal-document";
+import LegalDocument from "@/app/components/legal/legal-document";
 
 export const metadata: Metadata = {
   title: "Kebijakan Privasi | Haliyora English Course",
