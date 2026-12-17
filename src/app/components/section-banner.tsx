@@ -1,12 +1,12 @@
 'use client';
 
-import Image from 'next/image';
+import Image, { type StaticImageData } from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 
 export type SectionBannerVariant = 'program' | 'promo' | 'tutor' | 'chat';
 
 type SectionBannerProps = {
-  src: string;
+  src: string | StaticImageData;
   alt: string;
   ctaLabel: string;
   variant: SectionBannerVariant;
