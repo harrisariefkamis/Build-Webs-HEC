@@ -66,6 +66,24 @@ mengenai Auth, User-Account Dashboard, Journey Lab SQL, dan RAG juga tersedia di
   `fetchpriority`; teks promo yang sudah menyatu dengan gambar disampaikan
   lewat `alt` yang informatif.
 
+### 1c. Cerita Alumni 3D Curved Gallery (`src/app/components/alumni-gallery.tsx`)
+
+- Section `#testimoni` tanpa latar belakang maupun bingkai berwarna; hanya
+  tipografi dan kartu di atas latar halaman.
+- Judul utama tebal **Cerita alumni program intensif Pare.**, tombol CTA
+  **Lihat Detail** berwarna biru toska, dan kartu gambar pendek
+  (`aspect-ratio: 3 / 4`) yang disusun sebagai **Card Fan 3D curved gallery**
+  (pivot di bawah kartu, `perspective: 1400px`, `rotateZ`/`rotateY`/
+  `translateX`/`translateY`/`scale`/`opacity` dari `index - position`, transisi
+  520ms); posisi awal di kartu tengah.
+- Tiap kartu memiliki tombol lingkaran mengambang untuk membuka dialog detail
+  (kutipan lengkap, rating, avatar inisial, CTA **Konsultasi Sekarang**);
+  dilengkapi panah melingkar prev/next (nonaktif di ujung), penanda slide,
+  tombol **Geser untuk jelajah**, drag horizontal mouse/sentuh lalu snap,
+  keyboard arrow/Home/End, `aria-live`, serta dukungan `prefers-reduced-motion`.
+- Data `testimonials` di `src/data/site-content.ts` kini menyertakan `image` dan
+  `imageAlt` dari `public/tutor-image/`.
+
 ### 2. Autentikasi & Proteksi Rute
 
 - Frontend memakai `@supabase/ssr` (`src/lib/supabase/client.ts`,
