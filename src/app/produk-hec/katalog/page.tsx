@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import SiteHeader from '@/app/components/site-header';
+import SiteFooter from '@/app/components/site-footer';
 import ProductCatalogGrid from '@/app/components/product-catalog-grid';
 import {
   getProductCatalog,
@@ -331,6 +332,7 @@ export default async function ProductCatalogPage({
           )}
         </div>
       </main>
+      <SiteFooter anchorPrefix="/" />
     </>
   );
 }
