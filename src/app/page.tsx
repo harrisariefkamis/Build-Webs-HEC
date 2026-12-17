@@ -3,13 +3,12 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  BookOpenCheck,
   Check,
   MessageCircle,
   Sparkles,
 } from 'lucide-react';
+import AlumniGallery from './components/alumni-gallery';
 import ContactLinks from './components/contact-links';
-import BlogSection from './components/blog-section';
 import ConsultationForm from './components/consultation-form';
 import ConsultationAssistant from './components/consultation-assistant';
 import SkillIconGallery from './components/skill-icon-gallery';
@@ -362,39 +361,17 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="testimonial-section section-space" id="testimoni">
+        <section
+          className="alumni-gallery-section section-space"
+          id="testimoni"
+          aria-labelledby="alumni-heading"
+        >
           <div className="section-container">
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow eyebrow-dark"></span>
-                <h2>Cerita alumni <span>program intensif Pare.</span></h2>
-              </div>
-
-            </div>
-            <div className="testimonial-grid">
-              {testimonials.map((testimonial) => (
-                <article className="testimonial-card" key={testimonial.name}>
-                  <div className="rating" aria-label="5 dari 5 bintang">
-                    <span aria-hidden="true">★★★★★</span>
-                    <BookOpenCheck size={17} aria-hidden="true" />
-                  </div>
-                  <blockquote>“{testimonial.quote}”</blockquote>
-                  <div className="testimonial-author">
-                    <span className="author-avatar" aria-hidden="true">{testimonial.initials}</span>
-                    <span>
-                      <strong>{testimonial.name}</strong>
-                      <small>{testimonial.detail}</small>
-                    </span>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <AlumniGallery items={testimonials} />
           </div>
         </section>
 
         <ProfilCompany />
-
-        <BlogSection />
 
         <FaqSection />
 
